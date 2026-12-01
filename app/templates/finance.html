@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Finance · Caicem PM{% endblock %}
+{% block content %}
+<!-- Block 1: input -->
+<section class="block">
+  <h2>Enter financial data</h2>
+  <form method="post" class="inline-form">
+    <label>Status date <input type="date" name="status_date"></label>
+    <label>BAC (total budget) <input type="number" step="0.01" name="bac" required></label>
+    <label>PV (planned value) <input type="number" step="0.01" name="pv" required></label>
+    <label>EV (earned value) <input type="number" step="0.01" name="ev" required></label>
+    <label>AC (actual cost) <input type="number" step="0.01" name="ac" required></label>
+    <button>Calculate</button>
+  </form>
+</section>
+
+<!-- Block 2: EVM results -->
+<section class="block">
+  <h2>Earned value results</h2>
+  {% if results %}
+  <p>As of {{ latest.status_date }}</p>
+  <table>
+    {% for name, value in results.items() %}
+    <tr><td>{{ name }}</td><td class="num">{{ value if value is not none else "n/a" }}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="hint">CPI or SPI below 1.0 means over budget or behind schedule.</p>
+  {% else %}
+  <p>Enter your numbers above to see the results.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Resources · Caicem PM{% endblock %}
+{% block content %}
+<!-- Block 1: Claude people coach -->
+<section class="block">
+  <h2>Ask the people coach</h2>
+  <form method="post">
+    <input type="hidden" name="form" value="ask">
+    <textarea name="context" rows="2" placeholder="Project context (optional): team size, phase, the person's role..."></textarea>
+    <textarea name="question" rows="3" placeholder="e.g. My lead engineer keeps missing stand-ups and dismisses feedback. How do I handle it?" required>{{ question or "" }}</textarea>
+    <button>Ask Claude</button>
+  </form>
+  {% if answer %}<div class="answer">{{ answer }}</div>{% endif %}
+</section>
+
+<!-- Block 2: power/interest grid -->
+<section class="block">
+  <h2>Stakeholder grid</h2>
+  <div class="grid">
+    {% for quadrant, people in grid.items() %}
+    <div class="quadrant">
+      <h3>{{ quadrant }}</h3>
+      {% for s in people %}<div class="chip">{{ s.name }}{% if s.role %} · {{ s.role }}{% endif %}</div>{% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  <p class="hint">Top row = high power. Right column = high interest.</p>
+  <form method="post" class="inline-form">
+    <input type="hidden" name="form" value="stakeholder">
+    <input name="name" placeholder="Name" required>
+    <input name="role" placeholder="Role">
+    <label>Power 1-10 <input type="number" name="power" min="1" max="10" required></label>
+    <label>Interest 1-10 <input type="number" name="interest" min="1" max="10" required></label>
+    <button>Add stakeholder</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,40 @@
+# Caicem PM
+
+Project management subscription website ($5.99/month), built in Python (Flask).
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env        # then put your Anthropic API key in .env
+python run.py               # open http://127.0.0.1:5000
+python -m pytest            # run the tests
+```
+
+## Folder map
+
+```
+caicem-pm/
+├── run.py                  start the website
+├── app/
+│   ├── __init__.py         app setup (database, config)
+│   ├── models.py           database tables (tasks, finance, stakeholders, issues, risks)
+│   ├── routes.py           one function per page
+│   ├── evm.py              Earned Value Management formulas
+│   ├── claude_client.py    every Claude call + the coach prompts for each page
+│   ├── templates/          the HTML for each page (one file per page, blocks marked)
+│   └── static/style.css    colours and layout
+├── tests/test_app.py       automatic checks
+└── docs/ROADMAP.md         what's built, what's next
+```
+
+## Pages (MVP blocks)
+
+| Page | Block 1 | Block 2 | Block 3 |
+|---|---|---|---|
+| Home `/` | Blog / positive messages | Sell the features | Caicem PM methodology |
+| Tasks `/tasks` | Milestone > Task > Subtask list | | |
+| Finance `/finance` | Input BAC, PV, EV, AC | EVM results (CV, SV, CPI, SPI, EAC, ETC, VAC, TCPI) | |
+| Resources `/resources` | Claude people coach | Power/interest grid | |
+| Issues `/issues` | Issue register | Claude guided resolution | |
+| Risks `/risks` | Risk register | Claude guided risk management | |

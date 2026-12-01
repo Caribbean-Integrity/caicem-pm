@@ -1,0 +1,32 @@
+# Roadmap
+
+Work one item at a time. Tick it off when it's done and tested.
+
+## Phase 1: Working MVP skeleton (done)
+- [x] Project folder, Flask app, SQLite database
+- [x] All 6 pages with their blocks
+- [x] EVM calculations + tests
+- [x] Claude coach on Resources, Issues, Risks pages
+
+## Phase 2: Your content (needs you, not code)
+- [ ] Home block 1: write 2–3 real blog posts / messages
+- [ ] Home block 3: write the Caicem PM methodology (phases, principles)
+- [ ] Review the 3 coach prompts in `app/claude_client.py` so Claude speaks your methodology
+- [ ] Pick brand colours / logo
+
+## Phase 3: Make it a product
+- [ ] User accounts (sign up, log in) so each customer sees only their own data
+- [ ] Multiple projects per user
+- [ ] Edit items (today you can only add and delete)
+- [ ] $5.99/month subscription with Stripe (checkout + block pages when unpaid)
+
+## Phase 4: Go live
+- [ ] Move from SQLite to PostgreSQL
+- [ ] Deploy (e.g. Render, Railway or Fly.io) with your domain
+- [ ] Privacy policy and terms of service
+
+## Later ideas
+- Gantt chart view of the task list
+- Import/export Excel
+- EVM trend chart over time
+- Claude remembers the project (feeds tasks, risks, issues as context)

@@ -1,0 +1,138 @@
+"""One route per page. Each page = the blocks from the MVP design."""
+from datetime import date
+
+from flask import Blueprint, redirect, render_template, request, url_for
+
+from .claude_client import ask_claude
+from .evm import calculate_evm
+from .models import FinanceEntry, RegisterItem, Stakeholder, WorkItem, db
+
+bp = Blueprint("main", __name__)
+
+
+def _date(value):
+    return date.fromisoformat(value) if value else None
+
+
+def _int(value, default=None):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+# 1. Home page ---------------------------------------------------------------
+@bp.route("/")
+def home():
+    return render_template("home.html")
+
+
+# 2. Project task page -------------------------------------------------------
+@bp.route("/tasks", methods=["GET", "POST"])
+def tasks():
+    if request.method == "POST":
+        f = request.form
+        db.session.add(WorkItem(
+            level=f["level"], parent_id=_int(f.get("parent_id")), name=f["name"],
+            owner=f.get("owner"), start=_date(f.get("start")), finish=_date(f.get("finish")),
+            percent_complete=_int(f.get("percent_complete"), 0),
+        ))
+        db.session.commit()
+        return redirect(url_for("main.tasks"))
+
+    milestones = WorkItem.query.filter_by(level="milestone").order_by(WorkItem.start).all()
+    parents = WorkItem.query.filter(WorkItem.level.in_(["milestone", "task"])).all()
+    return render_template("tasks.html", milestones=milestones, parents=parents)
+
+
+@bp.post("/tasks/<int:item_id>/delete")
+def delete_task(item_id):
+    db.session.delete(db.get_or_404(WorkItem, item_id))
+    db.session.commit()
+    return redirect(url_for("main.tasks"))
+
+
+# 3. Finance page ------------------------------------------------------------
+@bp.route("/finance", methods=["GET", "POST"])
+def finance():
+    if request.method == "POST":
+        f = request.form
+        db.session.add(FinanceEntry(
+            status_date=_date(f.get("status_date")) or date.today(),
+            bac=float(f["bac"]), pv=float(f["pv"]), ev=float(f["ev"]), ac=float(f["ac"]),
+        ))
+        db.session.commit()
+        return redirect(url_for("main.finance"))
+
+    latest = FinanceEntry.query.order_by(FinanceEntry.id.desc()).first()
+    results = calculate_evm(latest.bac, latest.pv, latest.ev, latest.ac) if latest else None
+    history = FinanceEntry.query.order_by(FinanceEntry.status_date.desc()).all()
+    return render_template("finance.html", latest=latest, results=results, history=history)
+
+
+# 4. Resource page -----------------------------------------------------------
+@bp.route("/resources", methods=["GET", "POST"])
+def resources():
+    answer = question = None
+    if request.method == "POST":
+        f = request.form
+        if f.get("form") == "ask":
+            question = f["question"]
+            answer = ask_claude("people", question, f.get("context", ""))
+        else:
+            db.session.add(Stakeholder(
+                name=f["name"], role=f.get("role"),
+                power=_int(f["power"], 5), interest=_int(f["interest"], 5),
+            ))
+            db.session.commit()
+            return redirect(url_for("main.resources"))
+
+    stakeholders = Stakeholder.query.all()
+    grid = {q: [s for s in stakeholders if s.quadrant == q]
+            for q in ["Keep satisfied", "Manage closely", "Monitor", "Keep informed"]}
+    return render_template("resources.html", grid=grid, answer=answer, question=question)
+
+
+# 5 & 6. Issue and Risk pages (same layout, different kind) -------------------
+def _register_page(kind):
+    answer = question = None
+    if request.method == "POST":
+        f = request.form
+        if f.get("form") == "ask":
+            question = f["question"]
+            item = db.session.get(RegisterItem, _int(f.get("item_id")))
+            context = f"{item.title}: {item.description or ''}" if item else ""
+            answer = ask_claude(kind, question, context)
+        else:
+            db.session.add(RegisterItem(
+                kind=kind, title=f["title"], description=f.get("description"),
+                owner=f.get("owner"), probability=_int(f.get("probability")),
+                impact=_int(f.get("impact")), status=f.get("status", "Open"),
+                response=f.get("response"),
+            ))
+            db.session.commit()
+            return redirect(url_for(f"main.{kind}s"))
+
+    items = RegisterItem.query.filter_by(kind=kind).all()
+    items.sort(key=lambda i: i.score or 0, reverse=True)
+    return render_template("register.html", kind=kind, items=items,
+                           answer=answer, question=question)
+
+
+@bp.route("/issues", methods=["GET", "POST"])
+def issues():
+    return _register_page("issue")
+
+
+@bp.route("/risks", methods=["GET", "POST"])
+def risks():
+    return _register_page("risk")
+
+
+@bp.post("/register/<int:item_id>/delete")
+def delete_register_item(item_id):
+    item = db.get_or_404(RegisterItem, item_id)
+    kind = item.kind
+    db.session.delete(item)
+    db.session.commit()
+    return redirect(url_for(f"main.{kind}s"))

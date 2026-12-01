@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% set label = kind|capitalize %}
+{% block title %}{{ label }}s · Caicem PM{% endblock %}
+{% block content %}
+<!-- Block 1: register -->
+<section class="block">
+  <h2>{{ label }} register</h2>
+  <table>
+    <thead><tr><th>#</th><th>Title</th><th>Owner</th>
+      {% if kind == "risk" %}<th>Prob.</th>{% endif %}<th>Impact</th><th>Score</th>
+      <th>Status</th><th>Response</th><th></th></tr></thead>
+    <tbody>
+    {% for i in items %}
+      <tr><td>{{ i.id }}</td><td title="{{ i.description or '' }}">{{ i.title }}</td><td>{{ i.owner or "" }}</td>
+        {% if kind == "risk" %}<td>{{ i.probability or "" }}</td>{% endif %}
+        <td>{{ i.impact or "" }}</td><td>{{ i.score or "" }}</td><td>{{ i.status }}</td><td>{{ i.response or "" }}</td>
+        <td><form method="post" action="{{ url_for('main.delete_register_item', item_id=i.id) }}">
+          <button class="link" title="Delete">✕</button></form></td></tr>
+    {% else %}<tr><td colspan="9">No {{ kind }}s logged yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <h3>Log a {{ kind }}</h3>
+  <form method="post" class="inline-form">
+    <input type="hidden" name="form" value="add">
+    <input name="title" placeholder="Title" required>
+    <input name="description" placeholder="Description">
+    <input name="owner" placeholder="Owner">
+    {% if kind == "risk" %}<label>Probability 1-5 <input type="number" name="probability" min="1" max="5"></label>{% endif %}
+    <label>Impact 1-5 <input type="number" name="impact" min="1" max="5"></label>
+    <select name="status"><option>Open</option><option>In progress</option><option>Closed</option></select>
+    <input name="response" placeholder="Response / action">
+    <button>Add</button>
+  </form>
+</section>
+
+<!-- Block 2: Claude guided resolution -->
+<section class="block">
+  <h2>Claude guided {{ "issue resolution" if kind == "issue" else "risk management" }}</h2>
+  <form method="post">
+    <input type="hidden" name="form" value="ask">
+    <select name="item_id">
+      <option value="">(general question)</option>
+      {% for i in items %}<option value="{{ i.id }}">#{{ i.id }} {{ i.title }}</option>{% endfor %}
+    </select>
+    <textarea name="question" rows="3" required placeholder="What do you need help with?">{{ question or "" }}</textarea>
+    <button>Ask Claude</button>
+  </form>
+  {% if answer %}<div class="answer">{{ answer }}</div>{% endif %}
+</section>
+{% endblock %}
