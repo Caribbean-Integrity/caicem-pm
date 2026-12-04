@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Project Plans · Caicem PM{% endblock %}
+
+{% macro row(item, depth) %}
+{% set expected = item.expected_percent() %}
+<tr class="level-{{ item.level }}" data-id="{{ item.id }}">
+  <td class="name-cell" ><div class="flex-cell" style="padding-left: {{ 0.25 + depth * 1.4 }}rem">
+    <span class="level-tag">{{ item.level[0]|upper }}</span>
+    <input class="cell" data-field="name" value="{{ item.name }}" aria-label="Name"></div>
+  </td>
+  <td><input class="cell" type="date" data-field="start" value="{{ item.start or '' }}" aria-label="Start"></td>
+  <td><input class="cell" type="date" data-field="finish" value="{{ item.finish or '' }}" aria-label="Finish"></td>
+  <td class="owner-cell"><input class="cell" data-field="owner" value="{{ item.owner or '' }}" placeholder="—" aria-label="Owner"></td>
+  <td class="progress-cell"><div class="flex-cell">
+    <div class="bar health-{{ item.health() }}" title="{{ 'Should be ' ~ expected ~ '% by today' if expected is not none else 'Add start and finish dates' }}">
+      <div class="fill" style="width: {{ item.percent_complete or 0 }}%"></div>
+      <div class="marker" style="left: {{ expected or 0 }}%; {{ '' if expected is not none else 'display:none' }}"></div>
+    </div>
+    <input class="cell pct" type="number" min="0" max="100" data-field="percent_complete"
+           value="{{ item.percent_complete or 0 }}" aria-label="Completion %">%</div>
+  </td>
+  <td>
+    <select class="cell status" data-field="status" aria-label="Status">
+      {% for s in statuses %}<option {{ 'selected' if s == item.status }}>{{ s }}</option>{% endfor %}
+    </select>
+  </td>
+  <td class="row-actions"><div class="flex-cell">
+    {% if item.level != "subtask" %}
+    <form method="post" action="{{ url_for('main.add_plan_row') }}">
+      <input type="hidden" name="parent_id" value="{{ item.id }}">
+      <button class="link" title="Add {{ 'task' if item.level == 'milestone' else 'subtask' }} under this row">＋</button>
+    </form>
+    {% endif %}
+    <form method="post" action="{{ url_for('main.delete_plan_row', item_id=item.id) }}"
+          onsubmit="return confirm('Delete this row{{ ' and everything under it' if item.children }}?')">
+      <button class="link" title="Delete row">✕</button>
+    </form></div>
+  </td>
+</tr>
+{% for child in item.children %}{{ row(child, depth + 1) }}{% endfor %}
+{% endmacro %}
+
+{% block content %}
+<section class="block">
+  <div class="block-head">
+    <h2>Project Plans</h2>
+    <span class="save-state" id="save-state"></span>
+  </div>
+
+  <div class="sheet-wrap">
+    <table class="sheet">
+      <thead>
+        <tr><th>Name</th><th>Start</th><th>Finish</th><th>Owner</th><th>Completion %</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for m in milestones %}{{ row(m, 0) }}{% else %}
+        <tr><td colspan="7" class="empty">No plan yet. Click “Add milestone” to start.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <form method="post" action="{{ url_for('main.add_plan_row') }}" class="sheet-footer">
+    <button>＋ Add milestone</button>
+    <span class="legend">
+      <span class="key health-on-track"></span>On track
+      <span class="key health-at-risk"></span>Slightly behind
+      <span class="key health-behind"></span>Behind / late
+      <span class="key health-future"></span>Not due yet
+      <span class="key-marker"></span>Where it should be today
+    </span>
+  </form>
+  <p class="hint">Click any cell to edit. Changes save automatically. Use ＋ on a row to add a task or subtask under it.</p>
+</section>
+
+<script>
+const saveState = document.getElementById("save-state");
+
+async function save(cell) {
+  const row = cell.closest("tr");
+  saveState.textContent = "Saving…";
+  const res = await fetch(`/plans/${row.dataset.id}`, {
+    method: "PATCH",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({field: cell.dataset.field, value: cell.value}),
+  });
+  if (!res.ok) { saveState.textContent = "Not saved — check the value"; return; }
+  const data = await res.json();
+
+  // Keep % and Status in sync, then redraw the bar.
+  row.querySelector("[data-field=percent_complete]").value = data.percent_complete;
+  row.querySelector("[data-field=status]").value = data.status;
+  const bar = row.querySelector(".bar");
+  bar.className = `bar health-${data.health}`;
+  bar.querySelector(".fill").style.width = `${data.percent_complete}%`;
+  const marker = bar.querySelector(".marker");
+  marker.style.display = data.expected === null ? "none" : "";
+  marker.style.left = `${data.expected || 0}%`;
+  bar.title = data.expected === null ? "Add start and finish dates" : `Should be ${data.expected}% by today`;
+  saveState.textContent = "All changes saved";
+}
+
+document.querySelectorAll(".sheet .cell").forEach(cell => {
+  cell.addEventListener("change", () => save(cell));
+  // Enter moves down to the same column, like a spreadsheet.
+  cell.addEventListener("keydown", e => {
+    if (e.key !== "Enter" || cell.tagName === "SELECT") return;
+    e.preventDefault();
+    const next = cell.closest("tr").nextElementSibling;
+    const target = next && next.querySelector(`[data-field=${cell.dataset.field}]`);
+    target ? target.focus() : cell.blur();
+  });
+});
+</script>
+{% endblock %}

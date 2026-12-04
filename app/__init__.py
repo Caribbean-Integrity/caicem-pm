@@ -24,4 +24,15 @@ def create_app(test_config=None):
 
     with app.app_context():
         db.create_all()
+        _add_missing_columns()
     return app
+
+
+def _add_missing_columns():
+    """Tiny upgrade step for databases created before a column existed."""
+    from sqlalchemy import inspect, text
+
+    columns = {c["name"] for c in inspect(db.engine).get_columns("work_item")}
+    if "status" not in columns:
+        with db.engine.begin() as conn:
+            conn.execute(text("ALTER TABLE work_item ADD COLUMN status VARCHAR(20) DEFAULT 'Not started'"))

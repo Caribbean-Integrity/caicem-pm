@@ -1,7 +1,10 @@
+from datetime import date
+
 import pytest
 
 from app import create_app
 from app.evm import calculate_evm
+from app.models import WorkItem
 
 
 @pytest.fixture
@@ -24,17 +27,54 @@ def test_evm_zero_safe():
     assert r["CPI (Cost Performance Index)"] is None
 
 
-@pytest.mark.parametrize("path", ["/", "/tasks", "/finance", "/resources", "/issues", "/risks"])
+@pytest.mark.parametrize("path", ["/", "/plans", "/finance", "/resources", "/issues", "/risks"])
 def test_pages_load(client, path):
     assert client.get(path).status_code == 200
 
 
-def test_task_hierarchy(client):
-    client.post("/tasks", data={"level": "milestone", "name": "Design done"})
-    client.post("/tasks", data={"level": "task", "parent_id": "1", "name": "Wireframes"})
-    client.post("/tasks", data={"level": "subtask", "parent_id": "2", "name": "Home page"})
-    html = client.get("/tasks").get_data(as_text=True)
+def test_plan_hierarchy(client):
+    client.post("/plans/add")                                  # milestone 1
+    client.post("/plans/add", data={"parent_id": "1"})         # task 2 under it
+    client.post("/plans/add", data={"parent_id": "2"})         # subtask 3 under that
+    client.post("/plans/add", data={"parent_id": "3"})         # subtasks can't have children
+    client.patch("/plans/1", json={"field": "name", "value": "Design done"})
+    client.patch("/plans/2", json={"field": "name", "value": "Wireframes"})
+    client.patch("/plans/3", json={"field": "name", "value": "Home page"})
+    html = client.get("/plans").get_data(as_text=True)
     assert html.index("Design done") < html.index("Wireframes") < html.index("Home page")
+    assert html.count('data-id="') == 3
+
+
+def test_old_tasks_link_redirects(client):
+    assert client.get("/tasks").headers["Location"].endswith("/plans")
+
+
+def test_status_and_percent_stay_in_sync(client):
+    client.post("/plans/add")
+    r = client.patch("/plans/1", json={"field": "percent_complete", "value": "40"}).get_json()
+    assert r["status"] == "In Progress"
+    r = client.patch("/plans/1", json={"field": "status", "value": "Completed"}).get_json()
+    assert r["percent_complete"] == 100 and r["health"] == "done"
+    r = client.patch("/plans/1", json={"field": "status", "value": "Not started"}).get_json()
+    assert r["percent_complete"] == 0
+
+
+def test_bad_date_rejected(client):
+    client.post("/plans/add")
+    assert client.patch("/plans/1", json={"field": "start", "value": "not-a-date"}).status_code == 400
+
+
+def test_health_colours():
+    today = date(2026, 6, 11)  # day 10 of a 20-day item => should be 50% done
+    item = WorkItem(start=date(2026, 6, 1), finish=date(2026, 6, 21), status="In Progress")
+    assert item.expected_percent(today) == 50
+    for pct, colour in [(60, "on-track"), (40, "at-risk"), (20, "behind"), (100, "done")]:
+        item.percent_complete = pct
+        assert item.health(today) == colour
+    item.percent_complete = 0
+    assert item.health(date(2026, 5, 1)) == "future"
+    assert item.health(date(2026, 7, 1)) == "behind"   # past finish, not done
+    assert WorkItem(percent_complete=0).health(today) == "none"
 
 
 def test_finance_flow(client):

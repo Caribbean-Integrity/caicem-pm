@@ -33,7 +33,7 @@ caicem-pm/
 | Page | Block 1 | Block 2 | Block 3 |
 |---|---|---|---|
 | Home `/` | Blog / positive messages | Sell the features | Caicem PM methodology |
-| Tasks `/tasks` | Milestone > Task > Subtask list | | |
+| Project Plans `/plans` | Excel-style sheet: Name, Start, Finish, Owner, Completion % (time-based colour bar), Status | | |
 | Finance `/finance` | Input BAC, PV, EV, AC | EVM results (CV, SV, CPI, SPI, EAC, ETC, VAC, TCPI) | |
 | Resources `/resources` | Claude people coach | Power/interest grid | |
 | Issues `/issues` | Issue register | Claude guided resolution | |

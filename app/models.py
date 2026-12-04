@@ -20,8 +20,46 @@ class WorkItem(db.Model):
     start = db.Column(db.Date)
     finish = db.Column(db.Date)
     percent_complete = db.Column(db.Integer, default=0)
+    status = db.Column(db.String(20), default="Not started")
     children = db.relationship("WorkItem", backref=db.backref("parent", remote_side=[id]),
-                               cascade="all, delete-orphan")
+                               cascade="all, delete-orphan", order_by="WorkItem.id")
+
+    def expected_percent(self, today=None):
+        """How far along this item should be today if work were spread evenly over its dates."""
+        if not (self.start and self.finish):
+            return None
+        today = today or date.today()
+        total = (self.finish - self.start).days
+        if total <= 0:
+            return 100 if today >= self.finish else 0
+        elapsed = (today - self.start).days
+        return max(0, min(100, round(elapsed / total * 100)))
+
+    def health(self, today=None):
+        """Colour of the completion bar: actual % compared with where the dates say it should be.
+
+        done     = completed (green, full)
+        future   = start date not reached yet (grey)
+        none     = no dates entered (grey)
+        on-track = at or ahead of plan (green)
+        at-risk  = up to 15 points behind plan (amber)
+        behind   = more than 15 points behind, or past the finish date and not done (red)
+        """
+        today = today or date.today()
+        pct = self.percent_complete or 0
+        if self.status == "Completed" or pct >= 100:
+            return "done"
+        expected = self.expected_percent(today)
+        if expected is None:
+            return "none"
+        if today < self.start:
+            return "future"
+        if today > self.finish:
+            return "behind"
+        gap = expected - pct
+        if gap <= 0:
+            return "on-track"
+        return "at-risk" if gap <= 15 else "behind"
 
 
 class FinanceEntry(db.Model):

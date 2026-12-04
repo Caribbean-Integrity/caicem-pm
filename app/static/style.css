@@ -6,7 +6,7 @@ header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify
 header a { color: #fff; text-decoration: none; }
 .brand { font-weight: 700; font-size: 1.2rem; }
 nav { display: flex; flex-wrap: wrap; gap: 1rem; }
-main { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+main { max-width: 1200px; margin: 0 auto; padding: 1rem; }
 .block { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1rem; overflow-x: auto; }
 h2 { margin-top: 0; color: var(--brand); }
 table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
@@ -27,3 +27,45 @@ label { display: flex; flex-direction: column; font-size: 0.8rem; color: var(--m
 .quadrant { border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem; min-height: 100px; }
 .quadrant h3 { margin: 0 0 0.5rem; font-size: 0.9rem; color: var(--muted); }
 .chip { display: inline-block; background: #eef5f6; border-radius: 12px; padding: 0.15rem 0.6rem; margin: 0.15rem; font-size: 0.85rem; }
+
+/* ---- Project Plans spreadsheet ---- */
+.block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.save-state { color: var(--muted); font-size: 0.85rem; }
+.sheet-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+table.sheet { min-width: 860px; border-collapse: collapse; }
+.sheet th { background: #e9eff1; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em;
+            color: var(--muted); border-right: 1px solid var(--line); position: sticky; top: 0; }
+.sheet td { padding: 0; border-right: 1px solid var(--line); vertical-align: middle; }
+.sheet td.empty { padding: 1rem; color: var(--muted); }
+.sheet .cell { width: 100%; border: 1px solid transparent; border-radius: 0; background: transparent; padding: 0.4rem 0.5rem; }
+.sheet .cell:hover { background: #f7fafb; }
+.sheet .cell:focus { outline: none; border-color: var(--brand); background: #fff; }
+.flex-cell { display: flex; align-items: center; gap: 0.35rem; }
+.sheet td.name-cell { min-width: 260px; }
+.sheet td.owner-cell { min-width: 140px; }
+.level-tag { font-size: 0.65rem; font-weight: 700; color: #fff; background: var(--muted); border-radius: 3px;
+             padding: 0.05rem 0.3rem; flex: none; }
+tr.level-milestone .level-tag { background: var(--brand); }
+tr.level-milestone .cell { font-weight: 700; }
+tr.level-task .level-tag { background: #4f8f99; }
+.sheet td.progress-cell { padding: 0 0.5rem; min-width: 190px; }
+.sheet .cell.pct { width: 3.6rem; text-align: right; padding-right: 0.2rem; }
+.bar { position: relative; flex: 1; height: 12px; background: #e6eaec; border-radius: 6px; overflow: visible; }
+.bar .fill { height: 100%; border-radius: 6px; transition: width 0.2s; }
+.bar .marker { position: absolute; top: -3px; width: 2px; height: 18px; background: var(--text); opacity: 0.6; }
+.health-done .fill, .health-on-track .fill, .key.health-on-track { background: #2e9e5b; }
+.health-at-risk .fill, .key.health-at-risk { background: #e0a106; }
+.health-behind .fill, .key.health-behind { background: #d64545; }
+.health-future .fill, .health-none .fill, .key.health-future { background: #9aa7ad; }
+.sheet select.status { min-width: 8.5rem; }
+.sheet td.row-actions { padding: 0 0.5rem; border-right: none; }
+.row-actions .flex-cell { gap: 0.6rem; justify-content: flex-end; }
+.row-actions form { margin: 0; }
+.row-actions button.link { font-size: 1rem; }
+.sheet-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.75rem; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.8rem; font-size: 0.8rem; color: var(--muted); }
+.key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: -0.45rem; }
+.key-marker { display: inline-block; width: 2px; height: 14px; background: var(--text); opacity: 0.6; margin-right: -0.45rem; }
+.sheet td:has(> input[type=date]) { width: 9.5rem; }
+.sheet input[type=date].cell { width: 9.5rem; padding-right: 0.2rem; }
+.sheet td.owner-cell { width: 140px; }

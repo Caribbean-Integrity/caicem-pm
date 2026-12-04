@@ -14,6 +14,12 @@ def _date(value):
     return date.fromisoformat(value) if value else None
 
 
+def _get(model, raw_id):
+    """Look up a row by id, or None when no id was given."""
+    item_id = _int(raw_id)
+    return db.session.get(model, item_id) if item_id is not None else None
+
+
 def _int(value, default=None):
     try:
         return int(value)
@@ -27,29 +33,79 @@ def home():
     return render_template("home.html")
 
 
-# 2. Project task page -------------------------------------------------------
-@bp.route("/tasks", methods=["GET", "POST"])
-def tasks():
-    if request.method == "POST":
-        f = request.form
-        db.session.add(WorkItem(
-            level=f["level"], parent_id=_int(f.get("parent_id")), name=f["name"],
-            owner=f.get("owner"), start=_date(f.get("start")), finish=_date(f.get("finish")),
-            percent_complete=_int(f.get("percent_complete"), 0),
-        ))
+# 2. Project Plans page ------------------------------------------------------
+STATUSES = ["Not started", "In Progress", "Completed"]
+CHILD_LEVEL = {None: "milestone", "milestone": "task", "task": "subtask"}
+
+
+@bp.get("/tasks")
+def tasks_old_link():
+    return redirect(url_for("main.plans"))
+
+
+@bp.get("/plans")
+def plans():
+    milestones = WorkItem.query.filter_by(level="milestone").order_by(WorkItem.id).all()
+    return render_template("plans.html", milestones=milestones, statuses=STATUSES)
+
+
+@bp.post("/plans/add")
+def add_plan_row():
+    """Adds a blank row: a milestone, or a child under the row whose + was clicked."""
+    parent = _get(WorkItem, request.form.get("parent_id"))
+    level = CHILD_LEVEL.get(parent.level if parent else None)
+    if level:
+        db.session.add(WorkItem(level=level, parent=parent, name=f"New {level}",
+                                percent_complete=0, status="Not started"))
         db.session.commit()
-        return redirect(url_for("main.tasks"))
-
-    milestones = WorkItem.query.filter_by(level="milestone").order_by(WorkItem.start).all()
-    parents = WorkItem.query.filter(WorkItem.level.in_(["milestone", "task"])).all()
-    return render_template("tasks.html", milestones=milestones, parents=parents)
+    return redirect(url_for("main.plans"))
 
 
-@bp.post("/tasks/<int:item_id>/delete")
-def delete_task(item_id):
+@bp.patch("/plans/<int:item_id>")
+def update_plan_row(item_id):
+    """Saves one edited cell (sent by the page's JavaScript) and returns the new bar state."""
+    item = db.get_or_404(WorkItem, item_id)
+    data = request.get_json(force=True)
+    field, value = data.get("field"), data.get("value")
+
+    if field == "name":
+        item.name = (value or "").strip() or item.name  # a row can't have an empty name
+    elif field == "owner":
+        item.owner = (value or "").strip() or None
+    elif field in ("start", "finish"):
+        try:
+            setattr(item, field, _date(value))
+        except ValueError:
+            return {"error": "Invalid date"}, 400
+    elif field == "percent_complete":
+        item.percent_complete = max(0, min(100, _int(value, 0)))
+        if item.percent_complete == 100:
+            item.status = "Completed"
+        elif item.percent_complete > 0 and item.status == "Not started":
+            item.status = "In Progress"
+        elif item.status == "Completed":
+            item.status = "In Progress"
+    elif field == "status" and value in STATUSES:
+        item.status = value
+        if value == "Completed":
+            item.percent_complete = 100
+        elif value == "Not started":
+            item.percent_complete = 0
+        elif item.percent_complete == 100:
+            item.percent_complete = 90
+    else:
+        return {"error": "Unknown field"}, 400
+
+    db.session.commit()
+    return {"percent_complete": item.percent_complete, "status": item.status,
+            "expected": item.expected_percent(), "health": item.health()}
+
+
+@bp.post("/plans/<int:item_id>/delete")
+def delete_plan_row(item_id):
     db.session.delete(db.get_or_404(WorkItem, item_id))
     db.session.commit()
-    return redirect(url_for("main.tasks"))
+    return redirect(url_for("main.plans"))
 
 
 # 3. Finance page ------------------------------------------------------------
@@ -100,7 +156,7 @@ def _register_page(kind):
         f = request.form
         if f.get("form") == "ask":
             question = f["question"]
-            item = db.session.get(RegisterItem, _int(f.get("item_id")))
+            item = _get(RegisterItem, f.get("item_id"))
             context = f"{item.title}: {item.description or ''}" if item else ""
             answer = ask_claude(kind, question, context)
         else:

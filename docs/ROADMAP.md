@@ -7,6 +7,7 @@ Work one item at a time. Tick it off when it's done and tested.
 - [x] All 6 pages with their blocks
 - [x] EVM calculations + tests
 - [x] Claude coach on Resources, Issues, Risks pages
+- [x] Project Plans: Excel-style editable sheet, status drop list, time-based progress bars
 
 ## Phase 2: Your content (needs you, not code)
 - [ ] Home block 1: write 2–3 real blog posts / messages
@@ -17,7 +18,7 @@ Work one item at a time. Tick it off when it's done and tested.
 ## Phase 3: Make it a product
 - [ ] User accounts (sign up, log in) so each customer sees only their own data
 - [ ] Multiple projects per user
-- [ ] Edit items (today you can only add and delete)
+- [ ] Edit items on Issues/Risks/Stakeholders (Project Plans is already editable)
 - [ ] $5.99/month subscription with Stripe (checkout + block pages when unpaid)
 
 ## Phase 4: Go live
