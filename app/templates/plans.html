@@ -73,7 +73,13 @@
   <p class="hint">Click any cell to edit. Changes save automatically. Use ＋ on a row to add a task or subtask under it.</p>
 </section>
 
+<script src="{{ url_for('static', filename='confetti.js') }}"></script>
 <script>
+// Remember each row's status so we can tell when it changes to Completed.
+document.querySelectorAll(".sheet tr[data-id]").forEach(row => {
+  row.dataset.status = row.querySelector("[data-field=status]").value;
+});
+
 const saveState = document.getElementById("save-state");
 
 async function save(cell) {
@@ -86,6 +92,10 @@ async function save(cell) {
   });
   if (!res.ok) { saveState.textContent = "Not saved — check the value"; return; }
   const data = await res.json();
+
+  // Celebrate only when a row has just become Completed (not when it already was).
+  if (data.status === "Completed" && row.dataset.status !== "Completed") celebrate();
+  row.dataset.status = data.status;
 
   // Keep % and Status in sync, then redraw the bar.
   row.querySelector("[data-field=percent_complete]").value = data.percent_complete;

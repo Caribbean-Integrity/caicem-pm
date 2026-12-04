@@ -8,6 +8,7 @@ Work one item at a time. Tick it off when it's done and tested.
 - [x] EVM calculations + tests
 - [x] Claude coach on Resources, Issues, Risks pages
 - [x] Project Plans: Excel-style editable sheet, status drop list, time-based progress bars
+- [x] Confetti celebration when a row changes to Completed
 
 ## Phase 2: Your content (needs you, not code)
 - [ ] Home block 1: write 2–3 real blog posts / messages
