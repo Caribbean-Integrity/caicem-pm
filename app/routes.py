@@ -1,9 +1,9 @@
 """One route per page. Each page = the blocks from the MVP design."""
-from datetime import date
+from datetime import date, timedelta
 
 from flask import Blueprint, redirect, render_template, request, url_for
 
-from .claude_client import ask_claude
+from .claude_client import ClaudeError, ask_claude, generate_plan
 from .evm import calculate_evm
 from .models import FinanceEntry, RegisterItem, Stakeholder, WorkItem, db
 
@@ -46,7 +46,8 @@ def tasks_old_link():
 @bp.get("/plans")
 def plans():
     milestones = WorkItem.query.filter_by(level="milestone").order_by(WorkItem.id).all()
-    return render_template("plans.html", milestones=milestones, statuses=STATUSES)
+    return render_template("plans.html", milestones=milestones, statuses=STATUSES,
+                           today=date.today().isoformat())
 
 
 @bp.post("/plans/add")
@@ -59,6 +60,50 @@ def add_plan_row():
                                 percent_complete=0, status="Not started"))
         db.session.commit()
     return redirect(url_for("main.plans"))
+
+
+def _build_rows(spec, level, project_start, child_key=None, child_level=None):
+    """Turn one item from Claude's plan (and its children) into WorkItem rows with real dates."""
+    offset = max(0, _int(spec.get("start_offset_days"), 0))
+    duration = max(1, _int(spec.get("duration_days"), 1))
+    item = WorkItem(level=level, name=(spec.get("name") or f"New {level}")[:200],
+                    owner=(spec.get("owner") or "")[:100] or None,
+                    start=project_start + timedelta(days=offset),
+                    finish=project_start + timedelta(days=offset + duration - 1),
+                    percent_complete=0, status="Not started")
+    if child_key:
+        grandchild = {"task": ("subtasks", "subtask")}.get(child_level, (None, None))
+        item.children = [_build_rows(c, child_level, project_start, *grandchild)
+                         for c in spec.get(child_key) or []]
+        if item.children:  # make the parent span all of its children
+            item.start = min(item.start, *(c.start for c in item.children))
+            item.finish = max(item.finish, *(c.finish for c in item.children))
+    return item
+
+
+@bp.post("/plans/generate")
+def generate_plan_rows():
+    """Asks Claude for a plan from the user's description and adds it to the sheet."""
+    data = request.get_json(force=True)
+    description = (data.get("description") or "").strip()
+    if len(description) < 20:
+        return {"error": "Please describe your project in at least a sentence or two."}, 400
+    if len(description) > 4000:
+        return {"error": "Please keep the description under 4,000 characters."}, 400
+    try:
+        project_start = _date(data.get("start")) or date.today()
+    except ValueError:
+        return {"error": "Invalid start date."}, 400
+
+    try:
+        milestones = generate_plan(description)
+    except ClaudeError as e:
+        return {"error": str(e)}, 502
+
+    rows = [_build_rows(m, "milestone", project_start, "tasks", "task") for m in milestones]
+    db.session.add_all(rows)
+    db.session.commit()
+    return {"milestones": len(rows)}
 
 
 @bp.patch("/plans/<int:item_id>")

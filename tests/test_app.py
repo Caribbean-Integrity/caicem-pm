@@ -90,3 +90,41 @@ def test_risk_register(client):
 def test_stakeholder_grid(client):
     client.post("/resources", data={"form": "stakeholder", "name": "CFO", "power": 9, "interest": 8})
     assert "CFO" in client.get("/resources").get_data(as_text=True)
+
+
+FAKE_PLAN = [
+    {"name": "Initiation", "owner": "Project Manager", "start_offset_days": 0, "duration_days": 5,
+     "tasks": [
+         {"name": "Write charter", "owner": "Project Manager", "start_offset_days": 0, "duration_days": 3,
+          "subtasks": [{"name": "Draft scope", "owner": "Analyst", "start_offset_days": 0, "duration_days": 2}]},
+         # Runs past the milestone's own finish: the milestone should stretch to cover it.
+         {"name": "Kickoff meeting", "owner": "Sponsor", "start_offset_days": 6, "duration_days": 1, "subtasks": []},
+     ]},
+    {"name": "Delivery", "owner": "Team Lead", "start_offset_days": 7, "duration_days": 10, "tasks": []},
+]
+
+
+def test_generate_plan_adds_rows(client, monkeypatch):
+    monkeypatch.setattr("app.routes.generate_plan", lambda description: FAKE_PLAN)
+    r = client.post("/plans/generate", json={"description": "Build a new office intranet for 50 staff.",
+                                             "start": "2027-01-04"})
+    assert r.status_code == 200 and r.get_json() == {"milestones": 2}
+
+    with client.application.app_context():
+        rows = {w.name: w for w in WorkItem.query.all()}
+        assert len(rows) == 5
+        assert rows["Draft scope"].level == "subtask" and rows["Draft scope"].parent.name == "Write charter"
+        assert rows["Write charter"].start == date(2027, 1, 4) and rows["Write charter"].finish == date(2027, 1, 6)
+        assert rows["Initiation"].finish == date(2027, 1, 10)   # stretched to cover the kickoff task
+        assert rows["Delivery"].start == date(2027, 1, 11)
+        assert all(w.status == "Not started" and w.percent_complete == 0 for w in rows.values())
+
+
+def test_generate_plan_needs_a_description(client):
+    assert client.post("/plans/generate", json={"description": "too short"}).status_code == 400
+
+
+def test_generate_plan_shows_claude_errors(client, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    r = client.post("/plans/generate", json={"description": "Build a new office intranet for 50 staff."})
+    assert r.status_code == 502 and "ANTHROPIC_API_KEY" in r.get_json()["error"]

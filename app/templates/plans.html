@@ -54,14 +54,19 @@
       </thead>
       <tbody>
         {% for m in milestones %}{{ row(m, 0) }}{% else %}
-        <tr><td colspan="7" class="empty">No plan yet. Click “Add milestone” to start.</td></tr>
+        <tr><td colspan="7" class="empty">No plan yet. Click “Generate Plan” to have Claude draft one, or “Add milestone” to start from scratch.</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 
-  <form method="post" action="{{ url_for('main.add_plan_row') }}" class="sheet-footer">
-    <button>＋ Add milestone</button>
+  <div class="sheet-footer">
+    <div class="footer-buttons">
+      <button type="button" id="open-generate">✨ Generate Plan</button>
+      <form method="post" action="{{ url_for('main.add_plan_row') }}">
+        <button class="secondary">＋ Add milestone</button>
+      </form>
+    </div>
     <span class="legend">
       <span class="key health-on-track"></span>On track
       <span class="key health-at-risk"></span>Slightly behind
@@ -69,9 +74,26 @@
       <span class="key health-future"></span>Not due yet
       <span class="key-marker"></span>Where it should be today
     </span>
-  </form>
+  </div>
   <p class="hint">Click any cell to edit. Changes save automatically. Use ＋ on a row to add a task or subtask under it.</p>
 </section>
+
+<dialog id="generate-dialog" class="dialog">
+  <form id="generate-form" method="dialog">
+    <h2>Generate Plan</h2>
+    <label for="gen-description">Provide a Description of your Project</label>
+    <textarea id="gen-description" rows="7" maxlength="4000" required
+      placeholder="e.g. Open a second coffee shop in San Juan by June. Budget $150k. We need to find a location, renovate, hire 6 staff, get permits and run a launch campaign."></textarea>
+    <label for="gen-start">Project start date</label>
+    <input type="date" id="gen-start" value="{{ today }}">
+    <p class="hint">Claude adds the plan below your current rows. You can edit everything afterwards.</p>
+    <p class="dialog-error" id="gen-error" role="alert"></p>
+    <div class="dialog-actions">
+      <button type="button" class="secondary" id="gen-cancel">Cancel</button>
+      <button type="submit" id="gen-submit">Generate</button>
+    </div>
+  </form>
+</dialog>
 
 <script src="{{ url_for('static', filename='confetti.js') }}"></script>
 <script>
@@ -120,6 +142,45 @@ document.querySelectorAll(".sheet .cell").forEach(cell => {
     const target = next && next.querySelector(`[data-field=${cell.dataset.field}]`);
     target ? target.focus() : cell.blur();
   });
+});
+
+// ---- Generate Plan ----
+const dialog = document.getElementById("generate-dialog");
+const genForm = document.getElementById("generate-form");
+const genSubmit = document.getElementById("gen-submit");
+const genError = document.getElementById("gen-error");
+
+document.getElementById("open-generate").addEventListener("click", () => {
+  genError.textContent = "";
+  dialog.showModal();
+  document.getElementById("gen-description").focus();
+});
+document.getElementById("gen-cancel").addEventListener("click", () => dialog.close());
+// Don't let Esc close the box while Claude is still working.
+dialog.addEventListener("cancel", e => { if (genSubmit.disabled) e.preventDefault(); });
+
+genForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  genError.textContent = "";
+  genSubmit.disabled = true;
+  genSubmit.innerHTML = '<span class="spinner"></span> Claude is planning…';
+  try {
+    const res = await fetch("/plans/generate", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        description: document.getElementById("gen-description").value,
+        start: document.getElementById("gen-start").value,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+    window.location.reload();
+  } catch (err) {
+    genError.textContent = err.message;
+    genSubmit.disabled = false;
+    genSubmit.textContent = "Generate";
+  }
 });
 </script>
 {% endblock %}

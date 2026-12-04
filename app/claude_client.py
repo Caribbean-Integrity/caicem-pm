@@ -3,6 +3,7 @@
 Each page has its own "coach" system prompt. Edit the prompts here to shape
 how Claude answers inside Caicem PM.
 """
+import json
 import os
 
 import anthropic
@@ -31,32 +32,111 @@ COACHES = {
 }
 
 
-def ask_claude(coach: str, question: str, context: str = "") -> str:
-    """Send one question to Claude and return the text answer."""
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        return "Claude is not set up yet: add ANTHROPIC_API_KEY to your .env file."
-    client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
+class ClaudeError(Exception):
+    """A problem talking to Claude, with a message that's safe to show the user."""
 
-    content = f"Project context:\n{context}\n\nQuestion:\n{question}" if context else question
+
+def _client():
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        raise ClaudeError("Claude is not set up yet: add ANTHROPIC_API_KEY to your .env file.")
+    return anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
+
+
+def _send(**request):
+    """Send one request to Claude, turning API failures into friendly ClaudeErrors."""
     try:
-        response = client.beta.messages.create(
+        response = _client().beta.messages.create(
             model=MODEL,
             max_tokens=16000,
-            system=COACHES[coach],
-            output_config={"effort": "low"},
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
-            messages=[{"role": "user", "content": content}],
+            **request,
         )
     except anthropic.AuthenticationError:
-        return "Claude rejected the API key. Check ANTHROPIC_API_KEY in your .env file."
+        raise ClaudeError("Claude rejected the API key. Check ANTHROPIC_API_KEY in your .env file.")
     except anthropic.RateLimitError:
-        return "Claude is busy right now. Please try again in a minute."
+        raise ClaudeError("Claude is busy right now. Please try again in a minute.")
     except anthropic.APIStatusError as e:
-        return f"Claude returned an error ({e.status_code}). Please try again."
+        raise ClaudeError(f"Claude returned an error ({e.status_code}). Please try again.")
     except anthropic.APIConnectionError:
-        return "Could not reach Claude. Check your internet connection."
+        raise ClaudeError("Could not reach Claude. Check your internet connection.")
 
     if response.stop_reason == "refusal":
-        return "Claude couldn't help with that request. Try rephrasing it."
+        raise ClaudeError("Claude couldn't help with that request. Try rephrasing it.")
+    if response.stop_reason == "max_tokens":
+        raise ClaudeError("Claude's answer was too long and got cut off. Try a shorter description.")
     return "".join(b.text for b in response.content if b.type == "text")
+
+
+def ask_claude(coach: str, question: str, context: str = "") -> str:
+    """Send one coaching question to Claude and return the text answer."""
+    content = f"Project context:\n{context}\n\nQuestion:\n{question}" if context else question
+    try:
+        return _send(
+            system=COACHES[coach],
+            output_config={"effort": "low"},
+            messages=[{"role": "user", "content": content}],
+        )
+    except ClaudeError as e:
+        return str(e)
+
+
+# ---- Generate Plan ----------------------------------------------------------
+
+PLANNER_PROMPT = (
+    "You are an experienced project manager inside the Caicem PM app. From the user's "
+    "project description, build a realistic, general project plan as milestones, each "
+    "with tasks, and subtasks where they add clarity.\n"
+    "- Use 3 to 7 milestones that follow the project's natural phases in order.\n"
+    "- Give each milestone 2 to 6 tasks; add 0 to 4 subtasks only to tasks that need breaking down.\n"
+    "- Names are short and action-oriented, like a line in MS Project.\n"
+    "- owner is a role (e.g. Project Manager, Developer, Sponsor), never a made-up person's name.\n"
+    "- start_offset_days counts calendar days from the project start (day 0). "
+    "duration_days is the length in calendar days (at least 1).\n"
+    "- Tasks fit inside their milestone's dates, and subtasks inside their task's dates. "
+    "Sequence work realistically; tasks may overlap when they can run in parallel.\n"
+    "- If the description gives a deadline or overall duration, fit the plan to it."
+)
+
+
+def _item_schema(child_key=None, child_schema=None):
+    props = {
+        "name": {"type": "string"},
+        "owner": {"type": "string"},
+        "start_offset_days": {"type": "integer"},
+        "duration_days": {"type": "integer"},
+    }
+    if child_key:
+        props[child_key] = {"type": "array", "items": child_schema}
+    return {"type": "object", "properties": props,
+            "required": list(props), "additionalProperties": False}
+
+
+PLAN_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "milestones": {
+            "type": "array",
+            "items": _item_schema("tasks", _item_schema("subtasks", _item_schema())),
+        }
+    },
+    "required": ["milestones"],
+    "additionalProperties": False,
+}
+
+
+def generate_plan(description: str) -> list[dict]:
+    """Ask Claude for a project plan. Returns the list of milestones (with tasks and subtasks)."""
+    text = _send(
+        system=PLANNER_PROMPT,
+        output_config={"effort": "medium",
+                       "format": {"type": "json_schema", "schema": PLAN_SCHEMA}},
+        messages=[{"role": "user", "content": f"Project description:\n{description}"}],
+    )
+    try:
+        milestones = json.loads(text)["milestones"]
+    except (ValueError, KeyError):
+        raise ClaudeError("Claude's plan came back in an unexpected format. Please try again.")
+    if not milestones:
+        raise ClaudeError("Claude didn't return any milestones. Try adding more detail.")
+    return milestones
