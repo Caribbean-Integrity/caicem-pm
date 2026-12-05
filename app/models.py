@@ -62,14 +62,37 @@ class WorkItem(db.Model):
         return "at-risk" if gap <= 15 else "behind"
 
 
-class FinanceEntry(db.Model):
-    """Finance page: one status-date snapshot of the project's numbers."""
+class FinanceSettings(db.Model):
+    """Finance page, box 1: the project's money assumptions (one row for now)."""
     id = db.Column(db.Integer, primary_key=True)
-    status_date = db.Column(db.Date, default=date.today)
-    bac = db.Column(db.Float, nullable=False)  # Budget at Completion
-    pv = db.Column(db.Float, nullable=False)   # Planned Value
-    ev = db.Column(db.Float, nullable=False)   # Earned Value
-    ac = db.Column(db.Float, nullable=False)   # Actual Cost
+    initial_costs = db.Column(db.Float, default=0)      # already spent/committed up front
+    expected_benefits = db.Column(db.Float, default=0)  # total value the project returns
+    benefit_months = db.Column(db.Integer, default=12)  # over how many months that value arrives
+    discount_rate = db.Column(db.Float)                 # % per year, optional (for NPV)
+    currency = db.Column(db.String(3), default="$")
+
+
+class CostLine(db.Model):
+    """Optional breakdown of the initial costs (equipment, licences, permits...)."""
+    id = db.Column(db.Integer, primary_key=True)
+    description = db.Column(db.String(200), nullable=False)
+    amount = db.Column(db.Float, nullable=False)
+
+
+class OwnerRate(db.Model):
+    """Cost per day of each owner named in the Project Plan."""
+    id = db.Column(db.Integer, primary_key=True)
+    owner = db.Column(db.String(100), unique=True, nullable=False)
+    daily_rate = db.Column(db.Float, nullable=False, default=0)
+
+
+class Expense(db.Model):
+    """Finance page, box 3: money actually spent."""
+    id = db.Column(db.Integer, primary_key=True)
+    spent_on = db.Column(db.Date, nullable=False, default=date.today)
+    description = db.Column(db.String(200), nullable=False)
+    owner = db.Column(db.String(100))
+    amount = db.Column(db.Float, nullable=False)
 
 
 class Stakeholder(db.Model):
@@ -111,12 +134,8 @@ class RegisterItem(db.Model):
         return self.impact
 
 
-def plan_summary(milestones, today=None):
-    """Headline numbers for the top of the Project Plans page.
-
-    Progress is measured on the "leaf" rows (rows with nothing under them), weighted by
-    how many days each one lasts, so a 30-day task counts more than a 1-day task.
-    """
+def leaf_items(milestones):
+    """The rows with nothing under them: these carry the real work, dates and costs."""
     leaves, stack = [], list(milestones)
     while stack:
         item = stack.pop()
@@ -124,6 +143,16 @@ def plan_summary(milestones, today=None):
             stack.extend(item.children)
         else:
             leaves.append(item)
+    return leaves
+
+
+def plan_summary(milestones, today=None):
+    """Headline numbers for the top of the Project Plans page.
+
+    Progress is measured on the "leaf" rows (rows with nothing under them), weighted by
+    how many days each one lasts, so a 30-day task counts more than a 1-day task.
+    """
+    leaves = leaf_items(milestones)
 
     def days(i):
         return max(1, (i.finish - i.start).days + 1) if i.start and i.finish else 1

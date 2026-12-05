@@ -4,8 +4,9 @@ from datetime import date, timedelta
 from flask import Blueprint, redirect, render_template, request, url_for
 
 from .claude_client import ClaudeError, ask_claude, generate_plan
-from .evm import calculate_evm
-from .models import FinanceEntry, RegisterItem, Stakeholder, WorkItem, db, plan_summary
+from .finance import compute_finance
+from .models import (CostLine, Expense, FinanceSettings, OwnerRate, RegisterItem, Stakeholder,
+                     WorkItem, db, leaf_items, plan_summary)
 
 bp = Blueprint("main", __name__)
 
@@ -155,21 +156,97 @@ def delete_plan_row(item_id):
 
 
 # 3. Finance page ------------------------------------------------------------
-@bp.route("/finance", methods=["GET", "POST"])
-def finance():
-    if request.method == "POST":
-        f = request.form
-        db.session.add(FinanceEntry(
-            status_date=_date(f.get("status_date")) or date.today(),
-            bac=float(f["bac"]), pv=float(f["pv"]), ev=float(f["ev"]), ac=float(f["ac"]),
-        ))
-        db.session.commit()
-        return redirect(url_for("main.finance"))
+@bp.app_template_filter("money")
+def money(value, cur="$", decimals=0):
+    """1234.5 -> "$1,235";  -800 -> "-$800";  None -> "—"."""
+    if value is None:
+        return "—"
+    sign = "-" if value < 0 else ""
+    return f"{sign}{cur}{abs(value):,.{decimals}f}"
 
-    latest = FinanceEntry.query.order_by(FinanceEntry.id.desc()).first()
-    results = calculate_evm(latest.bac, latest.pv, latest.ev, latest.ac) if latest else None
-    history = FinanceEntry.query.order_by(FinanceEntry.status_date.desc()).all()
-    return render_template("finance.html", latest=latest, results=results, history=history)
+
+def _float(value, default=None):
+    try:
+        return float(str(value).replace(",", "").replace("$", "").strip())
+    except (TypeError, ValueError):
+        return default
+
+
+def _finance_settings():
+    settings = db.session.get(FinanceSettings, 1)
+    if settings is None:
+        settings = FinanceSettings(id=1, initial_costs=0, expected_benefits=0, benefit_months=12)
+        db.session.add(settings)
+    return settings
+
+
+@bp.get("/finance")
+def finance():
+    leaves = leaf_items(WorkItem.query.filter_by(level="milestone").all())
+    rates = {r.owner: r.daily_rate for r in OwnerRate.query.all()}
+    settings = db.session.get(FinanceSettings, 1)
+    cost_lines = CostLine.query.order_by(CostLine.id).all()
+    expenses = Expense.query.order_by(Expense.spent_on.desc(), Expense.id.desc()).all()
+    # Every owner named in the plan gets a rate box, plus any owner who already has a rate.
+    owners = sorted({(t.owner or "").strip() for t in leaves if (t.owner or "").strip()} | set(rates))
+    results = compute_finance(settings, cost_lines, rates, leaves, expenses)
+    return render_template("finance.html", settings=settings, cost_lines=cost_lines, owners=owners,
+                           rates=rates, expenses=expenses, r=results, today=date.today().isoformat(),
+                           cur=(settings.currency if settings else "$"))
+
+
+@bp.post("/finance/roi")
+def save_roi_inputs():
+    """Box 1: initial costs, optional cost breakdown, expected benefits, owner daily rates."""
+    f = request.form
+    s = _finance_settings()
+    s.initial_costs = max(0, _float(f.get("initial_costs"), 0))
+    s.expected_benefits = max(0, _float(f.get("expected_benefits"), 0))
+    s.benefit_months = max(1, min(600, _int(f.get("benefit_months"), 12)))
+    s.discount_rate = _float(f.get("discount_rate"))
+
+    CostLine.query.delete()
+    for desc, amount in zip(f.getlist("line_description"), f.getlist("line_amount")):
+        amount = _float(amount)
+        if desc.strip() and amount is not None:
+            db.session.add(CostLine(description=desc.strip()[:200], amount=amount))
+
+    for owner, rate in zip(f.getlist("rate_owner"), f.getlist("rate_value")):
+        rate = _float(rate)
+        row = OwnerRate.query.filter_by(owner=owner).first()
+        if rate is None:
+            if row:
+                db.session.delete(row)
+        elif row:
+            row.daily_rate = max(0, rate)
+        else:
+            db.session.add(OwnerRate(owner=owner[:100], daily_rate=max(0, rate)))
+
+    db.session.commit()
+    return redirect(url_for("main.finance") + "#roi-results")
+
+
+@bp.post("/finance/expenses")
+def add_expense():
+    """Box 3: log money actually spent."""
+    f = request.form
+    amount = _float(f.get("amount"))
+    if amount is not None and f.get("description", "").strip():
+        try:
+            spent_on = _date(f.get("spent_on")) or date.today()
+        except ValueError:
+            spent_on = date.today()
+        db.session.add(Expense(spent_on=spent_on, description=f["description"].strip()[:200],
+                               owner=(f.get("owner") or "").strip()[:100] or None, amount=amount))
+        db.session.commit()
+    return redirect(url_for("main.finance") + "#expenses")
+
+
+@bp.post("/finance/expenses/<int:expense_id>/delete")
+def delete_expense(expense_id):
+    db.session.delete(db.get_or_404(Expense, expense_id))
+    db.session.commit()
+    return redirect(url_for("main.finance") + "#expenses")
 
 
 # 4. Resource page -----------------------------------------------------------

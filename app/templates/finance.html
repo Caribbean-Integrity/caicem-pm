@@ -1,33 +1,257 @@
 {% extends "base.html" %}
 {% block title %}Finance · Caicem PM{% endblock %}
-{% set eyebrow = "Caicem PM · Cost control" %}{% set page_title = "Finance" %}
+{% set eyebrow = "Caicem PM · Value & cost control" %}{% set page_title = "Finance" %}
+{% block head_actions %}
+<button type="button" class="secondary locked" title="The finance report PDF is part of Premium" disabled>
+  Print report<span class="pro-tag">PREMIUM</span></button>
+{% endblock %}
+
 {% block content %}
-<!-- Block 1: input -->
-<section class="block">
-  <h2>Enter financial data</h2>
-  <form method="post" class="inline-form">
-    <label>Status date <input type="date" name="status_date"></label>
-    <label>BAC (total budget) <input type="number" step="0.01" name="bac" required></label>
-    <label>PV (planned value) <input type="number" step="0.01" name="pv" required></label>
-    <label>EV (earned value) <input type="number" step="0.01" name="ev" required></label>
-    <label>AC (actual cost) <input type="number" step="0.01" name="ac" required></label>
-    <button>Calculate</button>
+{% if r.warnings %}
+<div class="notice" role="status">
+  {% for w in r.warnings %}<p>{{ w }}</p>{% endfor %}
+</div>
+{% endif %}
+
+<!-- Box 1: ROI inputs -->
+<section class="block" id="roi-inputs">
+  <h2>1 · ROI inputs</h2>
+  <form method="post" action="{{ url_for('main.save_roi_inputs') }}" class="finance-form">
+    <div class="field-row">
+      <label>Initial incurred costs ({{ cur }})
+        <input name="initial_costs" inputmode="decimal" value="{{ '{:,.2f}'.format(settings.initial_costs) if settings and settings.initial_costs else '' }}" placeholder="e.g. 45,000">
+        <span class="help">Money already spent or committed up front: equipment, licences, permits.</span>
+      </label>
+      <label>Expected benefits ({{ cur }})
+        <input name="expected_benefits" inputmode="decimal" value="{{ '{:,.2f}'.format(settings.expected_benefits) if settings and settings.expected_benefits else '' }}" placeholder="e.g. 320,000">
+        <span class="help">Total value the project returns: new revenue, savings, avoided costs.</span>
+      </label>
+      <label>Benefits arrive over (months)
+        <input name="benefit_months" type="number" min="1" max="600" value="{{ settings.benefit_months if settings else 12 }}">
+        <span class="help">Used for payback and valuation.</span>
+      </label>
+      <label>Discount rate (% per year, optional)
+        <input name="discount_rate" inputmode="decimal" value="{{ settings.discount_rate if settings and settings.discount_rate is not none else '' }}" placeholder="e.g. 8">
+        <span class="help">Your cost of money. Fill it in to see today's value (NPV).</span>
+      </label>
+    </div>
+
+    <details class="breakdown" {{ 'open' if cost_lines }}>
+      <summary>Cost breakdown <span class="muted">(optional)</span>
+        {% if cost_lines %}<span class="muted">· {{ r.breakdown_total|money(cur, 2) }}</span>{% endif %}</summary>
+      <div id="cost-lines">
+        {% for c in cost_lines %}
+        <div class="line-row">
+          <input name="line_description" value="{{ c.description }}" placeholder="What it was for" aria-label="Cost description">
+          <input name="line_amount" inputmode="decimal" value="{{ '{:,.2f}'.format(c.amount) }}" placeholder="Amount" aria-label="Cost amount">
+          <button type="button" class="link remove-line" title="Remove line">✕</button>
+        </div>
+        {% endfor %}
+      </div>
+      <template id="line-template">
+        <div class="line-row">
+          <input name="line_description" placeholder="What it was for" aria-label="Cost description">
+          <input name="line_amount" inputmode="decimal" placeholder="Amount" aria-label="Cost amount">
+          <button type="button" class="link remove-line" title="Remove line">✕</button>
+        </div>
+      </template>
+      <button type="button" class="secondary small" id="add-line">＋ Add cost line</button>
+      <p class="help">If you leave "Initial incurred costs" empty, the breakdown total is used.</p>
+    </details>
+
+    <h3>Team daily rates</h3>
+    {% if owners %}
+    <p class="help">Owners come from your Project Plan. Each task costs its owner's daily rate × the task's days.</p>
+    <div class="rates">
+      {% for o in owners %}
+      <label>{{ o }}
+        <input type="hidden" name="rate_owner" value="{{ o }}">
+        <input name="rate_value" inputmode="decimal" value="{{ '{:,.2f}'.format(rates[o]) if o in rates else '' }}" placeholder="{{ cur }} per day">
+      </label>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="help">Add owners to tasks in <a href="{{ url_for('main.plans') }}">Project Plans</a> to give them daily rates.</p>
+    {% endif %}
+
+    <button>Save & calculate</button>
   </form>
 </section>
 
-<!-- Block 2: EVM results -->
-<section class="block">
-  <h2>Earned value results</h2>
-  {% if results %}
-  <p>As of {{ latest.status_date }}</p>
-  <table>
-    {% for name, value in results.items() %}
-    <tr><td>{{ name }}</td><td class="num">{{ "{:,}".format(value) if value is not none else "n/a" }}</td></tr>
-    {% endfor %}
+<!-- Box 2: ROI calculations -->
+<section class="block" id="roi-results">
+  <h2>2 · ROI calculations</h2>
+  {% set roi = r.roi %}
+  <div class="tiles">
+    <div class="tile">
+      <div class="label">Return on investment</div>
+      <div class="value">{{ roi.roi_pct if roi.roi_pct is not none else "—" }}<small>{{ "%" if roi.roi_pct is not none }}</small></div>
+      <div class="sub">{{ "Net gain " ~ (roi.net|money(cur)) if roi.investment else "Add costs and rates to see ROI" }}</div>
+    </div>
+    <div class="tile">
+      <div class="label">Payback period</div>
+      <div class="value">{{ roi.payback_months if roi.payback_months is not none else "—" }}<small>{{ " months" if roi.payback_months is not none }}</small></div>
+      <div class="sub">after the project finishes</div>
+    </div>
+    <div class="tile">
+      <div class="label">Value today (NPV)</div>
+      <div class="value">{{ roi.npv|money(cur) }}</div>
+      <div class="sub">{{ "at " ~ settings.discount_rate ~ "% per year" if settings and settings.discount_rate is not none else "add a discount rate" }}</div>
+    </div>
+    <div class="tile">
+      <div class="label">Benefit for every {{ cur }}1</div>
+      <div class="value">{{ roi.bcr|money(cur, 2) }}</div>
+      <div class="sub">benefit-cost ratio</div>
+    </div>
+  </div>
+
+  <table class="money-table investment">
+    <tr><td>Initial incurred costs</td><td class="num">{{ r.initial|money(cur) }}</td></tr>
+    <tr><td>Task costs from the Project Plan (owner rate × days)</td><td class="num">{{ r.labour|money(cur) }}</td></tr>
+    <tr class="total"><td>Total investment (budget)</td><td class="num">{{ r.bac|money(cur) }}</td></tr>
+    <tr><td>Expected benefits</td><td class="num">{{ roi.benefits|money(cur) }}</td></tr>
+    <tr class="total"><td>Net benefit</td><td class="num {{ 'neg' if roi.net < 0 }}">{{ roi.net|money(cur) }}</td></tr>
   </table>
-  <p class="hint">CPI or SPI below 1.0 means over budget or behind schedule.</p>
+
+  <h3>Cost per day by owner</h3>
+  {% if r.owners %}
+  <div class="table-scroll">
+  <table class="money-table">
+    <thead><tr><th>Owner</th><th class="num">Cost per day</th><th class="num">Tasks</th><th class="num">Task days</th>
+      <th class="num">Planned cost</th><th class="num">Earned value</th><th class="num">Earned</th></tr></thead>
+    <tbody>
+    {% for o in r.owners %}
+      <tr><td>{{ o.owner }}</td>
+        <td class="num">{{ o.rate|money(cur) if o.rate is not none else "no rate" }}</td>
+        <td class="num">{{ o.tasks }}</td><td class="num">{{ o.days }}</td>
+        <td class="num">{{ o.planned|money(cur) }}</td><td class="num">{{ o.earned|money(cur) }}</td>
+        <td class="num">{{ (o.earned_pct|int ~ "%") if o.earned_pct is not none else "—" }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr class="total"><td>All owners</td><td></td><td class="num">{{ r.owners|sum(attribute="tasks") }}</td>
+      <td class="num">{{ r.owners|sum(attribute="days") }}</td><td class="num">{{ r.labour|money(cur) }}</td>
+      <td class="num">{{ (r.evm.ev - r.initial)|money(cur) }}</td><td></td></tr></tfoot>
+  </table>
+  </div>
   {% else %}
-  <p>Enter your numbers above to see the results.</p>
+  <p class="help">No costed tasks yet. Add tasks with dates and owners in Project Plans.</p>
+  {% endif %}
+
+  {% set pd = r.per_day %}
+  <div class="tiles compact">
+    <div class="tile"><div class="label">Planned spend today</div><div class="value">{{ pd.planned_today|money(cur) }}</div><div class="sub">owners working today</div></div>
+    <div class="tile"><div class="label">Planned per day (average)</div><div class="value">{{ pd.planned_avg|money(cur) }}</div><div class="sub">task costs ÷ project days</div></div>
+    <div class="tile"><div class="label">Actual spend per day</div><div class="value">{{ pd.actual_avg|money(cur) }}</div><div class="sub">logged expenses ÷ days so far</div></div>
+    <div class="tile"><div class="label">Earned value per day</div><div class="value">{{ pd.earned_avg|money(cur) }}</div><div class="sub">work completed ÷ days so far</div></div>
+  </div>
+</section>
+
+<!-- Box 3: Project progress inputs -->
+<section class="block" id="expenses">
+  <h2>3 · Project progress inputs</h2>
+  <p class="help">Log money as it is spent. Task progress comes from the Completion % in
+    <a href="{{ url_for('main.plans') }}">Project Plans</a>. Initial costs are counted automatically, so don't log them again here.</p>
+  <form method="post" action="{{ url_for('main.add_expense') }}" class="inline-form">
+    <label>Date <input type="date" name="spent_on" value="{{ today }}"></label>
+    <label class="grow">Description <input name="description" required placeholder="e.g. Contractor invoice #12"></label>
+    <label>Owner
+      <select name="owner"><option value="">—</option>{% for o in owners %}<option>{{ o }}</option>{% endfor %}</select></label>
+    <label>Amount ({{ cur }}) <input name="amount" inputmode="decimal" required placeholder="0.00"></label>
+    <button>Log expense</button>
+  </form>
+  {% if expenses %}
+  <div class="table-scroll">
+  <table class="money-table">
+    <thead><tr><th>Date</th><th>Description</th><th>Owner</th><th class="num">Amount</th><th></th></tr></thead>
+    <tbody>
+    {% for e in expenses %}
+      <tr><td>{{ e.spent_on.strftime("%b %d, %Y") }}</td><td>{{ e.description }}</td><td>{{ e.owner or "" }}</td>
+        <td class="num">{{ e.amount|money(cur, 2) }}</td>
+        <td><form method="post" action="{{ url_for('main.delete_expense', expense_id=e.id) }}" onsubmit="return confirm('Delete this expense?')">
+          <button class="link" title="Delete expense">✕</button></form></td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr class="total"><td colspan="3">Total logged</td><td class="num">{{ expenses|sum(attribute="amount")|money(cur, 2) }}</td><td></td></tr></tfoot>
+  </table>
+  </div>
   {% endif %}
 </section>
+
+<!-- Box 4: Project progress calculations -->
+<section class="block" id="progress">
+  <h2>4 · Project progress calculations</h2>
+  {% set e = r.evm %}
+  <div class="tiles">
+    <div class="tile"><div class="label">Budget left</div><div class="value">{{ r.remaining.budget|money(cur) }}</div>
+      <div class="sub">of {{ r.bac|money(cur) }} · {{ e.ac|money(cur) }} spent</div></div>
+    <div class="tile"><div class="label">Work left (value)</div><div class="value">{{ r.remaining.work|money(cur) }}</div>
+      <div class="sub">{{ e.ev|money(cur) }} of work earned</div></div>
+    <div class="tile"><div class="label"><span class="dot {{ 'good' if e.cpi and e.cpi >= 1 else ('warn' if e.cpi and e.cpi >= 0.9 else 'bad') }}"></span>Cost efficiency (CPI)</div>
+      <div class="value">{{ e.cpi if e.cpi is not none else "—" }}</div>
+      <div class="sub">{{ ("each " ~ cur ~ "1 spent earns " ~ (e.cpi|money(cur, 2))) if e.cpi is not none else "log expenses to see this" }}</div></div>
+    <div class="tile"><div class="label"><span class="dot {{ 'good' if e.spi and e.spi >= 1 else ('warn' if e.spi and e.spi >= 0.9 else 'bad') }}"></span>Schedule efficiency (SPI)</div>
+      <div class="value">{{ e.spi if e.spi is not none else "—" }}</div>
+      <div class="sub">{{ ("work is " ~ ("ahead of" if e.spi >= 1 else "behind") ~ " plan") if e.spi is not none else "—" }}</div></div>
+    <div class="tile"><div class="label">Forecast final cost (EAC)</div><div class="value">{{ e.eac|money(cur) }}</div>
+      <div class="sub {{ 'neg' if e.vac is not none and e.vac < 0 }}">{{ ((e.vac|abs)|money(cur) ~ (" over" if e.vac < 0 else " under") ~ " budget") if e.vac is not none else "—" }}</div></div>
+  </div>
+
+  <h3>Budget burndown</h3>
+  {% if r.series|length > 1 and r.bac %}
+  <figure class="chart" id="burndown" aria-label="Budget burndown chart">
+    <div class="chart-legend">
+      <span class="legend-item"><svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="#5f4fa0" stroke-width="2" stroke-dasharray="5 3"/></svg>Planned budget remaining</span>
+      <span class="legend-item"><svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="#b8860b" stroke-width="2"/></svg>Actual budget remaining</span>
+      <span class="legend-item"><svg width="12" height="12" aria-hidden="true"><polygon points="6,0 12,6 6,12 0,6" fill="#1d1828"/></svg>Work remaining today (earned value)</span>
+    </div>
+    <div class="chart-area"></div>
+    <div class="chart-tip" role="status" hidden></div>
+  </figure>
+  <details class="table-view">
+    <summary>Show as a table</summary>
+    <div class="table-scroll">
+    <table class="money-table">
+      <thead><tr><th>Week starting</th><th class="num">Planned remaining</th><th class="num">Actual remaining</th></tr></thead>
+      <tbody>{% for p in r.series[::7] %}<tr><td>{{ p.date }}</td><td class="num">{{ p.planned|money(cur) }}</td>
+        <td class="num">{{ p.actual|money(cur) }}</td></tr>{% endfor %}</tbody>
+    </table>
+    </div>
+  </details>
+  <p class="help">When the gold line sits <strong>below</strong> the dashed line, money is going out faster than planned.
+    The ◆ shows the value of work still to do. If it sits <strong>above</strong> the gold line, you have less money left than work left.</p>
+  {% else %}
+  <p class="help">The burndown appears once your plan has dated tasks and the budget is above zero.</p>
+  {% endif %}
+
+  <details class="table-view">
+    <summary>Earned value details</summary>
+    <table class="money-table">
+      <tr><td>Planned value (PV): work that should be done by today</td><td class="num">{{ e.pv|money(cur) }}</td></tr>
+      <tr><td>Earned value (EV): work actually done</td><td class="num">{{ e.ev|money(cur) }}</td></tr>
+      <tr><td>Actual cost (AC): money spent</td><td class="num">{{ e.ac|money(cur) }}</td></tr>
+      <tr><td>Cost variance (EV − AC)</td><td class="num">{{ e.cv|money(cur) }}</td></tr>
+      <tr><td>Schedule variance (EV − PV)</td><td class="num">{{ e.sv|money(cur) }}</td></tr>
+      <tr><td>Estimate to complete (ETC)</td><td class="num">{{ e.etc|money(cur) }}</td></tr>
+      <tr><td>Efficiency needed to finish on budget (TCPI)</td><td class="num">{{ e.tcpi if e.tcpi is not none else "—" }}</td></tr>
+    </table>
+  </details>
+</section>
+
+<script src="{{ url_for('static', filename='burndown.js') }}"></script>
+<script>
+// Cost breakdown: add / remove lines
+document.getElementById("add-line").addEventListener("click", () => {
+  const row = document.getElementById("line-template").content.cloneNode(true);
+  document.getElementById("cost-lines").appendChild(row);
+  document.querySelector("#cost-lines .line-row:last-child input").focus();
+});
+document.getElementById("cost-lines").addEventListener("click", e => {
+  if (e.target.classList.contains("remove-line")) e.target.closest(".line-row").remove();
+});
+{% if r.series|length > 1 and r.bac %}
+drawBurndown(document.getElementById("burndown"), {{ r.series|tojson }}, {
+  today: {{ r.today|tojson }}, workRemaining: {{ r.remaining.work|tojson }}, currency: {{ cur|tojson }},
+});
+{% endif %}
+</script>
 {% endblock %}

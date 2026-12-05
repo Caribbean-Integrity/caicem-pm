@@ -3,8 +3,8 @@ from datetime import date
 import pytest
 
 from app import create_app
-from app.evm import calculate_evm
-from app.models import WorkItem
+from app.finance import compute_finance, evm_indicators
+from app.models import Expense, FinanceSettings, WorkItem
 
 
 @pytest.fixture
@@ -14,17 +14,53 @@ def client(tmp_path):
     return app.test_client()
 
 
-def test_evm_math():
-    r = calculate_evm(bac=1000, pv=500, ev=400, ac=500)
-    assert r["CPI (Cost Performance Index)"] == 0.8
-    assert r["SPI (Schedule Performance Index)"] == 0.8
-    assert r["EAC (Estimate at Completion)"] == 1250
-    assert r["CV (Cost Variance)"] == -100
+def test_evm_indicators():
+    r = evm_indicators(bac=1000, pv=500, ev=400, ac=500)
+    assert r["cpi"] == 0.8 and r["spi"] == 0.8 and r["eac"] == 1250 and r["cv"] == -100
 
 
 def test_evm_zero_safe():
-    r = calculate_evm(bac=0, pv=0, ev=0, ac=0)
-    assert r["CPI (Cost Performance Index)"] is None
+    assert evm_indicators(bac=0, pv=0, ev=0, ac=0)["cpi"] is None
+
+
+def _task(name, owner, start, days, pct=0):
+    from datetime import timedelta
+    return WorkItem(level="task", name=name, owner=owner, start=start,
+                    finish=start + timedelta(days=days - 1), percent_complete=pct)
+
+
+def test_finance_numbers():
+    d0 = date(2027, 1, 1)
+    leaves = [_task("Design", "Ana", d0, 10, pct=100),          # 10 days x 200 = 2,000, all earned
+              _task("Build", "Luis", date(2027, 1, 11), 10, 50)]  # 10 days x 300 = 3,000, half earned
+    settings = FinanceSettings(initial_costs=5000, expected_benefits=20000, benefit_months=10)
+    expenses = [Expense(spent_on=date(2027, 1, 5), description="Invoice", amount=2500)]
+    r = compute_finance(settings, [], {"Ana": 200, "Luis": 300}, leaves, expenses, today=date(2027, 1, 15))
+
+    assert r["labour"] == 5000 and r["bac"] == 10000            # budget = initial + task costs
+    assert r["roi"]["net"] == 10000 and r["roi"]["roi_pct"] == 100.0
+    assert r["roi"]["bcr"] == 2.0 and r["roi"]["payback_months"] == 5.0   # 10,000 / 2,000 a month
+    owners = {o["owner"]: o for o in r["owners"]}
+    assert owners["Ana"]["planned"] == 2000 and owners["Luis"]["earned"] == 1500
+    e = r["evm"]
+    assert e["pv"] == 5000 + 2000 + 5 * 300   # initial + Design + 5 days of Build by Jan 15
+    assert e["ev"] == 5000 + 2000 + 1500 and e["ac"] == 7500
+    assert r["per_day"]["planned_today"] == 300
+    # Burndown: starts at budget minus initial costs, ends at zero
+    assert r["series"][0]["planned"] == 10000 - 5000 - 200
+    assert r["series"][-1]["planned"] == 0
+    assert r["series"][-1]["actual"] is None            # no actuals in the future
+
+
+def test_finance_warns_about_missing_rates():
+    r = compute_finance(None, [], {}, [_task("Build", "Luis", date(2027, 1, 1), 5)], [], today=date(2027, 1, 2))
+    assert any("Luis" in w for w in r["warnings"])
+
+
+def test_npv_is_lower_than_simple_net_benefit():
+    settings = FinanceSettings(initial_costs=10000, expected_benefits=24000, benefit_months=12, discount_rate=10)
+    r = compute_finance(settings, [], {}, [], [], today=date(2027, 1, 1))
+    assert 0 < r["roi"]["npv"] < r["roi"]["net"]
 
 
 @pytest.mark.parametrize("path", ["/", "/plans", "/finance", "/resources", "/issues", "/risks"])
@@ -77,9 +113,19 @@ def test_health_colours():
     assert WorkItem(percent_complete=0).health(today) == "none"
 
 
-def test_finance_flow(client):
-    client.post("/finance", data={"bac": 1000, "pv": 500, "ev": 400, "ac": 500})
-    assert "0.8" in client.get("/finance").get_data(as_text=True)
+def test_finance_page_flow(client):
+    client.post("/plans/add")
+    client.patch("/plans/1", json={"field": "owner", "value": "Ana"})
+    client.patch("/plans/1", json={"field": "start", "value": "2027-01-01"})
+    client.patch("/plans/1", json={"field": "finish", "value": "2027-01-10"})
+    assert "Ana" in client.get("/finance").get_data(as_text=True)   # owner gets a rate box
+    client.post("/finance/roi", data={"initial_costs": "1,000", "expected_benefits": "$5000",
+                                      "benefit_months": "12", "rate_owner": "Ana", "rate_value": "100",
+                                      "line_description": ["Laptop", ""], "line_amount": ["1000", ""]})
+    client.post("/finance/expenses", data={"description": "Invoice", "amount": "250", "spent_on": "2027-01-03"})
+    html = client.get("/finance").get_data(as_text=True)
+    assert "$2,000" in html          # budget: 1,000 initial + 10 days x 100
+    assert "Laptop" in html and "Invoice" in html and "PREMIUM" in html
 
 
 def test_risk_register(client):

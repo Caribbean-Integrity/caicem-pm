@@ -20,7 +20,7 @@ caicem-pm/
 │   ├── __init__.py         app setup (database, config)
 │   ├── models.py           database tables (tasks, finance, stakeholders, issues, risks)
 │   ├── routes.py           one function per page
-│   ├── evm.py              Earned Value Management formulas
+│   ├── finance.py          ROI, valuation, cost per owner, burndown and earned value maths
 │   ├── claude_client.py    every Claude call + the coach prompts for each page
 │   ├── templates/          the HTML for each page (one file per page, blocks marked)
 │   └── static/style.css    colours and layout
@@ -34,7 +34,7 @@ caicem-pm/
 |---|---|---|---|
 | Home `/` | Blog / positive messages | Sell the features | Caicem PM methodology |
 | Project Plans `/plans` | Excel-style sheet: Name, Start, Finish, Owner, Completion % (time-based colour bar), Status. "Generate Plan" has Claude draft the plan from a description | | |
-| Finance `/finance` | Input BAC, PV, EV, AC | EVM results (CV, SV, CPI, SPI, EAC, ETC, VAC, TCPI) | |
+| Finance `/finance` (Premium) | 1 ROI inputs (initial costs + breakdown, expected benefits, owner daily rates) · 2 ROI results (ROI, payback, NPV, cost per day by owner) | 3 Expense log · 4 Progress (burndown chart, CPI/SPI, forecast) | |
 | Resources `/resources` | Claude people coach | Power/interest grid | |
 | Issues `/issues` | Issue register | Claude guided resolution | |
 | Risks `/risks` | Risk register | Claude guided risk management | |

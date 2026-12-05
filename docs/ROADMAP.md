@@ -10,6 +10,7 @@ Work one item at a time. Tick it off when it's done and tested.
 - [x] Project Plans: Excel-style editable sheet, status drop list, time-based progress bars
 - [x] Confetti celebration when a row changes to Completed
 - [x] Generate Plan: Claude drafts milestones, tasks and subtasks from a project description
+- [x] Finance: ROI inputs/results, owner daily rates tied to plan tasks, expense log, budget burndown, earned value
 
 ## Phase 2: Your content (needs you, not code)
 - [ ] Home block 1: write 2–3 real blog posts / messages
