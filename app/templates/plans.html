@@ -1,5 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Project Plans · Caicem PM{% endblock %}
+{% set eyebrow = "Caicem PM · Planning" %}{% set page_title = "Project Plans" %}
+{% block head_actions %}
+<span class="save-state" id="save-state"></span>
+<button type="button" class="secondary locked" title="Printing to PDF is part of the paid plan" disabled>
+  Print PDF<span class="pro-tag">PRO</span></button>
+{% endblock %}
 
 {% macro row(item, depth) %}
 {% set expected = item.expected_percent() %}
@@ -41,18 +47,6 @@
 {% endmacro %}
 
 {% block content %}
-<div class="page-head">
-  <div>
-    <p class="eyebrow">Caicem PM · Planning</p>
-    <h1>Project Plans</h1>
-  </div>
-  <div class="toolbar">
-    <span class="save-state" id="save-state"></span>
-    <button type="button" class="secondary locked" title="Printing to PDF is part of the paid plan" disabled>
-      Print PDF<span class="pro-tag">PRO</span></button>
-  </div>
-</div>
-
 {% if summary["items"] %}
 <div class="tiles" aria-label="Plan summary">
   <div class="tile">
@@ -102,11 +96,11 @@
       </form>
     </div>
     <span class="legend">
-      <span class="key health-on-track"></span>On track
-      <span class="key health-at-risk"></span>Slightly behind
-      <span class="key health-behind"></span>Behind / late
-      <span class="key health-future"></span>Not due yet
-      <span class="key-marker"></span>Where it should be today
+      <span class="legend-item"><span class="key health-on-track"></span>On track</span>
+      <span class="legend-item"><span class="key health-at-risk"></span>Slightly behind</span>
+      <span class="legend-item"><span class="key health-behind"></span>Behind / late</span>
+      <span class="legend-item"><span class="key health-future"></span>Not due yet</span>
+      <span class="legend-item"><span class="key-marker"></span>Where it should be today</span>
     </span>
   </div>
   <p class="hint">Click any cell to edit. Changes save automatically. Use ＋ on a row to add a task or subtask under it.</p>

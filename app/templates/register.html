@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 {% set label = kind|capitalize %}
+{% set eyebrow = "Caicem PM · " ~ ("Problems to solve" if kind == "issue" else "What could go wrong") %}{% set page_title = label ~ " Register" %}
 {% block title %}{{ label }}s · Caicem PM{% endblock %}
 {% block content %}
 <!-- Block 1: register -->
 <section class="block">
-  <h2>{{ label }} register</h2>
+  <h2>Logged {{ kind }}s</h2>
   <table>
     <thead><tr><th>#</th><th>Title</th><th>Owner</th>
       {% if kind == "risk" %}<th>Prob.</th>{% endif %}<th>Impact</th><th>Score</th>
@@ -19,7 +20,7 @@
     {% else %}<tr><td colspan="9">No {{ kind }}s logged yet.</td></tr>{% endfor %}
     </tbody>
   </table>
-  <h3>Log a {{ kind }}</h3>
+  <h3>Log {{ 'an' if kind == 'issue' else 'a' }} {{ kind }}</h3>
   <form method="post" class="inline-form">
     <input type="hidden" name="form" value="add">
     <input name="title" placeholder="Title" required>

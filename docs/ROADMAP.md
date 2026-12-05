@@ -15,7 +15,7 @@ Work one item at a time. Tick it off when it's done and tested.
 - [ ] Home block 1: write 2–3 real blog posts / messages
 - [ ] Home block 3: write the Caicem PM methodology (phases, principles)
 - [ ] Review the 3 coach prompts in `app/claude_client.py` so Claude speaks your methodology
-- [ ] Pick brand colours / logo
+- [x] Pick brand colours / logo (Ivory design: Caribbean Integrity charcoal + gold)
 
 ## Phase 3: Make it a product
 - [ ] User accounts (sign up, log in) so each customer sees only their own data

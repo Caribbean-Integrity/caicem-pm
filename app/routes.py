@@ -9,17 +9,6 @@ from .models import FinanceEntry, RegisterItem, Stakeholder, WorkItem, db, plan_
 
 bp = Blueprint("main", __name__)
 
-# Design themes (files in static/themes/). Preview any page with ?theme=<name>.
-THEMES = ["classic", "executive", "ivory", "midnight"]
-DEFAULT_THEME = "classic"
-
-
-@bp.app_context_processor
-def inject_theme():
-    theme = request.args.get("theme", DEFAULT_THEME)
-    theme = theme if theme in THEMES else DEFAULT_THEME
-    # Keep the previewed theme when clicking between pages.
-    return {"theme": theme, "theme_args": {} if theme == DEFAULT_THEME else {"theme": theme}}
 
 
 def _date(value):

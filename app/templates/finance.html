@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Finance · Caicem PM{% endblock %}
+{% set eyebrow = "Caicem PM · Cost control" %}{% set page_title = "Finance" %}
 {% block content %}
 <!-- Block 1: input -->
 <section class="block">
@@ -21,7 +22,7 @@
   <p>As of {{ latest.status_date }}</p>
   <table>
     {% for name, value in results.items() %}
-    <tr><td>{{ name }}</td><td class="num">{{ value if value is not none else "n/a" }}</td></tr>
+    <tr><td>{{ name }}</td><td class="num">{{ "{:,}".format(value) if value is not none else "n/a" }}</td></tr>
     {% endfor %}
   </table>
   <p class="hint">CPI or SPI below 1.0 means over budget or behind schedule.</p>

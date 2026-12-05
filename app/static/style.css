@@ -1,12 +1,12 @@
 :root {
-  /* Colours and fonts. Each theme in static/themes/ overrides these. */
-  --brand: #0f6e7a; --on-brand: #fff; --accent: #0f6e7a;
-  --bg: #f5f7f8; --card: #fff; --text: #1d2a30; --muted: #5e6e75; --line: #dde3e6;
-  --brand-soft: #eef5f6; --head-bg: #e9eff1; --hover: #f7fafb; --task-tag: #4f8f99; --track: #e6eaec;
-  --header-bg: #0f6e7a; --header-text: #fff;
-  --good: #2e9e5b; --warn: #e0a106; --bad: #c2304a; --neutral: #9aa7ad;
-  --font-body: system-ui, sans-serif; --font-head: system-ui, sans-serif;
-  --radius: 8px;
+  /* Caicem PM brand: Caribbean Integrity charcoal and gold ("Ivory" design). */
+  --brand: #26202f; --on-brand: #fff; --accent: #c99a00;
+  --bg: #fbfaf6; --card: #fff; --text: #1d1828; --muted: #6a6474; --line: #ebe7dc;
+  --brand-soft: #fbf7ea; --head-bg: #fff; --hover: #fdfbf5; --task-tag: #8a8396; --track: #efebe1;
+  --header-bg: #fff; --header-text: #26202f; --logo-dark: #3d3748; --logo-gold: #e0b307;
+  --font-body: "Archivo", system-ui, sans-serif; --font-head: "PT Serif", Georgia, serif;
+  --good: #2e9e5b; --warn: #e0a106; --bad: #c2304a; --neutral: #9aa7ad;  /* checked for colour-blind separation */
+  --radius: 2px;
 }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: var(--font-body); background: var(--bg); color: var(--text); }
@@ -17,7 +17,7 @@ header a { color: var(--header-text); text-decoration: none; }
 nav { display: flex; flex-wrap: wrap; gap: 1rem; }
 main { max-width: 1200px; margin: 0 auto; padding: 1rem; }
 .block { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1rem; overflow-x: auto; }
-h2 { margin-top: 0; color: var(--brand); font-family: var(--font-head); }
+h2 { margin-top: 0; color: var(--brand); font-family: var(--font-head); font-weight: 400; }
 table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
 th, td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--line); }
 td.num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -126,3 +126,28 @@ button.locked { opacity: 0.85; cursor: not-allowed; }
 .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 .dot.good { background: var(--good); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); }
 .tile .value.small-date { font-size: 1.25rem; padding-top: 0.35rem; }
+
+/* ---- Ivory finishing touches: fine gold rules, serif headings, soft panels ---- */
+header { border-bottom: 1px solid #e0b307; padding: 1rem 1.5rem; }
+.brand { font-size: 1.3rem; }
+nav a { font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.page-head { border-bottom: 1px solid var(--line); padding-bottom: 1rem; margin-bottom: 1.25rem; }
+.page-head h1 { font-size: 2.3rem; font-weight: 400; }
+.page-head .eyebrow { color: #b08a00; }
+.block, .tile { border-color: transparent; box-shadow: 0 1px 3px rgba(38, 32, 47, 0.06); }
+.sheet-wrap { border-color: var(--line); }
+.sheet th { border-bottom: 2px solid #e0b307; color: #26202f; font-family: var(--font-head); text-transform: none;
+            letter-spacing: 0; font-size: 0.9rem; }
+.sheet th, .sheet td { border-right-color: transparent; }
+tr.level-milestone { background: var(--brand-soft); }
+tr.level-milestone .cell { font-family: var(--font-head); }
+tr.level-milestone .level-tag { background: #e0b307; color: #1d1828; }
+.tile .value { font-family: var(--font-head); font-weight: 400; font-size: 2rem; }
+.tile .meter span { background: #e0b307; }
+button.secondary { color: #26202f; border-color: #26202f; }
+/* Same table heading style on every page */
+.block table:not(.sheet) th { font-family: var(--font-head); font-weight: 700; color: var(--brand);
+                              border-bottom: 2px solid #e0b307; }
+select { background: var(--card); }
+.legend-item { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+.legend-item .key, .legend-item .key-marker { margin-right: 0; }
