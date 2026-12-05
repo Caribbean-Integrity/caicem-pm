@@ -5,9 +5,21 @@ from flask import Blueprint, redirect, render_template, request, url_for
 
 from .claude_client import ClaudeError, ask_claude, generate_plan
 from .evm import calculate_evm
-from .models import FinanceEntry, RegisterItem, Stakeholder, WorkItem, db
+from .models import FinanceEntry, RegisterItem, Stakeholder, WorkItem, db, plan_summary
 
 bp = Blueprint("main", __name__)
+
+# Design themes (files in static/themes/). Preview any page with ?theme=<name>.
+THEMES = ["classic", "executive", "ivory", "midnight"]
+DEFAULT_THEME = "classic"
+
+
+@bp.app_context_processor
+def inject_theme():
+    theme = request.args.get("theme", DEFAULT_THEME)
+    theme = theme if theme in THEMES else DEFAULT_THEME
+    # Keep the previewed theme when clicking between pages.
+    return {"theme": theme, "theme_args": {} if theme == DEFAULT_THEME else {"theme": theme}}
 
 
 def _date(value):
@@ -47,7 +59,7 @@ def tasks_old_link():
 def plans():
     milestones = WorkItem.query.filter_by(level="milestone").order_by(WorkItem.id).all()
     return render_template("plans.html", milestones=milestones, statuses=STATUSES,
-                           today=date.today().isoformat())
+                           today=date.today().isoformat(), summary=plan_summary(milestones))
 
 
 @bp.post("/plans/add")

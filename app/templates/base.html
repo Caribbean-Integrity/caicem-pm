@@ -4,17 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Caicem PM{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=PT+Serif:wght@400;700&display=swap">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% if theme != "classic" %}<link rel="stylesheet" href="{{ url_for('static', filename='themes/' ~ theme ~ '.css') }}">{% endif %}
 </head>
-<body>
+<body class="theme-{{ theme }}">
   <header>
-    <a class="brand" href="{{ url_for('main.home') }}">Caicem PM</a>
+    <a class="brand" href="{{ url_for('main.home', **theme_args) }}" aria-label="Caicem PM home">
+      <!-- Mark based on the Caribbean Integrity Management logo: three overlapping diamonds -->
+      <svg class="logo-mark" viewBox="0 0 66 40" aria-hidden="true">
+        <polygon class="d1" points="15,0 30,20 15,40 0,20"/>
+        <polygon class="d2" points="29,0 44,20 29,40 14,20"/>
+        <polygon class="d3" points="44,0 62,20 44,40 26,20"/>
+      </svg>
+      <span class="wordmark">Caicem <span class="pm">PM</span></span>
+    </a>
     <nav>
-      <a href="{{ url_for('main.plans') }}">Project Plans</a>
-      <a href="{{ url_for('main.finance') }}">Finance</a>
-      <a href="{{ url_for('main.resources') }}">Resources</a>
-      <a href="{{ url_for('main.issues') }}">Issues</a>
-      <a href="{{ url_for('main.risks') }}">Risks</a>
+      {% set ep = request.endpoint %}
+      <a href="{{ url_for('main.plans', **theme_args) }}" {{ 'aria-current=page' if ep == 'main.plans' }}>Project Plans</a>
+      <a href="{{ url_for('main.finance', **theme_args) }}" {{ 'aria-current=page' if ep == 'main.finance' }}>Finance</a>
+      <a href="{{ url_for('main.resources', **theme_args) }}" {{ 'aria-current=page' if ep == 'main.resources' }}>Resources</a>
+      <a href="{{ url_for('main.issues', **theme_args) }}" {{ 'aria-current=page' if ep == 'main.issues' }}>Issues</a>
+      <a href="{{ url_for('main.risks', **theme_args) }}" {{ 'aria-current=page' if ep == 'main.risks' }}>Risks</a>
     </nav>
   </header>
   <main>{% block content %}{% endblock %}</main>

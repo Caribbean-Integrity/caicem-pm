@@ -109,3 +109,34 @@ class RegisterItem(db.Model):
         if self.kind == "risk" and self.probability and self.impact:
             return self.probability * self.impact
         return self.impact
+
+
+def plan_summary(milestones, today=None):
+    """Headline numbers for the top of the Project Plans page.
+
+    Progress is measured on the "leaf" rows (rows with nothing under them), weighted by
+    how many days each one lasts, so a 30-day task counts more than a 1-day task.
+    """
+    leaves, stack = [], list(milestones)
+    while stack:
+        item = stack.pop()
+        if item.children:
+            stack.extend(item.children)
+        else:
+            leaves.append(item)
+
+    def days(i):
+        return max(1, (i.finish - i.start).days + 1) if i.start and i.finish else 1
+
+    total_days = sum(days(i) for i in leaves)
+    health = [i.health(today) for i in leaves]
+    finishes = [m.finish for m in milestones if m.finish]
+    return {
+        "items": len(leaves),
+        "progress": round(sum(days(i) * (i.percent_complete or 0) for i in leaves) / total_days) if leaves else 0,
+        "on_track": sum(h in ("on-track", "done") for h in health),
+        "at_risk": health.count("at-risk"),
+        "behind": health.count("behind"),
+        "completed": health.count("done"),
+        "finish": max(finishes) if finishes else None,
+    }

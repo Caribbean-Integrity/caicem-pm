@@ -41,11 +41,45 @@
 {% endmacro %}
 
 {% block content %}
-<section class="block">
-  <div class="block-head">
-    <h2>Project Plans</h2>
-    <span class="save-state" id="save-state"></span>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Caicem PM · Planning</p>
+    <h1>Project Plans</h1>
   </div>
+  <div class="toolbar">
+    <span class="save-state" id="save-state"></span>
+    <button type="button" class="secondary locked" title="Printing to PDF is part of the paid plan" disabled>
+      Print PDF<span class="pro-tag">PRO</span></button>
+  </div>
+</div>
+
+{% if summary["items"] %}
+<div class="tiles" aria-label="Plan summary">
+  <div class="tile">
+    <div class="label">Overall progress</div>
+    <div class="value">{{ summary.progress }}<small>%</small></div>
+    <div class="meter"><span style="width: {{ summary.progress }}%"></span></div>
+  </div>
+  <div class="tile">
+    <div class="label"><span class="dot good"></span>On track or done</div>
+    <div class="value">{{ summary.on_track }}<small> of {{ summary["items"] }}</small></div>
+  </div>
+  <div class="tile">
+    <div class="label"><span class="dot warn"></span>Slightly behind</div>
+    <div class="value">{{ summary.at_risk }}</div>
+  </div>
+  <div class="tile">
+    <div class="label"><span class="dot bad"></span>Behind / late</div>
+    <div class="value">{{ summary.behind }}</div>
+  </div>
+  <div class="tile">
+    <div class="label">Planned finish</div>
+    <div class="value small-date">{{ summary.finish.strftime("%b %d, %Y") if summary.finish else "—" }}</div>
+  </div>
+</div>
+{% endif %}
+
+<section class="block sheet-block">
 
   <div class="sheet-wrap">
     <table class="sheet">

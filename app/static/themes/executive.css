@@ -1,0 +1,21 @@
+/* A · Executive — charcoal header, gold actions, warm light page. */
+:root {
+  --brand: #171228; --on-brand: #171228; --accent: #c99a00;
+  --bg: #f4f2ee; --card: #fff; --text: #171228; --muted: #5d5868; --line: #e3dfd6;
+  --brand-soft: #f7f2e3; --head-bg: #171228; --hover: #faf8f3; --task-tag: #6b6478; --track: #e8e4da;
+  --header-bg: #171228; --header-text: #fff; --logo-dark: rgba(255,255,255,0.82); --logo-gold: #efbf04;
+  --font-body: "Archivo", system-ui, sans-serif; --font-head: "PT Serif", Georgia, serif;
+  --radius: 6px;
+}
+header { border-bottom: 3px solid #efbf04; padding: 0.9rem 1.5rem; }
+.brand { font-size: 1.25rem; }
+button, .button { background: #efbf04; font-weight: 600; }
+button:hover:not(:disabled) { background: #f6cc2a; }
+button.secondary { color: #171228; border-color: #171228; }
+button.link { background: none; }
+h2, .dialog h2 { color: #171228; }
+.sheet th { color: #f4ead0; border-right-color: #2c2540; }
+tr.level-milestone { background: var(--brand-soft); }
+tr.level-milestone .level-tag { background: #171228; color: #efbf04; }
+.tile { border-top: 3px solid #efbf04; }
+.dialog::backdrop { background: rgba(23, 18, 40, 0.55); }

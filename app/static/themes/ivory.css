@@ -1,0 +1,26 @@
+/* B · Ivory — quiet and premium: white space, charcoal type, fine gold rules. */
+:root {
+  --brand: #26202f; --on-brand: #fff; --accent: #c99a00;
+  --bg: #fbfaf6; --card: #fff; --text: #1d1828; --muted: #6a6474; --line: #ebe7dc;
+  --brand-soft: #fbf7ea; --head-bg: #fff; --hover: #fdfbf5; --task-tag: #8a8396; --track: #efebe1;
+  --header-bg: #fff; --header-text: #26202f; --logo-dark: #3d3748; --logo-gold: #e0b307;
+  --font-body: "Archivo", system-ui, sans-serif; --font-head: "PT Serif", Georgia, serif;
+  --radius: 2px;
+}
+header { border-bottom: 1px solid #e0b307; padding: 1rem 1.5rem; }
+.brand { font-size: 1.3rem; }
+nav a { font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.page-head { border-bottom: 1px solid var(--line); padding-bottom: 1rem; margin-bottom: 1.25rem; }
+.page-head h1 { font-size: 2.3rem; font-weight: 400; }
+.page-head .eyebrow { color: #b08a00; }
+.block, .tile { border-color: transparent; box-shadow: 0 1px 3px rgba(38, 32, 47, 0.06); }
+.sheet-wrap { border-color: var(--line); }
+.sheet th { border-bottom: 2px solid #e0b307; color: #26202f; font-family: var(--font-head); text-transform: none;
+            letter-spacing: 0; font-size: 0.9rem; }
+.sheet th, .sheet td { border-right-color: transparent; }
+tr.level-milestone { background: var(--brand-soft); }
+tr.level-milestone .cell { font-family: var(--font-head); }
+tr.level-milestone .level-tag { background: #e0b307; color: #1d1828; }
+.tile .value { font-family: var(--font-head); font-weight: 400; font-size: 2rem; }
+.tile .meter span { background: #e0b307; }
+button.secondary { color: #26202f; border-color: #26202f; }
