@@ -1,7 +1,7 @@
 """One route per page. Each page = the blocks from the MVP design."""
 from datetime import date, timedelta
 
-from flask import Blueprint, redirect, render_template, request, url_for
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from .claude_client import ClaudeError, ask_claude, generate_plan
 from .finance import compute_finance
@@ -30,9 +30,33 @@ def _int(value, default=None):
 
 
 # 1. Home page ---------------------------------------------------------------
+# Pricing lives here (also shown on the Home page) so it can be changed in one place.
+PLANS = {
+    "free": {"name": "Free", "price": "0", "period": "forever",
+             "includes": ["Project Plans with live progress bars", "Generate Plan with Claude",
+                          "Issue and Risk registers", "Stakeholder grid & people coach"]},
+    "premium": {"name": "Premium", "price": "4.99", "period": "per month",
+                "includes": ["Everything in Free", "Finance: ROI, payback & valuation",
+                             "Cost per day by owner & expense log", "Budget burndown & earned value",
+                             "PDF reports"]},
+}
+
+
 @bp.route("/")
 def home():
-    return render_template("home.html")
+    return render_template("home.html", plans=PLANS)
+
+
+@bp.post("/login")
+def login():
+    # Accounts aren't built yet: be honest about it instead of pretending to sign in.
+    flash("Sign-in opens soon. Until then, every page is open to explore.")
+    return redirect(url_for("main.home", _anchor="login"))
+
+
+@bp.get("/upgrade")
+def upgrade():
+    return render_template("upgrade.html", plan=PLANS["premium"])
 
 
 # 2. Project Plans page ------------------------------------------------------

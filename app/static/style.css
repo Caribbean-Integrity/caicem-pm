@@ -191,3 +191,75 @@ button.small { padding: 0.3rem 0.7rem; font-size: 0.85rem; margin-top: 0.6rem; }
 .table-view { margin-top: 0.75rem; font-size: 0.9rem; }
 .table-view summary { cursor: pointer; color: var(--brand); }
 .chart-tip[hidden] { display: none; }
+
+/* ---- Home: intro animation ---- */
+html.intro-playing { overflow: hidden; }
+.intro { position: fixed; inset: 0; z-index: 1000; cursor: pointer; overflow: hidden;
+         background: radial-gradient(ellipse at 50% 45%, #1c1535 0%, #0b0816 45%, #000 100%);
+         display: flex; flex-direction: column; align-items: center; justify-content: center;
+         transition: opacity 0.85s ease, transform 0.85s ease; }
+.intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.intro-glow { position: absolute; width: 70vmin; height: 40vmin; border-radius: 50%;
+              background: radial-gradient(closest-side, rgba(239, 191, 4, 0.18), transparent);
+              opacity: 0; transition: opacity 1.6s ease 1.8s; }
+.intro-word { position: relative; width: min(900px, 92vw); height: auto; overflow: visible; }
+.intro-word text { font-family: "Great Vibes", "Brush Script MT", cursive; font-size: 190px;
+                   fill: url(#gold); fill-opacity: 0; stroke: #efbf04; stroke-width: 1.4;
+                   stroke-dasharray: 1600; stroke-dashoffset: 1600; }
+.intro-go .intro-word text { animation: write 2.4s ease-in-out forwards, fill-in 1s ease 2s forwards; }
+.intro-go .intro-glow { opacity: 1; }
+@keyframes write { to { stroke-dashoffset: 0; } }
+@keyframes fill-in { to { fill-opacity: 1; stroke-width: 0.4; filter: drop-shadow(0 0 12px rgba(239, 191, 4, 0.45)); } }
+.intro-tagline { position: relative; margin: -1.5rem 0 0; color: #e9dfc0; font-family: "Archivo", sans-serif;
+                 letter-spacing: 0.45em; text-transform: uppercase; font-size: clamp(0.7rem, 1.6vw, 0.95rem);
+                 opacity: 0; transform: translateY(8px); transition: opacity 1s ease 2.7s, transform 1s ease 2.7s; }
+.intro-go .intro-tagline { opacity: 0.9; transform: none; }
+.intro-skip { position: absolute; bottom: 1.5rem; right: 1.5rem; background: transparent; color: #cfc6e0;
+              border: 1px solid rgba(255, 255, 255, 0.25); font-size: 0.8rem; }
+.intro-skip:hover:not(:disabled) { color: #fff; border-color: #efbf04; background: transparent; }
+.intro.intro-out { opacity: 0; transform: scale(1.04); pointer-events: none; }
+
+/* ---- Home: welcome + log in ---- */
+.hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2.5rem; align-items: center; padding: 2.5rem 0 2rem; }
+.hero h1 { font-family: var(--font-head); font-weight: 400; font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1.15; margin: 0.2rem 0 1rem; }
+.hero .script { display: block; font-family: "Great Vibes", cursive; color: #c99a00; font-size: 1.45em; line-height: 1.1; }
+.hero .lead { font-size: 1.1rem; color: var(--muted); max-width: 34rem; line-height: 1.5; }
+.hero .eyebrow { margin: 0 0 0.6rem; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: #b08a00; }
+.login-card { background: var(--card); padding: 1.5rem 1.75rem; border-top: 3px solid #e0b307;
+              box-shadow: 0 10px 30px rgba(38, 32, 47, 0.08); }
+.login-card h2 { margin-bottom: 1rem; }
+.login-card label { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-top: 0.6rem; }
+.login-card input { width: 100%; padding: 0.55rem 0.65rem; margin-top: 0.3rem; }
+.wide { width: 100%; text-align: center; margin-top: 1.1rem; padding: 0.6rem 1rem; }
+.login-links { font-size: 0.85rem; color: var(--muted); margin: 0.9rem 0 0; }
+.login-links a, .help a { color: var(--brand); }
+.flash { margin-top: 1rem; }
+
+/* ---- Home: plans ---- */
+.pricing { padding: 1rem 0 2rem; }
+.pricing > h2 { text-align: center; font-size: 1.9rem; margin-bottom: 1.25rem; }
+.plan-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 360px)); justify-content: center; gap: 1.5rem; }
+.plan { position: relative; background: var(--card); border: 1px solid var(--line); padding: 1.75rem; display: flex; flex-direction: column; }
+.plan.featured { border: 2px solid #e0b307; box-shadow: 0 12px 34px rgba(224, 179, 7, 0.15); }
+.plan h3 { font-family: var(--font-head); font-weight: 400; font-size: 1.5rem; margin: 0; }
+.price { margin: 0.6rem 0 0.2rem; }
+.price .amount { font-family: var(--font-head); font-size: 2.6rem; color: var(--text); }
+.price .period { color: var(--muted); }
+.plan-for { color: var(--muted); font-size: 0.9rem; margin: 0 0 1rem; }
+.plan ul, .upgrade ul { list-style: none; padding: 0; margin: 0 0 1.5rem; flex: 1; }
+.plan li, .upgrade li { padding: 0.35rem 0 0.35rem 1.6rem; position: relative; }
+.plan li::before, .upgrade li::before { content: ""; position: absolute; left: 0.2rem; top: 0.72rem; width: 9px; height: 9px;
+                                       background: #e0b307; transform: rotate(45deg); }
+.plan-badge { position: absolute; top: -0.75rem; left: 1.75rem; background: #e0b307; color: #1d1828; font-size: 0.72rem;
+              font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.2rem 0.6rem; }
+.plan .button.secondary { border: 1px solid var(--brand); color: var(--brand); background: var(--card); }
+
+/* ---- Upgrade ---- */
+.upgrade { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.upgrade-pay { border-left: 1px solid var(--line); padding-left: 2rem; }
+
+@media (max-width: 760px) {
+  .hero, .upgrade { grid-template-columns: 1fr; gap: 1.5rem; padding-top: 1.25rem; }
+  .plan-cards { grid-template-columns: minmax(0, 1fr); }
+  .upgrade-pay { border-left: none; padding-left: 0; border-top: 1px solid var(--line); padding-top: 1.25rem; }
+}

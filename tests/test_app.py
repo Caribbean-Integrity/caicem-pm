@@ -63,7 +63,7 @@ def test_npv_is_lower_than_simple_net_benefit():
     assert 0 < r["roi"]["npv"] < r["roi"]["net"]
 
 
-@pytest.mark.parametrize("path", ["/", "/plans", "/finance", "/resources", "/issues", "/risks"])
+@pytest.mark.parametrize("path", ["/", "/plans", "/finance", "/resources", "/issues", "/risks", "/upgrade"])
 def test_pages_load(client, path):
     assert client.get(path).status_code == 200
 
@@ -174,3 +174,11 @@ def test_generate_plan_shows_claude_errors(client, monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     r = client.post("/plans/generate", json={"description": "Build a new office intranet for 50 staff."})
     assert r.status_code == 502 and "ANTHROPIC_API_KEY" in r.get_json()["error"]
+
+
+def test_home_plans_and_login_placeholder(client):
+    html = client.get("/").get_data(as_text=True)
+    assert 'id="intro"' in html and "$4.99" in html and "Start free" in html
+    r = client.post("/login", data={"email": "a@b.com", "password": "x"}, follow_redirects=True)
+    assert "Sign-in opens soon" in r.get_data(as_text=True)
+    assert "Continue to secure payment" in client.get("/upgrade").get_data(as_text=True)

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Premium · Caicem PM{% endblock %}
+{% set eyebrow = "Caicem PM · Upgrade" %}{% set page_title = "Get Premium" %}
+{% block content %}
+<section class="block upgrade">
+  <div class="upgrade-summary">
+    <h2>{{ plan.name }}</h2>
+    <p class="price"><span class="amount">${{ plan.price }}</span> <span class="period">{{ plan.period }}</span></p>
+    <ul>{% for i in plan.includes %}<li>{{ i }}</li>{% endfor %}</ul>
+  </div>
+  <div class="upgrade-pay">
+    <h2>Payment</h2>
+    <p>Secure card payment is being set up. You'll be able to subscribe here very soon, and cancel any time.</p>
+    <button type="button" class="wide locked" disabled>Continue to secure payment</button>
+    <p class="help"><a href="{{ url_for('main.home', _anchor='plans') }}">← Back to plans</a></p>
+  </div>
+</section>
+{% endblock %}

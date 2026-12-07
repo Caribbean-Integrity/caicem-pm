@@ -1,7 +1,79 @@
 {% extends "base.html" %}
-{% set eyebrow = "Caribbean Integrity Management" %}{% set page_title = "Business with Values" %}
+{% block title %}Caicem PM · Business with Values{% endblock %}
+
+{% block before_main %}
+<!-- Intro: "Caicem PM" written in gold script over a starfield. Plays once per visit. -->
+<div class="intro" id="intro" aria-hidden="true">
+  <canvas></canvas>
+  <div class="intro-glow"></div>
+  <svg class="intro-word" viewBox="0 0 1000 320">
+    <defs>
+      <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fbe7a1"/><stop offset="0.45" stop-color="#efbf04"/><stop offset="1" stop-color="#b8860b"/>
+      </linearGradient>
+    </defs>
+    <text x="500" y="205" text-anchor="middle">Caicem PM</text>
+  </svg>
+  <p class="intro-tagline">Business with Values</p>
+  <button type="button" class="intro-skip">Skip intro</button>
+</div>
+<script>
+  // Remove the intro straight away if it was already seen this visit, or the device asks for less motion.
+  (function () {
+    var seen = false;
+    try { seen = sessionStorage.getItem("caicem-intro-seen") === "1"; } catch (e) {}
+    if (seen || window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.getElementById("intro").remove();
+  })();
+</script>
+<noscript><style>.intro { display: none; }</style></noscript>
+{% endblock %}
+
 {% block content %}
-<!-- Block 1: blog / positive messages -->
+<!-- Welcome + log in -->
+<section class="hero">
+  <div class="hero-text">
+    <p class="eyebrow">Caribbean Integrity Management</p>
+    <h1><span class="script">Caicem PM</span>Project management, done with integrity.</h1>
+    <p class="lead">Plan your project, see its value, and keep risks, issues and people on track — with Claude as your coach.</p>
+  </div>
+
+  <div class="login-card" id="login">
+    <h2>Log in</h2>
+    <form method="post" action="{{ url_for('main.login') }}">
+      <label for="login-email">Email</label>
+      <input id="login-email" type="email" name="email" autocomplete="email" required placeholder="you@company.com">
+      <label for="login-password">Password</label>
+      <input id="login-password" type="password" name="password" autocomplete="current-password" required>
+      <button class="wide">Log in</button>
+    </form>
+    <p class="login-links"><span title="Password reset arrives with accounts">Forgot password? (soon)</span> · New here? <a href="#login" class="js-focus-login">Create a free account</a></p>
+  </div>
+</section>
+
+<!-- Plans -->
+<section class="pricing" id="plans" aria-labelledby="plans-title">
+  <h2 id="plans-title">Choose your plan</h2>
+  <div class="plan-cards">
+    {% set free = plans.free %}{% set prem = plans.premium %}
+    <article class="plan">
+      <h3>{{ free.name }}</h3>
+      <p class="price"><span class="amount">${{ free.price }}</span> <span class="period">{{ free.period }}</span></p>
+      <p class="plan-for">For individuals getting projects organised.</p>
+      <ul>{% for i in free.includes %}<li>{{ i }}</li>{% endfor %}</ul>
+      <a class="button secondary wide js-focus-login" href="#login">Start free</a>
+    </article>
+    <article class="plan featured">
+      <span class="plan-badge">For businesses</span>
+      <h3>{{ prem.name }}</h3>
+      <p class="price"><span class="amount">${{ prem.price }}</span> <span class="period">{{ prem.period }}</span></p>
+      <p class="plan-for">See your project's value and keep every dollar in check.</p>
+      <ul>{% for i in prem.includes %}<li>{{ i }}</li>{% endfor %}</ul>
+      <a class="button wide" href="{{ url_for('main.upgrade') }}">Get Premium</a>
+    </article>
+  </div>
+</section>
+
+<!-- Blog / positive messages -->
 <section class="block">
   <h2>From the blog</h2>
   <article>
@@ -10,22 +82,19 @@
   </article>
 </section>
 
-<!-- Block 2: selling the page functions -->
-<section class="block">
-  <h2>Everything you need to run a project, for $5.99/month</h2>
-  <ul class="features">
-    <li><strong>Project plans</strong> Excel-style plan with milestones, tasks, subtasks and live progress bars.</li>
-    <li><strong>Finance</strong> ROI, payback and today's value of your project, cost per day by owner, an expense log and a live budget burndown.</li>
-    <li><strong>People coach</strong> Ask Claude how to handle difficult stakeholders.</li>
-    <li><strong>Stakeholder grid</strong> Power/interest map of everyone on the project.</li>
-    <li><strong>Issues and risks</strong> Registers with AI-guided resolution.</li>
-  </ul>
-  <a class="button" href="#">Start subscription</a>
-</section>
-
-<!-- Block 3: Caicem PM methodology -->
+<!-- Caicem PM methodology -->
 <section class="block">
   <h2>The Caicem PM methodology</h2>
   <p>Placeholder. Describe each phase or principle of your methodology here.</p>
 </section>
+
+<script src="{{ url_for('static', filename='intro.js') }}"></script>
+<script>
+// "Start free" / "Create a free account" take you to the log in box and put the cursor in it.
+document.querySelectorAll(".js-focus-login").forEach(a => a.addEventListener("click", e => {
+  e.preventDefault();
+  document.getElementById("login").scrollIntoView({behavior: "smooth", block: "center"});
+  setTimeout(() => document.getElementById("login-email").focus({preventScroll: true}), 400);
+}));
+</script>
 {% endblock %}

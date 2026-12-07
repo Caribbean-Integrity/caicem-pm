@@ -6,7 +6,7 @@
   <title>{% block title %}Caicem PM{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=PT+Serif:wght@400;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Great+Vibes&family=PT+Serif:wght@400;700&display=swap">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -29,7 +29,11 @@
       <a href="{{ url_for('main.risks') }}" {{ 'aria-current=page' if ep == 'main.risks' }}>Risks</a>
     </nav>
   </header>
+  {% block before_main %}{% endblock %}
   <main>
+    {% with messages = get_flashed_messages() %}{% if messages %}
+    <div class="notice flash" role="status">{% for m in messages %}<p>{{ m }}</p>{% endfor %}</div>
+    {% endif %}{% endwith %}
     {% if page_title %}
     <div class="page-head">
       <div>
