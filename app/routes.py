@@ -3,6 +3,7 @@ from datetime import date, timedelta
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
+from .quotes import quote_of_the_month
 from .claude_client import ClaudeError, ask_claude, generate_plan
 from .finance import compute_finance
 from .models import (CostLine, Expense, FinanceSettings, OwnerRate, RegisterItem, Stakeholder,
@@ -44,7 +45,7 @@ PLANS = {
 
 @bp.route("/")
 def home():
-    return render_template("home.html", plans=PLANS)
+    return render_template("home.html", plans=PLANS, quote=quote_of_the_month())
 
 
 @bp.post("/login")

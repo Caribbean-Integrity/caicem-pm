@@ -182,3 +182,15 @@ def test_home_plans_and_login_placeholder(client):
     r = client.post("/login", data={"email": "a@b.com", "password": "x"}, follow_redirects=True)
     assert "Sign-in opens soon" in r.get_data(as_text=True)
     assert "Continue to secure payment" in client.get("/upgrade").get_data(as_text=True)
+
+
+def test_methodology_quote_changes_monthly(client):
+    from datetime import date
+    from app.quotes import QUOTES, quote_of_the_month
+    assert quote_of_the_month(date(2026, 12, 1)) == quote_of_the_month(date(2026, 12, 31))
+    assert quote_of_the_month(date(2026, 12, 31))["text"] != quote_of_the_month(date(2027, 1, 1))["text"]
+    year = {quote_of_the_month(date(2027, m, 15))["text"] for m in range(1, 13)}
+    assert len(year) == min(12, len(QUOTES))
+    page = client.get("/").get_data(as_text=True)
+    assert "From the blog" not in page
+    assert quote_of_the_month()["text"].replace("’", "&#39;")[:30] in page or quote_of_the_month()["text"][:30] in page

@@ -14,7 +14,7 @@ Work one item at a time. Tick it off when it's done and tested.
 - [x] Finance: ROI inputs/results, owner daily rates tied to plan tasks, expense log, budget burndown, earned value
 
 ## Phase 2: Your content (needs you, not code)
-- [ ] Home block 1: write 2–3 real blog posts / messages
+- [x] Home: blog block removed; methodology shows a monthly sentence from the Life Projects book (`app/quotes.py`)
 - [ ] Home block 3: write the Caicem PM methodology (phases, principles)
 - [ ] Review the 3 coach prompts in `app/claude_client.py` so Claude speaks your methodology
 - [x] Pick brand colours / logo (Ivory design: Caribbean Integrity charcoal + gold)

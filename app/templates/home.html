@@ -73,19 +73,13 @@
   </div>
 </section>
 
-<!-- Blog / positive messages -->
-<section class="block">
-  <h2>From the blog</h2>
-  <article>
-    <h3>Every project is a chance to lead</h3>
-    <p>Placeholder post. Replace with your own messages and articles.</p>
-  </article>
-</section>
-
-<!-- Caicem PM methodology -->
-<section class="block">
+<!-- Caicem PM methodology: a sentence from the book, changes automatically every month (app/quotes.py) -->
+<section class="block methodology">
   <h2>The Caicem PM methodology</h2>
-  <p>Placeholder. Describe each phase or principle of your methodology here.</p>
+  <figure class="month-quote">
+    <blockquote><p>{{ quote.text }}</p></blockquote>
+    <figcaption>From <cite>{{ quote.book }}</cite> · Thought for {{ quote.month }}</figcaption>
+  </figure>
 </section>
 
 <script src="{{ url_for('static', filename='intro.js') }}"></script>
