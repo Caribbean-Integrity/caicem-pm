@@ -178,7 +178,10 @@ def test_generate_plan_shows_claude_errors(client, monkeypatch):
 
 def test_home_plans_and_login_placeholder(client):
     html = client.get("/").get_data(as_text=True)
-    assert 'id="intro"' in html and "$4.99" in html and "Start free" in html
+    assert 'id="intro"' in html and "Start free" in html
+    for price in ("$0", "$4.99", "$9.99"):
+        assert price in html
+    assert "10 plans a month" in html and "200 questions a month" in html
     r = client.post("/login", data={"email": "a@b.com", "password": "x"}, follow_redirects=True)
     assert "Sign-in opens soon" in r.get_data(as_text=True)
     assert "Continue to secure payment" in client.get("/upgrade").get_data(as_text=True)
@@ -194,3 +197,12 @@ def test_methodology_quote_changes_monthly(client):
     page = client.get("/").get_data(as_text=True)
     assert "From the blog" not in page
     assert quote_of_the_month()["text"].replace("’", "&#39;")[:30] in page or quote_of_the_month()["text"][:30] in page
+
+
+def test_upgrade_pages_and_free_has_no_claude(client):
+    from app.routes import PLANS
+    assert PLANS["free"]["limits"] == {"plans": 0, "questions": 0}
+    assert PLANS["pro"]["limits"] == {"plans": 10, "questions": 200}
+    assert "$4.99" in client.get("/upgrade/pro").get_data(as_text=True)
+    assert "$9.99" in client.get("/upgrade/premium").get_data(as_text=True)
+    assert client.get("/upgrade/free").status_code == 404

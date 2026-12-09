@@ -10,7 +10,7 @@ Work one item at a time. Tick it off when it's done and tested.
 - [x] Project Plans: Excel-style editable sheet, status drop list, time-based progress bars
 - [x] Confetti celebration when a row changes to Completed
 - [x] Generate Plan: Claude drafts milestones, tasks and subtasks from a project description
-- [x] Home: gold script intro over a starfield, log in box, Free / Premium plan cards, upgrade page (payments pending)
+- [x] Home: gold script intro over a starfield, log in box, Free / Pro / Premium plan cards, upgrade page (payments pending)
 - [x] Finance: ROI inputs/results, owner daily rates tied to plan tasks, expense log, budget burndown, earned value
 
 ## Phase 2: Your content (needs you, not code)
@@ -23,7 +23,9 @@ Work one item at a time. Tick it off when it's done and tested.
 - [ ] User accounts (sign up, log in) so each customer sees only their own data
 - [ ] Multiple projects per user
 - [ ] Edit items on Issues/Risks/Stakeholders (Project Plans is already editable)
-- [ ] $5.99/month subscription with Stripe (checkout + block pages when unpaid)
+- [ ] Subscriptions with Stripe: Pro $4.99 and Premium $9.99 (checkout + lock pages when unpaid)
+- [ ] Enforce monthly Claude limits per account (Free 0, Pro and Premium 10 plans / 200 questions) and log real token cost
+- [ ] Baselines (Premium): save plan + budget snapshots, show schedule and cost variances
 
 ## Phase 4: Go live
 - [ ] Move from SQLite to PostgreSQL

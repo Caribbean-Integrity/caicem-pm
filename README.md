@@ -1,6 +1,6 @@
 # Caicem PM
 
-Project management subscription website ($5.99/month), built in Python (Flask).
+Project management subscription website (Free, Pro $4.99/month, Premium $9.99/month), built in Python (Flask).
 
 ## Run it
 

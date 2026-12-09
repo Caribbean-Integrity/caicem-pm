@@ -1,7 +1,7 @@
 """One route per page. Each page = the blocks from the MVP design."""
 from datetime import date, timedelta
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from .quotes import quote_of_the_month
 from .claude_client import ClaudeError, ask_claude, generate_plan
@@ -31,15 +31,26 @@ def _int(value, default=None):
 
 
 # 1. Home page ---------------------------------------------------------------
-# Pricing lives here (also shown on the Home page) so it can be changed in one place.
+# Pricing lives here (also shown on the Home and upgrade pages) so it can be changed in one place.
+# "limits" = Claude uses per month. Free has none, so a free user never costs us anything.
+# They are enforced once user accounts exist (see docs/ROADMAP.md).
 PLANS = {
     "free": {"name": "Free", "price": "0", "period": "forever",
-             "includes": ["Project Plans with live progress bars", "Generate Plan with Claude",
-                          "Issue and Risk registers", "Stakeholder grid & people coach"]},
-    "premium": {"name": "Premium", "price": "4.99", "period": "per month",
-                "includes": ["Everything in Free", "Finance: ROI, payback & valuation",
+             "blurb": "Organise your projects by hand, at no cost.",
+             "limits": {"plans": 0, "questions": 0},
+             "includes": ["Project Plans with live progress bars", "Issue and Risk registers",
+                          "Stakeholder power / interest grid"]},
+    "pro": {"name": "Pro", "price": "4.99", "period": "per month",
+            "blurb": "Let Claude draft plans and coach you through people, issues and risks.",
+            "limits": {"plans": 10, "questions": 200},
+            "includes": ["Everything in Free", "Generate Plan with Claude: 10 plans a month",
+                         "Claude coaches: 200 questions a month", "People, issue & risk guidance"]},
+    "premium": {"name": "Premium", "price": "9.99", "period": "per month",
+                "blurb": "See your project's value, keep every dollar in check and track the baseline.",
+                "limits": {"plans": 10, "questions": 200},
+                "includes": ["Everything in Pro", "Finance: ROI, payback & valuation",
                              "Cost per day by owner & expense log", "Budget burndown & earned value",
-                             "PDF reports"]},
+                             "Baselines: planned vs actual variances", "PDF reports"]},
 }
 
 
@@ -56,8 +67,11 @@ def login():
 
 
 @bp.get("/upgrade")
-def upgrade():
-    return render_template("upgrade.html", plan=PLANS["premium"])
+@bp.get("/upgrade/<plan_key>")
+def upgrade(plan_key="premium"):
+    if plan_key not in ("pro", "premium"):
+        abort(404)
+    return render_template("upgrade.html", plan=PLANS[plan_key])
 
 
 # 2. Project Plans page ------------------------------------------------------

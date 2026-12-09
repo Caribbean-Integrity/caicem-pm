@@ -238,7 +238,7 @@ html.intro-playing { overflow: hidden; }
 /* ---- Home: plans ---- */
 .pricing { padding: 1rem 0 2rem; }
 .pricing > h2 { text-align: center; font-size: 1.9rem; margin-bottom: 1.25rem; }
-.plan-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 360px)); justify-content: center; gap: 1.5rem; }
+.plan-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 340px)); justify-content: center; gap: 1.5rem; }
 .plan { position: relative; background: var(--card); border: 1px solid var(--line); padding: 1.75rem; display: flex; flex-direction: column; }
 .plan.featured { border: 2px solid #e0b307; box-shadow: 0 12px 34px rgba(224, 179, 7, 0.15); }
 .plan h3 { font-family: var(--font-head); font-weight: 400; font-size: 1.5rem; margin: 0; }
@@ -270,3 +270,8 @@ html.intro-playing { overflow: hidden; }
 .month-quote blockquote p { margin: 0; font-family: var(--font-head); font-style: italic; font-size: 1.35rem; line-height: 1.5; color: var(--text); }
 .month-quote figcaption { margin-top: 0.6rem; font-size: 0.85rem; color: var(--muted); }
 @media (max-width: 640px) { .month-quote blockquote p { font-size: 1.15rem; } }
+
+/* Three plan cards: Pro gets a quieter badge than the featured Premium card */
+.plan-badge-soft { background: var(--brand); color: #fff; }
+h2 .pro-tag { font-family: var(--font-body); vertical-align: middle; position: relative; top: -0.15em; }
+@media (max-width: 1000px) and (min-width: 641px) { .plan-cards { grid-template-columns: minmax(0, 1fr); max-width: 520px; margin: 0 auto; } }

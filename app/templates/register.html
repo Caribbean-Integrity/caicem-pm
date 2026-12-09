@@ -36,7 +36,7 @@
 
 <!-- Block 2: Claude guided resolution -->
 <section class="block">
-  <h2>Claude guided {{ "issue resolution" if kind == "issue" else "risk management" }}</h2>
+  <h2>Claude guided {{ "issue resolution" if kind == "issue" else "risk management" }} <span class="pro-tag">PRO</span></h2>
   <form method="post">
     <input type="hidden" name="form" value="ask">
     <select name="item_id">

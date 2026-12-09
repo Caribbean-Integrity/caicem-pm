@@ -54,22 +54,20 @@
 <section class="pricing" id="plans" aria-labelledby="plans-title">
   <h2 id="plans-title">Choose your plan</h2>
   <div class="plan-cards">
-    {% set free = plans.free %}{% set prem = plans.premium %}
-    <article class="plan">
-      <h3>{{ free.name }}</h3>
-      <p class="price"><span class="amount">${{ free.price }}</span> <span class="period">{{ free.period }}</span></p>
-      <p class="plan-for">For individuals getting projects organised.</p>
-      <ul>{% for i in free.includes %}<li>{{ i }}</li>{% endfor %}</ul>
+    {% for key, plan in plans.items() %}
+    <article class="plan{{ ' featured' if key == 'premium' }}">
+      {% if key == 'premium' %}<span class="plan-badge">For businesses</span>{% elif key == 'pro' %}<span class="plan-badge plan-badge-soft">AI powered</span>{% endif %}
+      <h3>{{ plan.name }}</h3>
+      <p class="price"><span class="amount">${{ plan.price }}</span> <span class="period">{{ plan.period }}</span></p>
+      <p class="plan-for">{{ plan.blurb }}</p>
+      <ul>{% for i in plan.includes %}<li>{{ i }}</li>{% endfor %}</ul>
+      {% if key == 'free' %}
       <a class="button secondary wide js-focus-login" href="#login">Start free</a>
+      {% else %}
+      <a class="button wide{{ ' secondary' if key != 'premium' }}" href="{{ url_for('main.upgrade', plan_key=key) }}">Get {{ plan.name }}</a>
+      {% endif %}
     </article>
-    <article class="plan featured">
-      <span class="plan-badge">For businesses</span>
-      <h3>{{ prem.name }}</h3>
-      <p class="price"><span class="amount">${{ prem.price }}</span> <span class="period">{{ prem.period }}</span></p>
-      <p class="plan-for">See your project's value and keep every dollar in check.</p>
-      <ul>{% for i in prem.includes %}<li>{{ i }}</li>{% endfor %}</ul>
-      <a class="button wide" href="{{ url_for('main.upgrade') }}">Get Premium</a>
-    </article>
+    {% endfor %}
   </div>
 </section>
 
