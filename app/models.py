@@ -1,4 +1,5 @@
 """Database tables. One class = one table."""
+import secrets
 from datetime import date, datetime
 
 from flask_login import UserMixin
@@ -16,6 +17,18 @@ class User(UserMixin, db.Model):
     password_hash = db.Column(db.String(256))       # empty for Google-only accounts
     google_sub = db.Column(db.String(64), unique=True)  # Google's permanent id for the person
     created_at = db.Column(db.DateTime, default=datetime.now, nullable=False)
+    reset_sent_at = db.Column(db.DateTime)          # last "forgot password" email, to stop floods
+    # Part of the login cookie. Changing it (on a password reset) logs out every other device.
+    session_token = db.Column(db.String(32))
+
+    def get_id(self):
+        if not self.session_token:
+            self.new_session_token()
+            db.session.commit()
+        return f"{self.id}.{self.session_token}"
+
+    def new_session_token(self):
+        self.session_token = secrets.token_hex(16)
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)

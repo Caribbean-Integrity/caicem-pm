@@ -326,3 +326,8 @@ main:has(.sheet.with-baseline) { max-width: 1400px; }
 .login-card .check input { width: auto; margin: 0; }
 .login-card .help { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
 .login-card button.wide { margin-top: 1rem; }
+
+/* ---- Forgot / reset password ---- */
+.login-card .card-text { color: var(--text); line-height: 1.5; margin: 0 0 0.6rem; }
+.login-card .help + form { margin-top: 0.4rem; }
+.login-card a.button.wide { display: block; text-align: center; margin-top: 1rem; }

@@ -3,10 +3,15 @@
 Google sign-in needs GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the .env file
 (see README.md, "Google sign-in"). Without them the button explains it isn't set up yet.
 """
+import hashlib
+from datetime import datetime, timedelta
+
 from authlib.integrations.flask_client import OAuth, OAuthError
 from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
 from flask_login import LoginManager, current_user, login_user, logout_user
+from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
+from .mailer import send_email
 from .models import User, claim_unowned_data, db
 
 bp = Blueprint("auth", __name__)
@@ -16,11 +21,21 @@ login_manager.login_message = "Please log in to see that page."
 oauth = OAuth()
 
 MIN_PASSWORD = 8
+RESET_MAX_AGE = 60 * 60          # a reset link works for 1 hour
+RESET_EMAIL_GAP = timedelta(seconds=60)  # at most one reset email per minute per account
 
 
 @login_manager.user_loader
-def load_user(user_id):
-    return db.session.get(User, int(user_id))
+def load_user(cookie_id):
+    """The login cookie holds "<user id>.<session token>". A password reset changes the token,
+    so cookies on other devices stop matching and those devices are logged out."""
+    user_id, _, token = (cookie_id or "").partition(".")
+    if not user_id.isdigit() or not token:
+        return None
+    user = db.session.get(User, int(user_id))
+    if user is None or user.session_token != token:
+        return None
+    return user
 
 
 def init_auth(app):
@@ -102,6 +117,93 @@ def logout():
     logout_user()
     flash("You're logged out.")
     return redirect(url_for("main.home"))
+
+
+# ---- Forgot password ---------------------------------------------------------
+def _reset_serializer():
+    return URLSafeTimedSerializer(current_app.config["SECRET_KEY"], salt="password-reset")
+
+
+def _password_fingerprint(user):
+    """Changes whenever the password changes, so a reset link stops working once it's used."""
+    return hashlib.sha256((user.password_hash or "none").encode()).hexdigest()[:16]
+
+
+def make_reset_token(user):
+    return _reset_serializer().dumps({"uid": user.id, "pw": _password_fingerprint(user)})
+
+
+def _user_from_reset_token(token):
+    try:
+        data = _reset_serializer().loads(token, max_age=RESET_MAX_AGE)
+    except (SignatureExpired, BadSignature):
+        return None
+    user = db.session.get(User, data.get("uid") or 0) if isinstance(data, dict) else None
+    if user is None or data.get("pw") != _password_fingerprint(user):
+        return None
+    return user
+
+
+def _site_link(endpoint, **values):
+    site = current_app.config.get("SITE_URL")
+    if site:
+        return site + url_for(endpoint, **values)
+    return url_for(endpoint, _external=True, **values)
+
+
+def _send_reset_email(user):
+    link = _site_link("auth.reset_password", token=make_reset_token(user))
+    send_email(user.email, "Reset your Caicem PM password", (
+        f"Hi {user.display_name},\n\n"
+        "Someone (hopefully you) asked to reset the password for your Caicem PM account.\n"
+        "Open this link to choose a new password. It works once, for 1 hour:\n\n"
+        f"{link}\n\n"
+        "If you didn't ask for this, you can ignore this email: your password stays the same.\n\n"
+        "Caicem PM"
+    ))
+
+
+@bp.route("/forgot-password", methods=["GET", "POST"])
+def forgot_password():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        user = User.query.filter_by(email=email).first() if email else None
+        now = datetime.now()
+        if user and not (user.reset_sent_at and now - user.reset_sent_at < RESET_EMAIL_GAP):
+            user.reset_sent_at = now
+            db.session.commit()
+            try:
+                _send_reset_email(user)
+            except Exception:  # noqa: BLE001 - mail server down; logged for you, same reply for them
+                current_app.logger.exception("Couldn't send the password reset email")
+        # Same reply whether or not there's an account, so nobody can probe for emails.
+        return render_template("auth/forgot.html", sent=True, email=email)
+    return render_template("auth/forgot.html", sent=False, email=request.args.get("email", ""))
+
+
+@bp.route("/reset-password/<token>", methods=["GET", "POST"])
+def reset_password(token):
+    user = _user_from_reset_token(token)
+    if user is None:
+        return render_template("auth/reset.html", invalid=True), 400
+    if request.method == "POST":
+        password = request.form.get("password", "")
+        error = None
+        if len(password) < MIN_PASSWORD:
+            error = f"Please choose a password of at least {MIN_PASSWORD} characters."
+        elif password != request.form.get("confirm", ""):
+            error = "The two passwords don't match."
+        if error:
+            flash(error)
+            return render_template("auth/reset.html", invalid=False), 400
+        user.set_password(password)
+        user.new_session_token()  # logs out every other device
+        db.session.commit()
+        logout_user()
+        _start_session(user, remember=False)
+        flash("Your password is changed and you're logged in. Other devices were logged out.")
+        return redirect(url_for("main.plans"))
+    return render_template("auth/reset.html", invalid=False)
 
 
 # ---- Google -----------------------------------------------------------------

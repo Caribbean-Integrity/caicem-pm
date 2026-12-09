@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Forgot password · Caicem PM{% endblock %}
+{% block content %}
+<section class="auth-page">
+  <div class="login-card">
+    <h2>Forgot your password?</h2>
+    {% if sent %}
+    <p class="card-text">If there's a Caicem PM account for <strong>{{ email }}</strong>, we've emailed it a link to choose a new password.</p>
+    <p class="help">The link works once, for 1 hour. Nothing arrived after a few minutes? Check your spam folder, or try again below.</p>
+    {% else %}
+    <p class="card-text">Enter the email you signed up with and we'll send you a link to choose a new password.</p>
+    {% endif %}
+    <form method="post">
+      <label for="forgot-email">Email</label>
+      <input id="forgot-email" type="email" name="email" autocomplete="email" required value="{{ email }}" placeholder="you@company.com">
+      <button class="wide">{{ "Send again" if sent else "Send reset link" }}</button>
+    </form>
+    <p class="login-links">Remembered it? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </div>
+</section>
+{% endblock %}

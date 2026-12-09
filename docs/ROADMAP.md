@@ -21,7 +21,7 @@ Work one item at a time. Tick it off when it's done and tested.
 
 ## Phase 3: Make it a product
 - [x] User accounts: sign up, log in, log out, Continue with Google; each customer sees only their own data
-- [ ] Password reset by email (needs an email-sending service)
+- [x] Password reset by email (link printed in the terminal until email is set up)
 - [ ] Limit repeated wrong-password attempts (before going live)
 - [ ] Multiple projects per user
 - [ ] Edit items on Issues/Risks/Stakeholders (Project Plans is already editable)

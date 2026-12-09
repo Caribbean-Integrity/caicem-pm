@@ -478,3 +478,108 @@ def test_upgrade_owner_rates_table_allows_same_owner_per_account(tmp_path):
         from app.models import OwnerRate, db
         db.session.add(OwnerRate(user_id=2, owner="Developer", daily_rate=300)); db.session.commit()
         assert OwnerRate.query.count() == 2
+
+
+# ---- Forgot password ----------------------------------------------------------
+import re as _re
+
+from app import mailer as _mailer
+
+
+def _reset_link(app):
+    """The path of the reset link in the newest printed email."""
+    body = _mailer.outbox[-1].get_content()
+    return _re.search(r"http://localhost(/reset-password/\S+)", body).group(1)
+
+
+def _ask_reset(c, email="pm@example.com"):
+    return c.post("/forgot-password", data={"email": email})
+
+
+@pytest.fixture(autouse=True)
+def _empty_outbox():
+    _mailer.outbox.clear()
+    yield
+    _mailer.outbox.clear()
+
+
+def test_forgot_password_link_on_login_pages(anon):
+    assert b'href="/forgot-password"' in anon.get("/login").data
+    assert b'href="/forgot-password"' in anon.get("/").data
+
+
+def test_forgot_password_unknown_email_same_reply_no_email(anon):
+    r = _ask_reset(anon, "nobody@example.com")
+    assert r.status_code == 200 and b"we've emailed it a link" in r.data.replace(b"&#39;", b"'")
+    assert _mailer.outbox == []
+
+
+def test_reset_password_flow(client):
+    app = client.application
+    client.post("/logout")
+    r = _ask_reset(client, "PM@Example.com ")
+    assert b"we've emailed it a link" in r.data.replace(b"&#39;", b"'")
+    assert len(_mailer.outbox) == 1 and _mailer.outbox[0]["To"] == "pm@example.com"
+    link = _reset_link(app)
+    assert client.get(link).status_code == 200
+    r = client.post(link, data={"password": "brand new pass", "confirm": "brand new pass"})
+    assert r.status_code == 302 and r.headers["Location"].endswith("/plans")
+    assert client.get("/plans").status_code == 200  # logged in
+    client.post("/logout")
+    assert client.post("/login", data={"email": "pm@example.com", "password": "correct horse"}).status_code == 401
+    assert client.post("/login", data={"email": "pm@example.com", "password": "brand new pass"}).status_code == 302
+    # The link works only once.
+    assert client.get(link).status_code == 400
+
+
+def test_reset_rejects_short_or_mismatched(client):
+    _ask_reset(client)
+    link = _reset_link(client.application)
+    assert client.post(link, data={"password": "short", "confirm": "short"}).status_code == 400
+    assert client.post(link, data={"password": "long enough 1", "confirm": "long enough 2"}).status_code == 400
+    # Still the old password, and the link still works.
+    assert client.get(link).status_code == 200
+
+
+def test_reset_link_expires_and_tampering_fails(client, monkeypatch):
+    from app import auth
+    _ask_reset(client)
+    link = _reset_link(client.application)
+    assert client.get(link + "x").status_code == 400
+    monkeypatch.setattr(auth, "RESET_MAX_AGE", -1)
+    r = client.get(link)
+    assert r.status_code == 400 and b"Send me a new link" in r.data
+
+
+def test_reset_email_throttled(client):
+    _ask_reset(client)
+    _ask_reset(client)
+    assert len(_mailer.outbox) == 1
+
+
+def test_reset_logs_out_other_devices(client):
+    other = client.application.test_client()
+    other.post("/login", data={"email": "pm@example.com", "password": "correct horse"})
+    assert other.get("/plans").status_code == 200
+    _ask_reset(client)
+    client.post(_reset_link(client.application), data={"password": "brand new pass", "confirm": "brand new pass"})
+    assert client.get("/plans").status_code == 200       # the device that reset stays in
+    assert other.get("/plans").status_code == 302        # the other one is logged out
+
+
+def test_google_only_account_can_set_password(anon):
+    from app.models import User, db
+    app = anon.application
+    with app.app_context():
+        db.session.add(User(email="g@example.com", google_sub="123"))
+        db.session.commit()
+    _ask_reset(anon, "g@example.com")
+    anon.post(_reset_link(app), data={"password": "now a password", "confirm": "now a password"})
+    anon.post("/logout")
+    assert anon.post("/login", data={"email": "g@example.com", "password": "now a password"}).status_code == 302
+
+
+def test_old_style_login_cookie_is_ignored(anon):
+    from app.auth import load_user
+    with anon.application.app_context():
+        assert load_user("1") is None and load_user("abc.def") is None

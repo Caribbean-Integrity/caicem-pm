@@ -65,3 +65,32 @@ own plans, finance, stakeholders, issues, risks and baselines.
 
 Open the site at the same address you registered (`127.0.0.1`, not `localhost`), or Google will
 refuse the sign-in.
+
+### Forgot password and sending email
+
+"Forgot password?" emails a link that works once, for 1 hour. Using it logs the account out on
+every other device. The page gives the same reply whether or not an email has an account, and
+sends at most one email per minute per account.
+
+**Until email is set up**, the email is printed in the terminal where `python run.py` is running,
+so you can copy the link from there while testing on your computer.
+
+To send real emails with your Google Workspace (caicem.com) mailbox:
+
+1. Turn on **2-Step Verification** for that Google account (myaccount.google.com → Security).
+2. Create an **App password** (myaccount.google.com → Security → App passwords). Google shows a
+   16-letter password once. If App passwords is missing, 2-Step Verification is still off, or
+   your Workspace admin has to allow 2-Step Verification for your organisation.
+3. Add these lines to `.env` (never to GitHub or the chat), then restart `python run.py`:
+
+   ```
+   MAIL_SERVER=smtp.gmail.com
+   MAIL_PORT=587
+   MAIL_USERNAME=<your caicem.com address>
+   MAIL_PASSWORD=<the 16-letter app password>
+   MAIL_FROM=Caicem PM <your caicem.com address>
+   ```
+
+Any other email provider works the same way with its own SMTP server details (for port 465
+add `MAIL_USE_SSL=1`). When the site is live, also set `SITE_URL=https://<your domain>` so the
+links in emails point to the live site.

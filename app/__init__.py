@@ -16,6 +16,15 @@ def create_app(test_config=None):
         SQLALCHEMY_DATABASE_URI="sqlite:///caicem.db",
         GOOGLE_CLIENT_ID=os.environ.get("GOOGLE_CLIENT_ID"),
         GOOGLE_CLIENT_SECRET=os.environ.get("GOOGLE_CLIENT_SECRET"),
+        # The site's public address, used in links inside emails, e.g. https://caicem.com
+        SITE_URL=os.environ.get("SITE_URL", "").rstrip("/"),
+        # Sending email (password resets). Without MAIL_SERVER, emails are printed in the terminal.
+        MAIL_SERVER=os.environ.get("MAIL_SERVER"),
+        MAIL_PORT=int(os.environ.get("MAIL_PORT") or 587),
+        MAIL_USE_SSL=os.environ.get("MAIL_USE_SSL") == "1",
+        MAIL_USERNAME=os.environ.get("MAIL_USERNAME"),
+        MAIL_PASSWORD=os.environ.get("MAIL_PASSWORD"),
+        MAIL_FROM=os.environ.get("MAIL_FROM") or os.environ.get("MAIL_USERNAME"),
         SESSION_COOKIE_SAMESITE="Lax",
         REMEMBER_COOKIE_SAMESITE="Lax",
         REMEMBER_COOKIE_HTTPONLY=True,
@@ -50,6 +59,8 @@ NEW_COLUMNS = [
     ("baseline", "benefit_months", "INTEGER"),
     ("baseline", "discount_rate", "FLOAT"),
     ("baseline", "rates_json", "TEXT"),
+    ("user", "reset_sent_at", "DATETIME"),
+    ("user", "session_token", "VARCHAR(32)"),
 ] + [(table, "user_id", "INTEGER REFERENCES user(id)") for table in
      ("work_item", "baseline", "finance_settings", "cost_line", "owner_rate", "expense",
       "stakeholder", "register_item")]
@@ -63,7 +74,7 @@ def _add_missing_columns():
     for table, column, sql_type in NEW_COLUMNS:
         if column not in {c["name"] for c in inspector.get_columns(table)}:
             with db.engine.begin() as conn:
-                conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {sql_type}"))
+                conn.execute(text(f'ALTER TABLE "{table}" ADD COLUMN {column} {sql_type}'))
     _rebuild_owner_rate(inspect(db.engine), text)
 
 
