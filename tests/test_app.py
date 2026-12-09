@@ -12,8 +12,20 @@ def _make_app(tmp_path, **extra):
                        "SQLALCHEMY_DATABASE_URI": f"sqlite:///{tmp_path}/test.db", **extra})
 
 
-def _signup(client, email="pm@example.com", password="correct horse", name="Test PM"):
-    return client.post("/signup", data={"name": name, "email": email, "password": password})
+def _signup(client, email="pm@example.com", password="correct horse", name="Test PM", plan="premium"):
+    """Create an account. Most tests use every feature, so it's Premium unless asked otherwise."""
+    r = client.post("/signup", data={"name": name, "email": email, "password": password})
+    _set_plan(client.application, email, plan)
+    return r
+
+
+def _set_plan(app, email, plan, status="active"):
+    from app.models import db
+    with app.app_context():
+        user = User.query.filter_by(email=email).first()
+        if user:
+            user.plan, user.plan_status = plan, (status if plan != "free" else None)
+            db.session.commit()
 
 
 @pytest.fixture
@@ -199,6 +211,8 @@ def test_home_plans_and_welcome_box(client):
         assert price in html
     assert "10 plans a month" in html and "200 questions a month" in html
     assert "Open my Project Plans" in html                       # logged in: welcome box, not log in form
+    assert "You're on <strong>Premium" in client.get("/upgrade").get_data(as_text=True).replace("&#39;", "'")
+    _set_plan(client.application, "pm@example.com", "free")
     assert "Continue to secure payment" in client.get("/upgrade").get_data(as_text=True)
 
 
@@ -583,3 +597,187 @@ def test_old_style_login_cookie_is_ignored(anon):
     from app.auth import load_user
     with anon.application.app_context():
         assert load_user("1") is None and load_user("abc.def") is None
+
+
+# ---- Plans, limits and Stripe ---------------------------------------------------
+import hashlib as _hashlib
+import hmac as _hmac
+import json as _json
+import time as _time
+
+STRIPE = {"STRIPE_SECRET_KEY": "sk_test_x", "STRIPE_PRICE_PRO": "price_pro", "STRIPE_PRICE_PREMIUM": "price_prem",
+          "STRIPE_WEBHOOK_SECRET": "whsec_test"}
+
+
+class _Obj:
+    """Stands in for a Stripe object."""
+    def __init__(self, **d):
+        self.__dict__.update(d)
+        self._d = d
+
+    def to_dict(self):
+        return self._d
+
+
+def _sub(status="active", price="price_prem", sub_id="sub_1", customer="cus_1", cancel=False):
+    return {"id": sub_id, "status": status, "customer": customer, "cancel_at_period_end": cancel,
+            "metadata": {"user_id": "1"},
+            "items": {"data": [{"price": {"id": price}, "current_period_end": 1798761600}]}}
+
+
+def _user(app, email="pm@example.com"):
+    with app.app_context():
+        u = User.query.filter_by(email=email).first()
+        return {k: getattr(u, k) for k in ("plan", "plan_status", "stripe_customer_id", "stripe_subscription_id",
+                                           "plan_cancels", "plan_renews_at")}
+
+
+@pytest.fixture
+def free(tmp_path):
+    c = _make_app(tmp_path, **STRIPE).test_client()
+    _signup(c, plan="free")
+    return c
+
+
+def test_free_plan_locks_claude_finance_and_baselines(free, monkeypatch):
+    called = []
+    monkeypatch.setattr("app.routes.generate_plan", lambda d: called.append(d) or FAKE_PLAN)
+    monkeypatch.setattr("app.routes.ask_claude", lambda *a: called.append(a) or "answer")
+    r = free.get("/finance")
+    assert r.status_code == 302 and r.headers["Location"].endswith("/upgrade/premium")
+    assert free.post("/finance/roi", data={}).status_code == 302
+    assert free.post("/plans/baseline").headers["Location"].endswith("/upgrade/premium")
+    r = free.post("/plans/generate", json={"description": "Build a new office intranet for 50 staff."})
+    assert r.status_code == 402 and "Pro and Premium" in r.get_json()["error"]
+    html = free.post("/risks", data={"form": "ask", "question": "What now?"}).get_data(as_text=True)
+    assert "Claude coaching is part of the Pro and Premium plans" in html
+    assert called == []                                            # Claude was never asked
+    page = free.get("/plans").get_data(as_text=True)
+    assert 'id="open-generate"' not in page and 'href="/upgrade/pro"' in page
+    assert 'id="open-baseline"' not in page and "Claude coaching is part of" in free.get("/issues").get_data(as_text=True)
+
+
+def test_pro_monthly_limits(free, monkeypatch):
+    app = free.application
+    _set_plan(app, "pm@example.com", "pro")
+    monkeypatch.setattr("app.routes.generate_plan", lambda d: FAKE_PLAN)
+    monkeypatch.setattr("app.routes.ask_claude", lambda *a: "Talk to them early.")
+    body = {"description": "Build a new office intranet for 50 staff."}
+    for _ in range(10):
+        assert free.post("/plans/generate", json=body).status_code == 200
+    r = free.post("/plans/generate", json=body)
+    assert r.status_code == 402 and "all 10 Generate Plan uses" in r.get_json()["error"].replace("&#39;", "'")
+    assert "Premium gives you 30" in r.get_json()["error"]
+    assert "200 questions left" in free.get("/resources").get_data(as_text=True)
+    assert "Talk to them early." in free.post("/resources", data={"form": "ask", "question": "Hi?"}).get_data(as_text=True)
+    assert "199 questions left" in free.get("/resources").get_data(as_text=True)
+    assert free.get("/finance").status_code == 302                  # Finance stays Premium
+    html = free.get("/account/plan").get_data(as_text=True)
+    assert "10 of 10" in html and "1 of 200" in html
+
+
+def test_failed_claude_calls_are_not_counted(free, monkeypatch):
+    from app.claude_client import ClaudeError
+    _set_plan(free.application, "pm@example.com", "pro")
+
+    def boom(*a):
+        raise ClaudeError("Claude is busy right now.")
+    monkeypatch.setattr("app.routes.ask_claude", boom)
+    assert "Claude is busy" in free.post("/issues", data={"form": "ask", "question": "?"}).get_data(as_text=True)
+    assert "200 questions left" in free.get("/issues").get_data(as_text=True)
+
+
+def test_free_premium_emails(tmp_path):
+    c = _make_app(tmp_path, FREE_PREMIUM_EMAILS=" Boss@Example.com, other@example.com").test_client()
+    _signup(c, email="boss@example.com", plan="free")
+    assert c.get("/finance").status_code == 200
+    assert "at no cost" in c.get("/account/plan").get_data(as_text=True)
+
+
+def test_checkout_without_stripe_keys(anon):
+    _signup(anon, plan="free")
+    r = anon.post("/billing/checkout/premium", follow_redirects=True)
+    assert "Payments aren" in r.get_data(as_text=True) and "Continue to secure payment" in r.get_data(as_text=True)
+
+
+def test_upgrade_page_logged_out(tmp_path):
+    html = _make_app(tmp_path, **STRIPE).test_client().get("/upgrade/pro").get_data(as_text=True)
+    assert "Create account to continue" in html and "$4.99" in html
+
+
+def test_checkout_sends_to_stripe(free, monkeypatch):
+    import stripe
+    seen = {}
+    monkeypatch.setattr(stripe.checkout.Session, "create",
+                        lambda **kw: seen.update(kw) or _Obj(url="https://checkout.stripe.com/c/pay/cs_test_1"))
+    r = free.post("/billing/checkout/pro")
+    assert r.status_code == 303 and r.headers["Location"] == "https://checkout.stripe.com/c/pay/cs_test_1"
+    assert seen["mode"] == "subscription" and seen["line_items"] == [{"price": "price_pro", "quantity": 1}]
+    assert seen["customer_email"] == "pm@example.com" and seen["client_reference_id"] == "1"
+    assert seen["success_url"].endswith("/billing/success?session_id={CHECKOUT_SESSION_ID}")
+
+
+def test_success_page_turns_on_the_plan(free, monkeypatch):
+    import stripe
+    monkeypatch.setattr(stripe.checkout.Session, "retrieve", lambda sid, **kw: _Obj(
+        id=sid, client_reference_id="1", subscription=_sub()))
+    r = free.get("/billing/success?session_id=cs_test_1", follow_redirects=True)
+    assert "Welcome to Premium!" in r.get_data(as_text=True)
+    u = _user(free.application)
+    assert u["plan"] == "premium" and u["stripe_customer_id"] == "cus_1" and u["plan_renews_at"].year == 2027
+    monkeypatch.setattr(stripe.Subscription, "retrieve", lambda sid: _Obj(**_sub()))
+    assert free.get("/finance").status_code == 200
+    assert "Manage billing" in free.get("/account/plan").get_data(as_text=True)
+
+
+def test_someone_elses_checkout_session_is_ignored(free, monkeypatch):
+    import stripe
+    monkeypatch.setattr(stripe.checkout.Session, "retrieve", lambda sid, **kw: _Obj(
+        id=sid, client_reference_id="99", subscription=_sub()))
+    free.get("/billing/success?session_id=cs_test_1")
+    assert _user(free.application)["plan"] == "free"
+
+
+def _signed(payload, secret="whsec_test"):
+    t = str(int(_time.time()))
+    sig = _hmac.new(secret.encode(), f"{t}.{payload}".encode(), _hashlib.sha256).hexdigest()
+    return {"Stripe-Signature": f"t={t},v1={sig}", "Content-Type": "application/json"}
+
+
+def test_webhook_updates_and_cancels(tmp_path, monkeypatch):
+    import stripe
+    app = _make_app(tmp_path, WTF_CSRF_ENABLED=True, **STRIPE)   # the webhook must work with CSRF on
+    c = app.test_client()
+    with app.app_context():
+        from app.models import db
+        db.session.add(User(email="pm@example.com", stripe_customer_id="cus_1"))
+        db.session.commit()
+    state = {"sub": _sub(price="price_pro")}
+    monkeypatch.setattr(stripe.Subscription, "retrieve", lambda sid: _Obj(**state["sub"]))
+
+    def send(kind, obj):
+        payload = _json.dumps({"id": "evt_1", "type": kind, "data": {"object": obj}})
+        return c.post("/billing/webhook", data=payload, headers=_signed(payload))
+
+    assert c.post("/billing/webhook", data="{}", headers={"Stripe-Signature": "t=1,v1=bad"}).status_code == 400
+    assert send("customer.subscription.created", state["sub"]).status_code == 200
+    assert _user(app)["plan"] == "pro"
+    state["sub"] = _sub(price="price_pro", cancel=True)
+    send("customer.subscription.updated", state["sub"])
+    assert _user(app)["plan"] == "pro" and _user(app)["plan_cancels"] is True
+    state["sub"] = _sub(price="price_pro", status="canceled")
+    send("customer.subscription.deleted", state["sub"])
+    assert _user(app)["plan"] == "free"
+
+
+def test_webhook_checkout_completed_links_the_customer(tmp_path, monkeypatch):
+    import stripe
+    app = _make_app(tmp_path, **STRIPE)
+    c = app.test_client()
+    _signup(c, plan="free")
+    monkeypatch.setattr(stripe.Subscription, "retrieve", lambda sid: _Obj(**_sub(customer="cus_9", sub_id=sid)))
+    payload = _json.dumps({"type": "checkout.session.completed", "data": {"object": {
+        "mode": "subscription", "client_reference_id": "1", "subscription": "sub_9", "customer": "cus_9"}}})
+    assert c.post("/billing/webhook", data=payload, headers=_signed(payload)).status_code == 200
+    u = _user(app)
+    assert u["plan"] == "premium" and u["stripe_customer_id"] == "cus_9" and u["stripe_subscription_id"] == "sub_9"

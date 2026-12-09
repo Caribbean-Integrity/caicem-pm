@@ -119,7 +119,11 @@
 
   <div class="sheet-footer">
     <div class="footer-buttons">
-      <button type="button" id="open-generate">✨ Generate Plan<span class="pro-tag">PRO</span></button>
+      {% if can('claude') %}
+      <button type="button" id="open-generate">✨ Generate Plan</button>
+      {% else %}
+      <a class="button" href="{{ url_for('main.upgrade', plan_key='pro') }}" title="Generate Plan is part of Pro and Premium">✨ Generate Plan<span class="pro-tag">PRO</span></a>
+      {% endif %}
       <form method="post" action="{{ url_for('main.add_plan_row') }}">
         <button class="secondary">＋ Add milestone</button>
       </form>
@@ -164,7 +168,8 @@
       placeholder="e.g. Open a second coffee shop in San Juan by June. Budget $150k. We need to find a location, renovate, hire 6 staff, get permits and run a launch campaign."></textarea>
     <label for="gen-start">Project start date</label>
     <input type="date" id="gen-start" value="{{ today }}">
-    <p class="hint">Claude adds the plan below your current rows. You can edit everything afterwards.</p>
+    <p class="hint">Claude adds the plan below your current rows. You can edit everything afterwards.
+      <strong>{{ uses_left('plans') }}</strong> generated plan{{ '' if uses_left('plans') == 1 else 's' }} left this month.</p>
     <p class="dialog-error" id="gen-error" role="alert"></p>
     <div class="dialog-actions">
       <button type="button" class="secondary" id="gen-cancel">Cancel</button>
@@ -245,7 +250,7 @@ const genForm = document.getElementById("generate-form");
 const genSubmit = document.getElementById("gen-submit");
 const genError = document.getElementById("gen-error");
 
-document.getElementById("open-generate").addEventListener("click", () => {
+document.getElementById("open-generate")?.addEventListener("click", () => {
   genError.textContent = "";
   dialog.showModal();
   document.getElementById("gen-description").focus();

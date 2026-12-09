@@ -24,6 +24,14 @@ def create_app(test_config=None):
         MAIL_USE_SSL=os.environ.get("MAIL_USE_SSL") == "1",
         MAIL_USERNAME=os.environ.get("MAIL_USERNAME"),
         MAIL_PASSWORD=os.environ.get("MAIL_PASSWORD"),
+        # Payments with Stripe (README.md, "Payments with Stripe"). Without them, Upgrade explains
+        # that payments aren't set up yet.
+        STRIPE_SECRET_KEY=os.environ.get("STRIPE_SECRET_KEY"),
+        STRIPE_WEBHOOK_SECRET=os.environ.get("STRIPE_WEBHOOK_SECRET"),
+        STRIPE_PRICE_PRO=os.environ.get("STRIPE_PRICE_PRO"),
+        STRIPE_PRICE_PREMIUM=os.environ.get("STRIPE_PRICE_PREMIUM"),
+        # Accounts that get Premium without paying (you and your team), comma separated.
+        FREE_PREMIUM_EMAILS=os.environ.get("FREE_PREMIUM_EMAILS", ""),
         MAIL_FROM=os.environ.get("MAIL_FROM") or os.environ.get("MAIL_USERNAME"),
         SESSION_COOKIE_SAMESITE="Lax",
         REMEMBER_COOKIE_SAMESITE="Lax",
@@ -41,8 +49,10 @@ def create_app(test_config=None):
     CSRFProtect(app)  # every form and save must come from our own pages
 
     from .auth import init_auth
+    from .billing import init_billing
     from .routes import bp
     init_auth(app)
+    init_billing(app)
     app.register_blueprint(bp)
 
     with app.app_context():
@@ -61,6 +71,12 @@ NEW_COLUMNS = [
     ("baseline", "rates_json", "TEXT"),
     ("user", "reset_sent_at", "DATETIME"),
     ("user", "session_token", "VARCHAR(32)"),
+    ("user", "plan", "VARCHAR(20) NOT NULL DEFAULT 'free'"),
+    ("user", "plan_status", "VARCHAR(30)"),
+    ("user", "plan_renews_at", "DATETIME"),
+    ("user", "plan_cancels", "BOOLEAN DEFAULT 0"),
+    ("user", "stripe_customer_id", "VARCHAR(64)"),
+    ("user", "stripe_subscription_id", "VARCHAR(64)"),
 ] + [(table, "user_id", "INTEGER REFERENCES user(id)") for table in
      ("work_item", "baseline", "finance_settings", "cost_line", "owner_rate", "expense",
       "stakeholder", "register_item")]

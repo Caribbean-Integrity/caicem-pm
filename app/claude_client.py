@@ -72,17 +72,14 @@ def _send(model, **request):
 
 
 def ask_claude(coach: str, question: str, context: str = "") -> str:
-    """Send one coaching question to Claude and return the text answer."""
+    """Send one coaching question to Claude and return the text answer (raises ClaudeError)."""
     content = f"Project context:\n{context}\n\nQuestion:\n{question}" if context else question
-    try:
-        return _send(
-            COACH_MODEL,
-            system=COACHES[coach],
-            output_config={"effort": "low"},
-            messages=[{"role": "user", "content": content}],
-        )
-    except ClaudeError as e:
-        return str(e)
+    return _send(
+        COACH_MODEL,
+        system=COACHES[coach],
+        output_config={"effort": "low"},
+        messages=[{"role": "user", "content": content}],
+    )
 
 
 # ---- Generate Plan ----------------------------------------------------------

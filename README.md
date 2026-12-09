@@ -94,3 +94,57 @@ To send real emails with your Google Workspace (caicem.com) mailbox:
 Any other email provider works the same way with its own SMTP server details (for port 465
 add `MAIL_USE_SSL=1`). When the site is live, also set `SITE_URL=https://<your domain>` so the
 links in emails point to the live site.
+
+## Plans and payments
+
+| Plan | Price | Unlocks |
+|---|---|---|
+| Free | $0 | Project Plans, Issues, Risks, Stakeholders. No Claude, so a free account never costs you anything. |
+| Pro | $4.99/month | Generate Plan (10 a month) and the Claude coaches (200 questions a month) |
+| Premium | $9.99/month | Pro with 30 plans and 300 questions a month, plus Finance and Baselines |
+
+Prices, limits and the lists on the plan cards all live in `PLANS` in `app/billing.py`.
+Claude limits reset on the 1st of each month. A Claude call that fails isn't counted.
+Each customer sees their plan and this month's usage by clicking their name at the top right.
+
+**You and your team** don't need to pay: put your emails in `FREE_PREMIUM_EMAILS` in `.env`,
+separated by commas, and those accounts get Premium.
+
+### Payments with Stripe
+
+Stripe hosts the payment page, so card numbers never touch Caicem PM. Start in **test mode**:
+everything works the same, with fake cards and no real money.
+
+1. Create an account at <https://dashboard.stripe.com> and keep **Test mode** switched on (top right).
+2. **Product catalog → Add product**, twice:
+   * "Caicem PM Pro", recurring, **$4.99 per month**
+   * "Caicem PM Premium", recurring, **$9.99 per month**
+
+   Open each product and copy its **Price ID** (starts with `price_`).
+3. **Developers → API keys**: copy the **Secret key** (starts with `sk_test_`).
+4. **Settings → Billing → Customer portal**: click **Save** (or **Activate**) once. Under
+   *Subscriptions*, allow customers to **cancel** and to **switch plans** between Pro and Premium.
+5. Add them to `.env` (never to GitHub or the chat) and restart `python run.py`:
+
+   ```
+   STRIPE_SECRET_KEY=sk_test_...
+   STRIPE_PRICE_PRO=price_...
+   STRIPE_PRICE_PREMIUM=price_...
+   ```
+
+6. Try it: log in with an account that isn't in `FREE_PREMIUM_EMAILS`, choose **Get Pro**, and
+   pay with the test card `4242 4242 4242 4242`, any future date and any CVC.
+
+**Webhook (needed when the site is live):** Stripe uses it to tell the site about renewals,
+failed payments and cancellations. On your computer it's optional: the plan page asks Stripe
+for the latest state each time you open it.
+* Live site: **Developers → Webhooks → Add endpoint**, URL `https://<your domain>/billing/webhook`,
+  events `checkout.session.completed`, `customer.subscription.created`,
+  `customer.subscription.updated` and `customer.subscription.deleted`. Copy its **Signing secret**
+  (`whsec_...`) into `STRIPE_WEBHOOK_SECRET`.
+* On your computer (optional): install the Stripe CLI and run
+  `stripe listen --forward-to 127.0.0.1:5000/billing/webhook`. It prints a `whsec_...` secret
+  for `.env`.
+
+**Going live:** switch the dashboard out of test mode, create the two products again and put the
+live keys (`sk_live_...`) and live price IDs in the live site's `.env`.

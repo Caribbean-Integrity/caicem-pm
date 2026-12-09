@@ -25,8 +25,9 @@ Work one item at a time. Tick it off when it's done and tested.
 - [ ] Limit repeated wrong-password attempts (before going live)
 - [ ] Multiple projects per user
 - [ ] Edit items on Issues/Risks/Stakeholders (Project Plans is already editable)
-- [ ] Subscriptions with Stripe: Pro $4.99 and Premium $9.99 (checkout + lock pages when unpaid)
-- [ ] Enforce monthly Claude limits per account (Free 0; Pro 10 plans / 200 questions; Premium 30 plans / 300 questions) and log real token cost
+- [x] Subscriptions with Stripe: Pro $4.99 and Premium $9.99 (checkout, billing portal, pages locked by plan)
+- [x] Enforce monthly Claude limits per account (Free 0; Pro 10 plans / 200 questions; Premium 30 plans / 300 questions)
+- [ ] Log real Claude token cost per account
 - [x] Timeline baselines (Premium): Save baseline, compare drop-down, finish variance per row, slipped/new/removed rows, baseline history
 - [x] Finance baseline (Premium): budget, ROI, NPV and payback variance; burndown, PV, EV, CPI/SPI measured against the baseline
 

@@ -16,7 +16,7 @@
 </dialog>
 <script>
 const baselineDialog = document.getElementById("baseline-dialog");
-document.getElementById("open-baseline").addEventListener("click", () => baselineDialog.showModal());
+document.getElementById("open-baseline")?.addEventListener("click", () => baselineDialog.showModal());
 document.getElementById("baseline-cancel").addEventListener("click", () => baselineDialog.close());
 const compareSelect = document.getElementById("compare-baseline");
 if (compareSelect) compareSelect.addEventListener("change", () => {

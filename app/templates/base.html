@@ -31,7 +31,7 @@
     </nav>
     <div class="account">
       {% if current_user.is_authenticated %}
-      <span class="account-name" title="{{ current_user.email }}">{{ current_user.display_name }}</span>
+      <a class="account-name" href="{{ url_for('billing.account') }}" title="{{ current_user.email }}: your plan and billing">{{ current_user.display_name }}{% if my_plan != 'free' %} <span class="plan-chip">{{ my_plan|upper }}</span>{% endif %}</a>
       <form method="post" action="{{ url_for('auth.logout') }}"><button class="link">Log out</button></form>
       {% else %}
       <a href="{{ url_for('auth.login') }}">Log in</a>

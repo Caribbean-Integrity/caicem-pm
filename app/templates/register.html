@@ -36,7 +36,8 @@
 
 <!-- Block 2: Claude guided resolution -->
 <section class="block">
-  <h2>Claude guided {{ "issue resolution" if kind == "issue" else "risk management" }} <span class="pro-tag">PRO</span></h2>
+  <h2>Claude guided {{ "issue resolution" if kind == "issue" else "risk management" }}{% if not can('claude') %} <span class="pro-tag">PRO</span>{% endif %}</h2>
+  {% if can('claude') %}
   <form method="post">
     <input type="hidden" name="form" value="ask">
     <select name="item_id">
@@ -45,7 +46,12 @@
     </select>
     <textarea name="question" rows="3" required placeholder="What do you need help with?">{{ question or "" }}</textarea>
     <button>Ask Claude</button>
+    <span class="uses-left">{{ uses_left('questions') }} question{{ '' if uses_left('questions') == 1 else 's' }} left this month</span>
   </form>
   {% if answer %}<div class="answer">{{ answer }}</div>{% endif %}
+  {% else %}
+  <p class="locked-note">Claude coaching is part of the Pro and Premium plans.
+    <a class="button small" href="{{ url_for('main.upgrade', plan_key='pro') }}">See plans</a></p>
+  {% endif %}
 </section>
 {% endblock %}

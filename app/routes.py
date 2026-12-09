@@ -6,6 +6,7 @@ from flask_login import current_user
 
 from .baselines import baseline_finance, compare, finance_variance, save_baseline
 from .quotes import quote_of_the_month
+from .billing import PLANS, claude_blocked, record_use, requires, stripe_ready
 from .claude_client import ClaudeError, ask_claude, generate_plan
 from .finance import compute_finance
 from .models import (Baseline, CostLine, Expense, FinanceSettings, OwnerRate, RegisterItem, Stakeholder,
@@ -54,30 +55,6 @@ def _int(value, default=None):
 
 
 # 1. Home page ---------------------------------------------------------------
-# Pricing lives here (also shown on the Home and upgrade pages) so it can be changed in one place.
-# "limits" = Claude uses per month. Free has none, so a free user never costs us anything.
-# They are enforced together with subscriptions (see docs/ROADMAP.md).
-PLANS = {
-    "free": {"name": "Free", "price": "0", "period": "forever",
-             "blurb": "Organise your projects by hand, at no cost.",
-             "limits": {"plans": 0, "questions": 0},
-             "includes": ["Project Plans with live progress bars", "Issue and Risk registers",
-                          "Stakeholder power / interest grid"]},
-    "pro": {"name": "Pro", "price": "4.99", "period": "per month",
-            "blurb": "Let Claude draft plans and coach you through people, issues and risks.",
-            "limits": {"plans": 10, "questions": 200},
-            "includes": ["Everything in Free", "Generate Plan with Claude: 10 plans a month",
-                         "Claude coaches: 200 questions a month", "People, issue & risk guidance"]},
-    "premium": {"name": "Premium", "price": "9.99", "period": "per month",
-                "blurb": "See your project's value, keep every dollar in check and track the baseline.",
-                "limits": {"plans": 30, "questions": 300},
-                "includes": ["Everything in Pro, with higher limits:", "Generate Plan: 30 plans a month",
-                             "Claude coaches: 300 questions a month", "Finance: ROI, payback & valuation",
-                             "Cost per day by owner & expense log", "Budget burndown & earned value",
-                             "Baselines: planned vs actual variances", "PDF reports"]},
-}
-
-
 @bp.route("/")
 def home():
     return render_template("home.html", plans=PLANS, quote=quote_of_the_month())
@@ -88,7 +65,8 @@ def home():
 def upgrade(plan_key="premium"):
     if plan_key not in ("pro", "premium"):
         abort(404)
-    return render_template("upgrade.html", plan=PLANS[plan_key])
+    return render_template("upgrade.html", plan=PLANS[plan_key], key=plan_key,
+                           stripe_ready=stripe_ready())
 
 
 # 2. Project Plans page ------------------------------------------------------
@@ -122,6 +100,7 @@ def _baselines():
 
 
 @bp.post("/plans/baseline")
+@requires("baselines")
 def save_plan_baseline():
     if not mine(WorkItem).first():
         flash("Add some rows to your plan before saving a baseline.")
@@ -177,10 +156,14 @@ def generate_plan_rows():
     except ValueError:
         return {"error": "Invalid start date."}, 400
 
+    blocked = claude_blocked(current_user, "plans")
+    if blocked:
+        return {"error": blocked, "upgrade": url_for("main.upgrade", plan_key="premium")}, 402
     try:
         milestones = generate_plan(description)
     except ClaudeError as e:
         return {"error": str(e)}, 502
+    record_use(current_user, "plans")
 
     rows = [_build_rows(m, "milestone", project_start, "tasks", "task") for m in milestones]
     db.session.add_all(rows)
@@ -262,6 +245,7 @@ def _finance_settings():
 
 
 @bp.get("/finance")
+@requires("finance")
 def finance():
     leaves = leaf_items(mine(WorkItem).filter_by(level="milestone").all())
     rates = {r.owner: r.daily_rate for r in mine(OwnerRate)}
@@ -281,6 +265,7 @@ def finance():
 
 
 @bp.post("/finance/roi")
+@requires("finance")
 def save_roi_inputs():
     """Box 1: initial costs, optional cost breakdown, expected benefits, owner daily rates."""
     f = request.form
@@ -312,6 +297,7 @@ def save_roi_inputs():
 
 
 @bp.post("/finance/expenses")
+@requires("finance")
 def add_expense():
     """Box 3: log money actually spent."""
     f = request.form
@@ -328,10 +314,24 @@ def add_expense():
 
 
 @bp.post("/finance/expenses/<int:expense_id>/delete")
+@requires("finance")
 def delete_expense(expense_id):
     db.session.delete(_mine_or_404(Expense, expense_id))
     db.session.commit()
     return redirect(url_for("main.finance") + "#expenses")
+
+
+def _ask(coach, question, context):
+    """One Claude coach question, within the plan's monthly limit."""
+    blocked = claude_blocked(current_user, "questions")
+    if blocked:
+        return blocked
+    try:
+        answer = ask_claude(coach, question, context)
+    except ClaudeError as e:
+        return str(e)
+    record_use(current_user, "questions")
+    return answer
 
 
 # 4. Resource page -----------------------------------------------------------
@@ -342,7 +342,7 @@ def resources():
         f = request.form
         if f.get("form") == "ask":
             question = f["question"]
-            answer = ask_claude("people", question, f.get("context", ""))
+            answer = _ask("people", question, f.get("context", ""))
         else:
             db.session.add(Stakeholder(
                 user_id=current_user.id, name=f["name"], role=f.get("role"),
@@ -366,7 +366,7 @@ def _register_page(kind):
             question = f["question"]
             item = _get(RegisterItem, f.get("item_id"))
             context = f"{item.title}: {item.description or ''}" if item else ""
-            answer = ask_claude(kind, question, context)
+            answer = _ask(kind, question, context)
         else:
             db.session.add(RegisterItem(
                 user_id=current_user.id, kind=kind, title=f["title"], description=f.get("description"),

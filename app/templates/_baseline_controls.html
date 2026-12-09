@@ -8,5 +8,10 @@
   <option value="none" {{ 'selected' if not current_baseline }}>No baseline</option>
 </select>
 {% endif %}
+{% if can('baselines') %}
 <button type="button" class="secondary" id="open-baseline" title="Freeze today's plan dates and budget to track variances">
-  Save baseline<span class="pro-tag">PREMIUM</span></button>
+  Save baseline</button>
+{% else %}
+<a class="button secondary" href="{{ url_for('main.upgrade', plan_key='premium') }}" title="Baselines are part of Premium">
+  Save baseline<span class="pro-tag">PREMIUM</span></a>
+{% endif %}

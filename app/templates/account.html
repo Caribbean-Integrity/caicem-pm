@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Your plan · Caicem PM{% endblock %}
+{% set eyebrow = "Caicem PM · Account" %}{% set page_title = "Your plan" %}
+{% block content %}
+<section class="block account-plan">
+  <div class="plan-now">
+    <h2>{{ plan.name }} <span class="muted">· ${{ plan.price }} {{ plan.period }}</span></h2>
+    <p class="muted small">{{ current_user.email }}</p>
+    {% if comped %}
+    <p>Your account has Premium at no cost (it's listed in <code>FREE_PREMIUM_EMAILS</code>).</p>
+    {% elif key != 'free' and current_user.plan_status == 'past_due' %}
+    <p class="warn">Your last payment didn't go through. Stripe will try again: please update your card in Manage billing.</p>
+    {% elif key != 'free' and current_user.plan_cancels and current_user.plan_renews_at %}
+    <p>Cancelled: {{ plan.name }} stays on until <strong>{{ current_user.plan_renews_at.strftime("%B") ~ " " ~ current_user.plan_renews_at.day ~ ", " ~ current_user.plan_renews_at.year }}</strong>, then you move to Free. Your projects are kept.</p>
+    {% elif key != 'free' and current_user.plan_renews_at %}
+    <p>Renews on <strong>{{ current_user.plan_renews_at.strftime("%B") ~ " " ~ current_user.plan_renews_at.day ~ ", " ~ current_user.plan_renews_at.year }}</strong>.</p>
+    {% else %}
+    <p>{{ plan.blurb }}</p>
+    {% endif %}
+    <div class="plan-actions">
+      {% if key == 'free' %}
+      <a class="button" href="{{ url_for('main.upgrade', plan_key='pro') }}">Get Pro · $4.99</a>
+      <a class="button" href="{{ url_for('main.upgrade', plan_key='premium') }}">Get Premium · $9.99</a>
+      {% elif key == 'pro' and not comped %}
+      <a class="button" href="{{ url_for('main.upgrade', plan_key='premium') }}">Switch to Premium</a>
+      {% endif %}
+      {% if current_user.stripe_customer_id and stripe_ready %}
+      <form method="post" action="{{ url_for('billing.portal') }}"><button class="secondary">Manage billing</button></form>
+      {% endif %}
+    </div>
+    {% if current_user.stripe_customer_id and stripe_ready %}
+    <p class="help">Manage billing opens Stripe's secure page: change card, switch or cancel your plan, download invoices.</p>
+    {% endif %}
+  </div>
+
+  <div class="usage">
+    <h2>Claude this month</h2>
+    {% for kind, label in [("plans", "Generated plans"), ("questions", "Coach questions")] %}
+    {% set limit = plan.limits[kind] %}{% set used_n = (used[kind] if used else 0) %}
+    <div class="usage-row">
+      <div class="usage-label"><span>{{ label }}</span><span>{{ used_n }} of {{ limit }}</span></div>
+      <div class="usage-bar"><span style="width: {{ (100 * used_n / limit)|round|int if limit else 0 }}%"></span></div>
+    </div>
+    {% endfor %}
+    {% if key == 'free' %}
+    <p class="help">Claude is part of Pro and Premium.</p>
+    {% else %}
+    <p class="help">Resets on {{ next_reset.strftime("%B") ~ " " ~ next_reset.day }}.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

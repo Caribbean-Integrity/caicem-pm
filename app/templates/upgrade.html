@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Premium · Caicem PM{% endblock %}
-{% set eyebrow = "Caicem PM · Upgrade" %}{% set page_title = "Get Premium" %}
+{% block title %}{{ plan.name }} · Caicem PM{% endblock %}
+{% set eyebrow = "Caicem PM · Upgrade" %}{% set page_title = "Get " ~ plan.name %}
 {% block content %}
 <section class="block upgrade">
   <div class="upgrade-summary">
@@ -10,8 +10,27 @@
   </div>
   <div class="upgrade-pay">
     <h2>Payment</h2>
+    {% if not current_user.is_authenticated %}
+    <p>Create your free account first, then subscribe in one step. Your projects stay with your account.</p>
+    <a class="button wide" href="{{ url_for('auth.signup', next=request.path) }}">Create account to continue</a>
+    <p class="help">Already have one? <a href="{{ url_for('auth.login', next=request.path) }}">Log in</a></p>
+    {% elif my_plan == key %}
+    <p>You're on <strong>{{ plan.name }}</strong>. Thank you!</p>
+    <a class="button wide" href="{{ url_for('billing.account') }}">See your plan and usage</a>
+    {% elif my_plan != 'free' and current_user.stripe_customer_id %}
+    <p>You're on <strong>{{ my_plan|title }}</strong>. Switch plans in the billing page: Stripe works out the
+      difference for the days left in this month.</p>
+    <form method="post" action="{{ url_for('billing.portal') }}"><button class="wide">Switch to {{ plan.name }}</button></form>
+    {% elif stripe_ready %}
+    <p>You'll pay on Stripe's secure page: we never see your card number. Cancel any time from your plan page.</p>
+    <form method="post" action="{{ url_for('billing.checkout', plan_key_=key) }}">
+      <button class="wide">Continue to secure payment</button>
+    </form>
+    <p class="help secure">🔒 Payments by Stripe · ${{ plan.price }} {{ plan.period }}, renews automatically</p>
+    {% else %}
     <p>Secure card payment is being set up. You'll be able to subscribe here very soon, and cancel any time.</p>
     <button type="button" class="wide locked" disabled>Continue to secure payment</button>
+    {% endif %}
     <p class="help"><a href="{{ url_for('main.home', _anchor='plans') }}">← Back to plans</a></p>
   </div>
 </section>

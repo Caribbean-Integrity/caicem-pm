@@ -4,14 +4,20 @@
 {% block content %}
 <!-- Block 1: Claude people coach -->
 <section class="block">
-  <h2>Ask the people coach <span class="pro-tag">PRO</span></h2>
+  <h2>Ask the people coach{% if not can('claude') %} <span class="pro-tag">PRO</span>{% endif %}</h2>
+  {% if can('claude') %}
   <form method="post">
     <input type="hidden" name="form" value="ask">
     <textarea name="context" rows="2" placeholder="Project context (optional): team size, phase, the person's role..."></textarea>
     <textarea name="question" rows="3" placeholder="e.g. My lead engineer keeps missing stand-ups and dismisses feedback. How do I handle it?" required>{{ question or "" }}</textarea>
     <button>Ask Claude</button>
+    <span class="uses-left">{{ uses_left('questions') }} question{{ '' if uses_left('questions') == 1 else 's' }} left this month</span>
   </form>
   {% if answer %}<div class="answer">{{ answer }}</div>{% endif %}
+  {% else %}
+  <p class="locked-note">Claude coaching is part of the Pro and Premium plans.
+    <a class="button small" href="{{ url_for('main.upgrade', plan_key='pro') }}">See plans</a></p>
+  {% endif %}
 </section>
 
 <!-- Block 2: power/interest grid -->

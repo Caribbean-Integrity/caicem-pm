@@ -69,7 +69,9 @@
       <p class="price"><span class="amount">${{ plan.price }}</span> <span class="period">{{ plan.period }}</span></p>
       <p class="plan-for">{{ plan.blurb }}</p>
       <ul>{% for i in plan.includes %}<li>{{ i }}</li>{% endfor %}</ul>
-      {% if key == 'free' %}
+      {% if current_user.is_authenticated and key == my_plan %}
+      <a class="button secondary wide" href="{{ url_for('billing.account') }}">Your plan</a>
+      {% elif key == 'free' %}
       <a class="button secondary wide" href="{{ url_for('main.plans') if current_user.is_authenticated else url_for('auth.signup') }}">Start free</a>
       {% else %}
       <a class="button wide{{ ' secondary' if key != 'premium' }}" href="{{ url_for('main.upgrade', plan_key=key) }}">Get {{ plan.name }}</a>

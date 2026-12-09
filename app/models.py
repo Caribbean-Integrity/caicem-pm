@@ -20,6 +20,13 @@ class User(UserMixin, db.Model):
     reset_sent_at = db.Column(db.DateTime)          # last "forgot password" email, to stop floods
     # Part of the login cookie. Changing it (on a password reset) logs out every other device.
     session_token = db.Column(db.String(32))
+    # Subscription, kept up to date from Stripe (app/billing.py). "free", "pro" or "premium".
+    plan = db.Column(db.String(20), default="free", nullable=False)
+    plan_status = db.Column(db.String(30))          # Stripe's word: active, past_due, canceled...
+    plan_renews_at = db.Column(db.DateTime)         # end of the period that's paid for
+    plan_cancels = db.Column(db.Boolean, default=False)  # cancelled, but runs to plan_renews_at
+    stripe_customer_id = db.Column(db.String(64), unique=True)
+    stripe_subscription_id = db.Column(db.String(64))
 
     def get_id(self):
         if not self.session_token:
@@ -39,6 +46,16 @@ class User(UserMixin, db.Model):
     @property
     def display_name(self):
         return self.name or self.email.split("@")[0]
+
+
+class UsageMonth(db.Model):
+    """How many times an account used Claude in one calendar month, for the plan limits."""
+    __table_args__ = (db.UniqueConstraint("user_id", "month"),)
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
+    month = db.Column(db.String(7), nullable=False)  # "2026-12"
+    plans = db.Column(db.Integer, default=0, nullable=False)
+    questions = db.Column(db.Integer, default=0, nullable=False)
 
 
 class Owned:
