@@ -21,17 +21,46 @@
 </section>
 
 <!-- Block 2: power/interest grid -->
-<section class="block">
-  <h2>{{ _("Stakeholder grid") }}</h2>
+<section class="block" id="stakeholders">
+  <div class="block-head">
+    <h2>{{ _("Stakeholder grid") }}</h2>
+    <span class="save-state" aria-live="polite"></span>
+  </div>
   <div class="grid">
     {% for quadrant, people in grid.items() %}
-    <div class="quadrant">
+    <div class="quadrant" data-quadrant="{{ quadrant }}">
       <h3>{{ quadrant|term }}</h3>
-      {% for s in people %}<div class="chip">{{ s.name }}{% if s.role %} · {{ s.role }}{% endif %}</div>{% endfor %}
+      {% for s in people %}<div class="chip" data-id="{{ s.id }}"><span class="chip-name">{{ s.name }}</span><span class="chip-role">{% if s.role %} · {{ s.role }}{% endif %}</span></div>{% endfor %}
     </div>
     {% endfor %}
   </div>
   <p class="hint">{{ _("Top row = high power. Right column = high interest.") }}</p>
+
+  {% if stakeholders %}
+  <h3>{{ _("Stakeholder list") }}</h3>
+  <div class="sheet-wrap">
+  <table class="sheet stakeholder-sheet">
+    <thead><tr><th>{{ _("Name") }}</th><th>{{ _("Role") }}</th><th>{{ _("Power 1-10") }}</th><th>{{ _("Interest 1-10") }}</th><th>{{ _("Quadrant") }}</th><th></th></tr></thead>
+    <tbody>
+    {% for s in stakeholders %}
+      <tr data-id="{{ s.id }}">
+        <td class="title-cell"><input class="cell" data-field="name" value="{{ s.name }}" maxlength="100" required aria-label="{{ _('Name') }}"></td>
+        <td class="owner-cell"><input class="cell" data-field="role" value="{{ s.role or '' }}" maxlength="100" placeholder="—" aria-label="{{ _('Role') }}"></td>
+        <td class="score-in"><input class="cell" type="number" min="1" max="10" data-field="power" value="{{ s.power }}" required aria-label="{{ _('Power 1-10') }}"></td>
+        <td class="score-in"><input class="cell" type="number" min="1" max="10" data-field="interest" value="{{ s.interest }}" required aria-label="{{ _('Interest 1-10') }}"></td>
+        <td class="quadrant-cell">{{ s.quadrant|term }}</td>
+        <td class="row-actions"><form method="post" action="{{ url_for('main.delete_stakeholder', item_id=s.id) }}"
+              onsubmit="return confirm({{ _('Delete this stakeholder?')|string|tojson|forceescape }})">
+          <button class="link" title="{{ _('Delete') }}">✕</button></form></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="help">{{ _("Click any cell to edit. Changes save automatically, and the grid above moves the person to their new box.") }}</p>
+  {% endif %}
+
+  <h3>{{ _("Add a stakeholder") }}</h3>
   <form method="post" class="inline-form">
     <input type="hidden" name="form" value="stakeholder">
     <input name="name" placeholder="{{ _('Name') }}" required>
@@ -41,4 +70,25 @@
     <button>{{ _("Add stakeholder") }}</button>
   </form>
 </section>
+<script src="{{ url_for('static', filename='sheet.js') }}"></script>
+<script>
+const T = {{ {"saving": _("Saving…"), "saved": _("All changes saved"), "not_saved": _("Not saved — check the value"),
+              "quadrants": {"Keep satisfied": "Keep satisfied"|term, "Manage closely": "Manage closely"|term,
+                            "Monitor": "Monitor"|term, "Keep informed": "Keep informed"|term}}|tojson }};
+editableSheet(document.querySelector(".stakeholder-sheet"), {
+  url: id => `/stakeholders/${id}`,
+  words: T,
+  saved(row, data) {
+    row.querySelector(".quadrant-cell").textContent = T.quadrants[data.quadrant];
+    // Move the person's chip in the grid, and refresh its name and role.
+    const chip = document.querySelector(`.grid .chip[data-id="${row.dataset.id}"]`);
+    if (!chip) return;
+    chip.querySelector(".chip-name").textContent = data.name;
+    const role = row.querySelector("[data-field=role]").value.trim();
+    chip.querySelector(".chip-role").textContent = role ? ` · ${role}` : "";
+    const box = document.querySelector(`.grid .quadrant[data-quadrant="${data.quadrant}"]`);
+    if (box && chip.parentElement !== box) box.appendChild(chip);
+  },
+});
+</script>
 {% endblock %}

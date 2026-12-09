@@ -25,7 +25,7 @@ Work one item at a time. Tick it off when it's done and tested.
 - [x] Password reset by email (link printed in the terminal until email is set up)
 - [x] Wrong-password limit: 5 wrong passwords for an email (or 20 from one internet address) pause logging in for 15 minutes; a password reset unlocks it
 - [x] Multiple projects per account: project menu in the header, Projects page (create, rename, delete); Free 1, Pro 5, Premium 20
-- [ ] Edit items on Issues/Risks/Stakeholders (Project Plans is already editable)
+- [x] Edit items on Issues/Risks/Stakeholders: click a cell, it saves by itself; score and grid update live; stakeholders can be deleted
 - [x] Subscriptions with Stripe: Pro $4.99 and Premium $9.99 (checkout, billing portal, pages locked by plan)
 - [x] Enforce monthly Claude limits per account (Free 0; Pro 10 plans / 200 questions; Premium 30 plans / 300 questions)
 - [x] Log real Claude cost per account: every answer is saved with its tokens and cost; owner-only "Claude costs" page by month (ADMIN_EMAILS)

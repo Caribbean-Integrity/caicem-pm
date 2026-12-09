@@ -386,3 +386,21 @@ main:has(.sheet.with-baseline) { max-width: 1400px; }
 .danger-link { color: #b3261e !important; }
 .new-project { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .new-project input { flex: 1; min-width: 14rem; max-width: 28rem; }
+
+/* Editable registers and stakeholder list */
+.register-sheet, .stakeholder-sheet { min-width: 980px; }
+.stakeholder-sheet { min-width: 720px; }
+.sheet td.num-cell { padding: 0 0.6rem; color: var(--muted); font-size: 0.85rem; width: 2.5rem; }
+.sheet td.title-cell { min-width: 250px; }
+.sheet td.note-cell { min-width: 210px; }
+.sheet textarea.cell { resize: none; overflow: hidden; line-height: 1.35; display: block; min-height: 2.1rem; }
+.sheet td.score-in { width: 5.2rem; }
+.sheet td.score-in .cell { text-align: center; }
+.sheet td.score-cell, .sheet td.quadrant-cell { padding: 0 0.6rem; white-space: nowrap; }
+.sheet .cell.invalid { border-color: #b3261e; background: #fdf1f0; }
+.score { display: inline-block; min-width: 2rem; text-align: center; padding: 0.1rem 0.45rem; border-radius: 10px;
+  font-weight: 700; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.score.high { background: #f7dcdc; color: #9b1c1c; }
+.score.medium { background: #fbefc8; color: #8a6100; }
+.score.low { background: #def3e4; color: #1d6b38; }
+.score.none { color: var(--muted); font-weight: 400; }

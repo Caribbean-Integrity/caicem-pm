@@ -1191,3 +1191,69 @@ def test_data_from_before_projects_moves_into_the_first_one(client):
     assert "Saved last year" in client.get("/plans").get_data(as_text=True)
     client.post("/projects/new", data={"name": "Fresh"})
     assert "Saved last year" not in client.get("/plans").get_data(as_text=True)
+
+
+# ---- Editing Issues, Risks and Stakeholders ------------------------------------------
+def test_edit_risk_cells(client):
+    client.post("/risks", data={"form": "add", "title": "Supplier late", "probability": 2, "impact": 3})
+    r = client.patch("/register/1", json={"field": "probability", "value": "5"})
+    assert r.status_code == 200 and r.get_json()["score"] == 15
+    assert client.patch("/register/1", json={"field": "impact", "value": "4"}).get_json()["score"] == 20
+    assert client.patch("/register/1", json={"field": "title", "value": "  Supplier very late "}).get_json()["title"] == "Supplier very late"
+    assert client.patch("/register/1", json={"field": "title", "value": "  "}).get_json()["title"] == "Supplier very late"
+    client.patch("/register/1", json={"field": "owner", "value": "Ana"})
+    client.patch("/register/1", json={"field": "description", "value": "Parts ship from abroad"})
+    client.patch("/register/1", json={"field": "response", "value": "Find a second supplier"})
+    assert client.patch("/register/1", json={"field": "status", "value": "Closed"}).get_json()["status"] == "Closed"
+    html = client.get("/risks").get_data(as_text=True)
+    for text in ["Supplier very late", "Ana", "Parts ship from abroad", "Find a second supplier", ">20<"]:
+        assert text in html
+    # Bad values are refused and nothing changes.
+    assert client.patch("/register/1", json={"field": "impact", "value": "9"}).status_code == 400
+    assert client.patch("/register/1", json={"field": "status", "value": "Done"}).status_code == 400
+    assert client.patch("/register/1", json={"field": "kind", "value": "issue"}).status_code == 400
+    assert client.patch("/register/1", json={"field": "impact", "value": ""}).get_json()["score"] is None
+
+
+def test_issues_have_no_probability(client):
+    client.post("/issues", data={"form": "add", "title": "Server down", "impact": 4})
+    assert client.patch("/register/1", json={"field": "probability", "value": "3"}).status_code == 400
+    assert client.patch("/register/1", json={"field": "impact", "value": "5"}).get_json()["score"] == 5
+
+
+def test_edit_and_delete_stakeholders(client):
+    client.post("/resources", data={"form": "stakeholder", "name": "CFO", "power": 9, "interest": 8})
+    r = client.patch("/stakeholders/1", json={"field": "interest", "value": "2"})
+    assert r.get_json()["quadrant"] == "Keep satisfied"
+    assert client.patch("/stakeholders/1", json={"field": "power", "value": "3"}).get_json()["quadrant"] == "Monitor"
+    assert client.patch("/stakeholders/1", json={"field": "power", "value": "11"}).status_code == 400
+    assert client.patch("/stakeholders/1", json={"field": "power", "value": ""}).status_code == 400
+    client.patch("/stakeholders/1", json={"field": "name", "value": "Maria (CFO)"})
+    client.patch("/stakeholders/1", json={"field": "role", "value": "Finance"})
+    html = client.get("/resources").get_data(as_text=True)
+    assert "Maria (CFO)" in html and "Finance" in html and "Stakeholder list" in html
+    client.post("/stakeholders/1/delete")
+    assert "Maria (CFO)" not in client.get("/resources").get_data(as_text=True)
+
+
+def test_cannot_edit_other_peoples_registers(tmp_path):
+    app = _make_app(tmp_path)
+    ana, luis = app.test_client(), app.test_client()
+    _signup(ana, email="ana@example.com")
+    _signup(luis, email="luis@example.com")
+    ana.post("/risks", data={"form": "add", "title": "Ana's risk", "impact": 3})
+    ana.post("/resources", data={"form": "stakeholder", "name": "Ana's CFO", "power": 9, "interest": 8})
+    assert luis.patch("/register/1", json={"field": "title", "value": "x"}).status_code == 404
+    assert luis.patch("/stakeholders/1", json={"field": "name", "value": "x"}).status_code == 404
+    assert luis.post("/stakeholders/1/delete").status_code == 404
+    # Nor from another project of the same account.
+    ana.post("/projects/new", data={"name": "Second"})
+    assert ana.patch("/register/1", json={"field": "title", "value": "x"}).status_code == 404
+    assert ana.patch("/stakeholders/1", json={"field": "name", "value": "x"}).status_code == 404
+
+
+@pytest.mark.parametrize("path", ["/issues", "/risks", "/resources"])
+def test_edit_script_loads_in_the_page_body(client, path):
+    html = client.get(path).get_data(as_text=True)
+    title = html[html.index("<title>"):html.index("</title>")]
+    assert "<script" not in title and "sheet.js" in html.split("<body>", 1)[1]

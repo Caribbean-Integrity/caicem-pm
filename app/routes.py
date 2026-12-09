@@ -394,10 +394,59 @@ def resources():
             db.session.commit()
             return redirect(url_for("main.resources"))
 
-    stakeholders = mine(Stakeholder).all()
-    grid = {q: [s for s in stakeholders if s.quadrant == q]
-            for q in ["Keep satisfied", "Manage closely", "Monitor", "Keep informed"]}
-    return render_template("resources.html", grid=grid, answer=answer, question=question)
+    stakeholders = mine(Stakeholder).order_by(Stakeholder.id).all()
+    grid = {q: [s for s in stakeholders if s.quadrant == q] for q in QUADRANTS}
+    return render_template("resources.html", grid=grid, stakeholders=stakeholders,
+                           answer=answer, question=question)
+
+
+QUADRANTS = ["Keep satisfied", "Manage closely", "Monitor", "Keep informed"]
+
+
+def _score_1_to(value, top):
+    """A 1..top score typed in a cell. Empty is allowed (None); anything else is an error."""
+    if value in (None, ""):
+        return None
+    number = _int(value)
+    if number is None or not 1 <= number <= top:
+        raise ValueError
+    return number
+
+
+def _text(value, limit=None):
+    value = (value or "").strip()
+    return (value[:limit] if limit else value) or None
+
+
+@bp.patch("/stakeholders/<int:item_id>")
+def update_stakeholder(item_id):
+    """Saves one edited cell of the stakeholder list and returns the person's quadrant."""
+    person = _mine_or_404(Stakeholder, item_id)
+    data = request.get_json(force=True)
+    field, value = data.get("field"), data.get("value")
+    if field == "name":
+        person.name = _text(value, 100) or person.name  # a stakeholder can't have an empty name
+    elif field == "role":
+        person.role = _text(value, 100)
+    elif field in ("power", "interest"):
+        try:
+            number = _score_1_to(value, 10)
+        except ValueError:
+            number = None
+        if number is None:
+            return {"error": _("Use a number from 1 to 10.")}, 400
+        setattr(person, field, number)
+    else:
+        return {"error": "Unknown field"}, 400
+    db.session.commit()
+    return {"name": person.name, "quadrant": person.quadrant}
+
+
+@bp.post("/stakeholders/<int:item_id>/delete")
+def delete_stakeholder(item_id):
+    db.session.delete(_mine_or_404(Stakeholder, item_id))
+    db.session.commit()
+    return redirect(url_for("main.resources") + "#stakeholders")
 
 
 # 5 & 6. Issue and Risk pages (same layout, different kind) -------------------
@@ -422,7 +471,7 @@ def _register_page(kind):
 
     items = mine(RegisterItem).filter_by(kind=kind).all()
     items.sort(key=lambda i: i.score or 0, reverse=True)
-    return render_template("register.html", kind=kind, items=items,
+    return render_template("register.html", kind=kind, items=items, statuses=REGISTER_STATUSES,
                            answer=answer, question=question)
 
 
@@ -434,6 +483,34 @@ def issues():
 @bp.route("/risks", methods=["GET", "POST"])
 def risks():
     return _register_page("risk")
+
+
+REGISTER_STATUSES = ["Open", "In progress", "Closed"]
+
+
+@bp.patch("/register/<int:item_id>")
+def update_register_item(item_id):
+    """Saves one edited cell of the issue or risk register and returns the new score."""
+    item = _mine_or_404(RegisterItem, item_id)
+    data = request.get_json(force=True)
+    field, value = data.get("field"), data.get("value")
+    if field == "title":
+        item.title = _text(value, 200) or item.title  # a row can't have an empty title
+    elif field in ("description", "response"):
+        setattr(item, field, _text(value))
+    elif field == "owner":
+        item.owner = _text(value, 100)
+    elif field == "impact" or (field == "probability" and item.kind == "risk"):
+        try:
+            setattr(item, field, _score_1_to(value, 5))
+        except ValueError:
+            return {"error": _("Use a number from 1 to 5.")}, 400
+    elif field == "status" and value in REGISTER_STATUSES:
+        item.status = value
+    else:
+        return {"error": "Unknown field"}, 400
+    db.session.commit()
+    return {"title": item.title, "score": item.score, "status": item.status}
 
 
 @bp.post("/register/<int:item_id>/delete")

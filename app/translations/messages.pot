@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 21:24+0000\n"
+"POT-Creation-Date: 2026-12-09 21:29+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -171,6 +171,9 @@ msgid "Actual spend per day"
 msgstr ""
 
 msgid "Add"
+msgstr ""
+
+msgid "Add a stakeholder"
 msgstr ""
 
 msgid "Add cost line"
@@ -398,6 +401,16 @@ msgid "Claude's plan came back in an unexpected format. Please try again."
 msgstr ""
 
 msgid ""
+"Click any cell to edit. Changes save automatically, and the grid above "
+"moves the person to their new box."
+msgstr ""
+
+msgid ""
+"Click any cell to edit. Changes save automatically. Rows are sorted by "
+"score when the page loads."
+msgstr ""
+
+msgid ""
 "Click any cell to edit. Changes save automatically. Use ＋ on a row to add"
 " a task or subtask under it."
 msgstr ""
@@ -531,15 +544,24 @@ msgstr ""
 msgid "Delete this expense?"
 msgstr ""
 
+msgid "Delete this issue?"
+msgstr ""
+
 msgid ""
 "Delete this project and everything in it (plan, finance, baselines, "
 "stakeholders, issues and risks)? This can’t be undone."
+msgstr ""
+
+msgid "Delete this risk?"
 msgstr ""
 
 msgid "Delete this row and everything under it?"
 msgstr ""
 
 msgid "Delete this row?"
+msgstr ""
+
+msgid "Delete this stakeholder?"
 msgstr ""
 
 msgid "Deleted or logged-out account"
@@ -1168,6 +1190,9 @@ msgstr ""
 msgid "Provide a Description of your Project"
 msgstr ""
 
+msgid "Quadrant"
+msgstr ""
+
 msgid "Questions"
 msgstr ""
 
@@ -1332,6 +1357,9 @@ msgstr ""
 msgid "Stakeholder grid"
 msgstr ""
 
+msgid "Stakeholder list"
+msgstr ""
+
 msgid "Stakeholder power / interest grid"
 msgstr ""
 
@@ -1474,6 +1502,12 @@ msgid "Up to 5 projects"
 msgstr ""
 
 msgid "Upgrade"
+msgstr ""
+
+msgid "Use a number from 1 to 10."
+msgstr ""
+
+msgid "Use a number from 1 to 5."
 msgstr ""
 
 msgid "Used for payback and valuation."

@@ -3,24 +3,44 @@
 {% set eyebrow = "Caicem PM · " ~ (_("Problems are meant to be Solved") if is_issue else _("Validate fears and pessimism with Risk Management")) %}
 {% set page_title = _("Issue Register") if is_issue else _("Risk Register") %}
 {% block title %}{{ _("Issues") if is_issue else _("Risks") }} · Caicem PM{% endblock %}
+{% macro score_class(score, is_issue) -%}
+{%- if not score %}none{% elif (is_issue and score >= 4) or (not is_issue and score >= 15) %}high{% elif (is_issue and score >= 3) or (not is_issue and score >= 8) %}medium{% else %}low{% endif -%}
+{%- endmacro %}
 {% block content %}
 <!-- Block 1: register -->
 <section class="block">
-  <h2>{{ _("Logged issues") if is_issue else _("Logged risks") }}</h2>
-  <table>
-    <thead><tr><th>#</th><th>{{ _("Title") }}</th><th>{{ _("Owner") }}</th>
+  <div class="block-head">
+    <h2>{{ _("Logged issues") if is_issue else _("Logged risks") }}</h2>
+    <span class="save-state" aria-live="polite"></span>
+  </div>
+  <div class="sheet-wrap">
+  <table class="sheet register-sheet">
+    <thead><tr><th>#</th><th>{{ _("Title") }}</th><th>{{ _("Description") }}</th><th>{{ _("Owner") }}</th>
       {% if not is_issue %}<th>{{ _("Prob.") }}</th>{% endif %}<th>{{ _("Impact") }}</th><th>{{ _("Score") }}</th>
       <th>{{ _("Status") }}</th><th>{{ _("Response") }}</th><th></th></tr></thead>
     <tbody>
     {% for i in items %}
-      <tr><td>{{ i.id }}</td><td title="{{ i.description or '' }}">{{ i.title }}</td><td>{{ i.owner or "" }}</td>
-        {% if not is_issue %}<td>{{ i.probability or "" }}</td>{% endif %}
-        <td>{{ i.impact or "" }}</td><td>{{ i.score or "" }}</td><td>{{ i.status|term }}</td><td>{{ i.response or "" }}</td>
-        <td><form method="post" action="{{ url_for('main.delete_register_item', item_id=i.id) }}">
-          <button class="link" title="{{ _('Delete') }}">✕</button></form></td></tr>
-    {% else %}<tr><td colspan="9">{{ _("No issues logged yet.") if is_issue else _("No risks logged yet.") }}</td></tr>{% endfor %}
+      <tr data-id="{{ i.id }}">
+        <td class="num-cell">{{ i.id }}</td>
+        <td class="title-cell"><input class="cell" data-field="title" value="{{ i.title }}" maxlength="200" required aria-label="{{ _('Title') }}"></td>
+        <td class="note-cell"><textarea class="cell" data-field="description" rows="1" placeholder="—" aria-label="{{ _('Description') }}">{{ i.description or '' }}</textarea></td>
+        <td class="owner-cell"><input class="cell" data-field="owner" value="{{ i.owner or '' }}" maxlength="100" placeholder="—" aria-label="{{ _('Owner') }}"></td>
+        {% if not is_issue %}<td class="score-in"><input class="cell" type="number" min="1" max="5" data-field="probability" value="{{ i.probability or '' }}" aria-label="{{ _('Probability 1-5') }}"></td>{% endif %}
+        <td class="score-in"><input class="cell" type="number" min="1" max="5" data-field="impact" value="{{ i.impact or '' }}" aria-label="{{ _('Impact 1-5') }}"></td>
+        <td class="score-cell"><span class="score {{ score_class(i.score, is_issue) }}">{{ i.score or "—" }}</span></td>
+        <td><select class="cell status" data-field="status" aria-label="{{ _('Status') }}">
+          {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == i.status }}>{{ s|term }}</option>{% endfor %}
+        </select></td>
+        <td class="note-cell"><textarea class="cell" data-field="response" rows="1" placeholder="—" aria-label="{{ _('Response') }}">{{ i.response or '' }}</textarea></td>
+        <td class="row-actions"><form method="post" action="{{ url_for('main.delete_register_item', item_id=i.id) }}"
+              onsubmit="return confirm({{ (_('Delete this issue?') if is_issue else _('Delete this risk?'))|string|tojson|forceescape }})">
+          <button class="link" title="{{ _('Delete') }}">✕</button></form></td>
+      </tr>
+    {% else %}<tr><td class="empty" colspan="10">{{ _("No issues logged yet.") if is_issue else _("No risks logged yet.") }}</td></tr>{% endfor %}
     </tbody>
   </table>
+  </div>
+  <p class="help">{{ _("Click any cell to edit. Changes save automatically. Rows are sorted by score when the page loads.") }}</p>
   <h3>{{ _("Log an issue") if is_issue else _("Log a risk") }}</h3>
   <form method="post" class="inline-form">
     <input type="hidden" name="form" value="add">
@@ -29,7 +49,7 @@
     <input name="owner" placeholder="{{ _('Owner') }}">
     {% if not is_issue %}<label>{{ _("Probability 1-5") }} <input type="number" name="probability" min="1" max="5"></label>{% endif %}
     <label>{{ _("Impact 1-5") }} <input type="number" name="impact" min="1" max="5"></label>
-    <select name="status">{% for s in ["Open", "In progress", "Closed"] %}<option value="{{ s }}">{{ s|term }}</option>{% endfor %}</select>
+    <select name="status">{% for s in statuses %}<option value="{{ s }}">{{ s|term }}</option>{% endfor %}</select>
     <input name="response" placeholder="{{ _('Response / action') }}">
     <button>{{ _("Add") }}</button>
   </form>
@@ -55,4 +75,33 @@
     <a class="button small" href="{{ url_for('main.upgrade', plan_key='pro') }}">{{ _("See plans") }}</a></p>
   {% endif %}
 </section>
+
+<script src="{{ url_for('static', filename='sheet.js') }}"></script>
+<script>
+const T = {{ {"saving": _("Saving…"), "saved": _("All changes saved"), "not_saved": _("Not saved — check the value")}|tojson }};
+const IS_ISSUE = {{ is_issue|tojson }};
+function scoreClass(score) {
+  if (!score) return "none";
+  if (IS_ISSUE ? score >= 4 : score >= 15) return "high";
+  if (IS_ISSUE ? score >= 3 : score >= 8) return "medium";
+  return "low";
+}
+// Notes grow with their text.
+function grow(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
+const notes = document.querySelectorAll(".register-sheet textarea");
+notes.forEach(t => { grow(t); t.addEventListener("input", () => grow(t)); });
+window.addEventListener("load", () => notes.forEach(grow));  // again once the fonts are in
+editableSheet(document.querySelector(".register-sheet"), {
+  url: id => `/register/${id}`,
+  words: T,
+  saved(row, data) {
+    const score = row.querySelector(".score");
+    score.textContent = data.score || "—";
+    score.className = `score ${scoreClass(data.score)}`;
+    // Keep the "Ask Claude" list in step with renamed rows.
+    const option = document.querySelector(`select[name=item_id] option[value="${row.dataset.id}"]`);
+    if (option) option.textContent = `#${row.dataset.id} ${data.title}`;
+  },
+});
+</script>
 {% endblock %}

@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Caicem PM\n"
-"POT-Creation-Date: 2026-12-09 21:24+0000\n"
+"POT-Creation-Date: 2026-12-09 21:29+0000\n"
 "Language: es_PR\n"
 "Language-Team: Español (Puerto Rico)\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -173,6 +173,9 @@ msgstr "Gasto real por día"
 
 msgid "Add"
 msgstr "Añadir"
+
+msgid "Add a stakeholder"
+msgstr "Agregar un interesado"
 
 msgid "Add cost line"
 msgstr "Añadir línea de costo"
@@ -397,6 +400,18 @@ msgid "Claude's plan came back in an unexpected format. Please try again."
 msgstr "El plan de Claude llegó en un formato inesperado. Intenta de nuevo."
 
 msgid ""
+"Click any cell to edit. Changes save automatically, and the grid above moves the person to their "
+"new box."
+msgstr ""
+"Haz clic en cualquier celda para editarla. Los cambios se guardan solos y la matriz de arriba "
+"mueve a la persona a su nuevo cuadro."
+
+msgid "Click any cell to edit. Changes save automatically. Rows are sorted by score when the page loads."
+msgstr ""
+"Haz clic en cualquier celda para editarla. Los cambios se guardan solos. Las filas se ordenan por"
+" puntuación al cargar la página."
+
+msgid ""
 "Click any cell to edit. Changes save automatically. Use ＋ on a row to add a task or subtask under"
 " it."
 msgstr ""
@@ -534,6 +549,9 @@ msgstr "Borrar fila"
 msgid "Delete this expense?"
 msgstr "¿Borrar este gasto?"
 
+msgid "Delete this issue?"
+msgstr "¿Borrar este problema?"
+
 msgid ""
 "Delete this project and everything in it (plan, finance, baselines, stakeholders, issues and "
 "risks)? This can’t be undone."
@@ -541,11 +559,17 @@ msgstr ""
 "¿Borrar este proyecto y todo lo que contiene (plan, finanzas, líneas base, interesados, problemas"
 " y riesgos)? No se puede deshacer."
 
+msgid "Delete this risk?"
+msgstr "¿Borrar este riesgo?"
+
 msgid "Delete this row and everything under it?"
 msgstr "¿Borrar esta fila y todo lo que tiene debajo?"
 
 msgid "Delete this row?"
 msgstr "¿Borrar esta fila?"
+
+msgid "Delete this stakeholder?"
+msgstr "¿Borrar este interesado?"
 
 msgid "Deleted or logged-out account"
 msgstr "Cuenta borrada o sin sesión"
@@ -1194,6 +1218,9 @@ msgstr "Proyectos"
 msgid "Provide a Description of your Project"
 msgstr "Describe tu proyecto"
 
+msgid "Quadrant"
+msgstr "Cuadrante"
+
 msgid "Questions"
 msgstr "Preguntas"
 
@@ -1359,6 +1386,9 @@ msgstr "Algo salió mal. Intenta de nuevo."
 msgid "Stakeholder grid"
 msgstr "Matriz de interesados"
 
+msgid "Stakeholder list"
+msgstr "Lista de interesados"
+
 msgid "Stakeholder power / interest grid"
 msgstr "Matriz de poder / interés de los interesados"
 
@@ -1506,6 +1536,12 @@ msgstr "Hasta 5 proyectos"
 
 msgid "Upgrade"
 msgstr "Mejorar plan"
+
+msgid "Use a number from 1 to 10."
+msgstr "Usa un número del 1 al 10."
+
+msgid "Use a number from 1 to 5."
+msgstr "Usa un número del 1 al 5."
 
 msgid "Used for payback and valuation."
 msgstr "Se usa para la recuperación y la valoración."

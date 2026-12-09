@@ -39,8 +39,8 @@ caicem-pm/
 | Project Plans `/plans` | Excel-style sheet: Name, Start, Finish, Owner, Completion % (time-based colour bar), Status. "Generate Plan" has Claude draft the plan from a description | | |
 | Finance `/finance` (Premium) | 1 ROI inputs (initial costs + breakdown, expected benefits, owner daily rates) · 2 ROI results (ROI, payback, NPV, cost per day by owner) | 3 Expense log · 4 Progress (burndown chart, CPI/SPI, forecast) | |
 | Resources `/resources` | Claude people coach | Power/interest grid | |
-| Issues `/issues` | Issue register | Claude guided resolution | |
-| Risks `/risks` | Risk register | Claude guided risk management | |
+| Issues `/issues` | Issue register, editable like a spreadsheet (score colours: red high, amber medium, green low) | Claude guided resolution | |
+| Risks `/risks` | Risk register, editable like a spreadsheet; score = probability × impact | Claude guided risk management | |
 
 ## Accounts
 
