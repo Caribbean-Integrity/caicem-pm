@@ -35,6 +35,10 @@ COACHES = {
 }
 
 
+# Dollars per million tokens (input, output), to print what each call costs in the terminal.
+PRICES = {"claude-opus-5-5": (4.00, 20.00), "claude-sonnet-5-5": (2.00, 10.00)}
+
+
 class ClaudeError(Exception):
     """A problem talking to Claude, with a message that's safe to show the user."""
 
@@ -60,15 +64,27 @@ def _send(model, **request):
     except anthropic.RateLimitError:
         raise ClaudeError("Claude is busy right now. Please try again in a minute.")
     except anthropic.APIStatusError as e:
+        # The full reason (e.g. "credit balance is too low") goes to your terminal, not to customers.
+        print(f"[Claude] error {e.status_code} from {model}: {e.message}", flush=True)
         raise ClaudeError(f"Claude returned an error ({e.status_code}). Please try again.")
     except anthropic.APIConnectionError:
         raise ClaudeError("Could not reach Claude. Check your internet connection.")
 
+    _log_cost(model, response)
     if response.stop_reason == "refusal":
         raise ClaudeError("Claude couldn't help with that request. Try rephrasing it.")
     if response.stop_reason == "max_tokens":
         raise ClaudeError("Claude's answer was too long and got cut off. Try a shorter description.")
     return "".join(b.text for b in response.content if b.type == "text")
+
+
+def _log_cost(asked_for, response):
+    """One line per call in the terminal: which model answered, tokens and roughly what it cost."""
+    usage = response.usage
+    price_in, price_out = PRICES.get(response.model, PRICES.get(asked_for, (0, 0)))
+    cost = (usage.input_tokens * price_in + usage.output_tokens * price_out) / 1_000_000
+    print(f"[Claude] {response.model}: {usage.input_tokens:,} tokens in, {usage.output_tokens:,} out, "
+          f"about ${cost:.3f} ({response.stop_reason})", flush=True)
 
 
 def ask_claude(coach: str, question: str, context: str = "") -> str:

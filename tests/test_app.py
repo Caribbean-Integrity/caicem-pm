@@ -823,3 +823,15 @@ def test_reports_are_premium(free):
 
 def test_reports_need_login(anon):
     assert anon.get("/plans/report").status_code == 302 and anon.get("/finance/report").status_code == 302
+
+
+def test_claude_calls_print_their_cost(monkeypatch, capsys):
+    from types import SimpleNamespace as NS
+    from app import claude_client
+    reply = NS(model="claude-sonnet-5-5", stop_reason="end_turn", content=[NS(type="text", text="Talk to them.")],
+               usage=NS(input_tokens=1200, output_tokens=800))
+    fake = NS(beta=NS(messages=NS(create=lambda **kw: reply)))
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
+    monkeypatch.setattr(claude_client.anthropic, "Anthropic", lambda: fake)
+    assert claude_client.ask_claude("people", "How do I handle a late reviewer?") == "Talk to them."
+    assert "1,200 tokens in, 800 out, about $0.010" in capsys.readouterr().out
