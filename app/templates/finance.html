@@ -2,11 +2,29 @@
 {% block title %}Finance · Caicem PM{% endblock %}
 {% set eyebrow = "Caicem PM · Creating Wealth" %}{% set page_title = "Finance" %}
 {% block head_actions %}
+{% include "_baseline_controls.html" %}
 <button type="button" class="secondary locked" title="The finance report PDF is part of Premium" disabled>
   Print report<span class="pro-tag">PREMIUM</span></button>
 {% endblock %}
 
+{% macro diff_cell(v) -%}
+{%- if v.diff is none -%}<span class="var none">—</span>
+{%- elif not v.diff -%}<span class="var same">No change</span>
+{%- else -%}<span class="var {{ 'early' if v.good else 'late' }}">
+  {%- if v.kind == "money" -%}{{ "+" if v.diff > 0 }}{{ v.diff|money(cur) }}
+  {%- elif v.kind == "pct" -%}{{ "+" if v.diff > 0 }}{{ v.diff|round(1) }} pts
+  {%- else -%}{{ "+" if v.diff > 0 }}{{ v.diff|round(1) }} months{%- endif -%}</span>
+{%- endif -%}
+{%- endmacro %}
+{% macro show(v, kind) -%}
+{%- if v is none -%}—{%- elif kind == "money" -%}{{ v|money(cur) }}{%- elif kind == "pct" -%}{{ v }}%{%- else -%}{{ v }} months{%- endif -%}
+{%- endmacro %}
+
 {% block content %}
+{% if current_baseline and not base %}
+<div class="notice" role="status"><p>{{ current_baseline.label }} was saved before finance baselines existed, so it only tracks dates.
+  Save a new baseline to start tracking budget and ROI against it.</p></div>
+{% endif %}
 {% if r.warnings %}
 <div class="notice" role="status">
   {% for w in r.warnings %}<p>{{ w }}</p>{% endfor %}
@@ -82,6 +100,25 @@
 <section class="block" id="roi-results">
   <h2>2 · ROI calculations</h2>
   {% set roi = r.roi %}
+  {% if variance %}
+  <h3 class="first">{{ current_baseline.label }} vs now <span class="muted small">· saved {{ current_baseline.created_at.strftime("%b %d, %Y") }}{{ " · " ~ current_baseline.reason if current_baseline.reason }}</span></h3>
+  <div class="table-scroll">
+  <table class="money-table baseline-compare">
+    <thead><tr><th></th><th class="num">{{ current_baseline.label }}</th><th class="num">Now</th><th class="num">Variance</th></tr></thead>
+    <tbody>
+    {% for v in variance %}
+      <tr{{ ' class=total' if loop.first }}><td>{{ v.label }}</td><td class="num">{{ show(v.base, v.kind) }}</td>
+        <td class="num">{{ show(v.now, v.kind) }}</td><td class="num">{{ diff_cell(v) }}</td></tr>
+    {% endfor %}
+      {% set fd = (r.finish - base.finish).days %}
+      <tr><td>Planned finish</td><td class="num">{{ base.finish.strftime("%b %d, %Y") }}</td><td class="num">{{ r.finish.strftime("%b %d, %Y") }}</td>
+        <td class="num"><span class="var {{ 'late' if fd > 0 else ('early' if fd < 0 else 'same') }}">{{ ("+" ~ fd ~ " days") if fd > 0 else ((fd ~ " days")|replace("-", "−") if fd < 0 else "No change") }}</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="help">Green is good news, red is bad: a higher budget or longer payback is red, a higher ROI or NPV is green.</p>
+  <h3>Today's numbers</h3>
+  {% endif %}
   <div class="tiles">
     <div class="tile">
       <div class="label">Return on investment</div>
@@ -180,10 +217,12 @@
 <!-- Box 4: Project progress calculations -->
 <section class="block" id="progress">
   <h2>4 · Project progress calculations</h2>
+  {% if base %}<p class="help baseline-note">Measured against <strong>{{ current_baseline.label }}</strong>: its budget, its planned spend and each task's baseline cost.
+    Moving dates in the plan won't move these targets. Tasks added after the baseline don't earn value until you save a new one.</p>{% endif %}
   {% set e = r.evm %}
   <div class="tiles">
     <div class="tile"><div class="label">Budget left</div><div class="value">{{ r.remaining.budget|money(cur) }}</div>
-      <div class="sub">of {{ r.bac|money(cur) }} · {{ e.ac|money(cur) }} spent</div></div>
+      <div class="sub">of {{ r.plan_bac|money(cur) }}{{ " baseline" if base }} · {{ e.ac|money(cur) }} spent</div></div>
     <div class="tile"><div class="label">Work left (value)</div><div class="value">{{ r.remaining.work|money(cur) }}</div>
       <div class="sub">{{ e.ev|money(cur) }} of work earned</div></div>
     <div class="tile"><div class="label"><span class="dot {{ 'good' if e.cpi and e.cpi >= 1 else ('warn' if e.cpi and e.cpi >= 0.9 else 'bad') }}"></span>Cost efficiency (CPI)</div>
@@ -200,7 +239,7 @@
   {% if r.series|length > 1 and r.bac %}
   <figure class="chart" id="burndown" aria-label="Budget burndown chart">
     <div class="chart-legend">
-      <span class="legend-item"><svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="#5f4fa0" stroke-width="2" stroke-dasharray="5 3"/></svg>Planned budget remaining</span>
+      <span class="legend-item"><svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="#5f4fa0" stroke-width="2" stroke-dasharray="5 3"/></svg>Planned budget remaining{{ " (" ~ current_baseline.label ~ ")" if base }}</span>
       <span class="legend-item"><svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="#b8860b" stroke-width="2"/></svg>Actual budget remaining</span>
       <span class="legend-item"><svg width="12" height="12" aria-hidden="true"><polygon points="6,0 12,6 6,12 0,6" fill="#1d1828"/></svg>Work remaining today (earned value)</span>
     </div>
@@ -237,6 +276,7 @@
   </details>
 </section>
 
+{% include "_baseline_dialog.html" %}
 <script src="{{ url_for('static', filename='burndown.js') }}"></script>
 <script>
 // Cost breakdown: add / remove lines

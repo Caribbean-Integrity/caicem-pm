@@ -70,6 +70,17 @@ class Baseline(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.now, nullable=False)
     items = db.relationship("BaselineItem", backref="baseline", cascade="all, delete-orphan",
                             order_by="BaselineItem.id")
+    # Finance at the moment the baseline was saved. rates_json is empty for baselines saved
+    # before finance baselines existed: those only track dates.
+    initial_costs = db.Column(db.Float)
+    expected_benefits = db.Column(db.Float)
+    benefit_months = db.Column(db.Integer)
+    discount_rate = db.Column(db.Float)
+    rates_json = db.Column(db.Text)
+
+    @property
+    def has_finance(self):
+        return self.rates_json is not None
 
     @property
     def label(self):

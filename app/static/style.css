@@ -298,3 +298,14 @@ h2 .pro-tag { font-family: var(--font-body); vertical-align: middle; position: r
 main:has(.sheet.with-baseline) { max-width: 1400px; }
 .sheet.with-baseline td.progress-cell { min-width: 170px; }
 #baseline-reason { width: 100%; box-sizing: border-box; }
+
+/* ---- Finance: baseline vs now ---- */
+.block h3.first { margin-top: 0.25rem; }
+.muted.small { font-size: 0.85rem; font-family: var(--font-body); }
+.baseline-compare td.num, .baseline-compare th.num { white-space: nowrap; }
+.baseline-note { margin-top: -0.25rem; }
+@media (max-width: 640px) {
+  .baseline-compare { font-size: 0.78rem; }
+  .baseline-compare th, .baseline-compare td { padding-left: 0.3rem; padding-right: 0.3rem; }
+  .baseline-compare .var { font-size: 0.78rem; }
+}

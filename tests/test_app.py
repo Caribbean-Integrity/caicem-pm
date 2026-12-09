@@ -260,3 +260,62 @@ def test_baseline_variances(client):
 def test_baseline_needs_rows(client):
     r = client.post("/plans/baseline", follow_redirects=True)
     assert "Add some rows" in r.get_data(as_text=True)
+
+
+def test_finance_baseline_locks_plan_and_shows_variance(client):
+    from app.baselines import baseline_finance, finance_variance, save_baseline
+    from app.finance import compute_finance
+    from app.models import Baseline, OwnerRate, db, leaf_items
+    app = client.application
+    with app.app_context():
+        d0 = date(2027, 1, 1)
+        design = _task("Design", "Ana", d0, 10, pct=100)         # 10 days x 200 = 2,000
+        build = _task("Build", "Luis", date(2027, 1, 11), 10, 50)  # 10 days x 300 = 3,000
+        phase = WorkItem(level="milestone", name="Phase 1", children=[design, build])
+        db.session.add_all([phase, FinanceSettings(id=1, initial_costs=5000, expected_benefits=20000, benefit_months=10),
+                            OwnerRate(owner="Ana", daily_rate=200), OwnerRate(owner="Luis", daily_rate=300)])
+        db.session.commit()
+        b0 = save_baseline("Approved")
+        assert b0.has_finance and b0.initial_costs == 5000
+
+        # Since the baseline: Build slips 5 days and Luis's rate goes up.
+        build.finish = date(2027, 1, 25)
+        OwnerRate.query.filter_by(owner="Luis").one().daily_rate = 400
+        db.session.commit()
+
+        today = date(2027, 1, 15)
+        base = baseline_finance(b0, today)
+        assert base["bac"] == 10000
+        now = compute_finance(db.session.get(FinanceSettings, 1), [], {"Ana": 200, "Luis": 400},
+                              [design, build], [], today=today, baseline=base)
+        assert now["bac"] == 5000 + 2000 + 15 * 400        # today's forecast: 13,000
+        assert now["plan_bac"] == 10000                      # progress measured against the baseline
+        e = now["evm"]
+        assert e["pv"] == 5000 + 2000 + 5 * 300              # baseline planned value, not today's plan
+        assert e["ev"] == 5000 + 2000 + 1500                 # 50% of Build's *baseline* cost
+        rows = {r["label"]: r for r in finance_variance(base, now)}
+        assert rows["Total budget (BAC)"]["diff"] == 3000 and rows["Total budget (BAC)"]["good"] is False
+        assert rows["Return on investment"]["now"] < rows["Return on investment"]["base"]
+
+    html = client.get("/finance").get_data(as_text=True)
+    assert "Baseline 0 vs now" in html and "+$3,000" in html and "Measured against" in html
+    assert "Baseline 0 vs now" not in client.get("/finance?baseline=none").get_data(as_text=True)
+
+
+def test_old_baselines_without_finance(client):
+    from app.models import Baseline, db
+    with client.application.app_context():
+        db.session.add(Baseline(number=0, reason="Dates only")); db.session.commit()
+    html = client.get("/finance").get_data(as_text=True)
+    assert "only tracks dates" in html
+
+
+def test_upgrade_adds_baseline_finance_columns(tmp_path):
+    import sqlite3
+    path = tmp_path / "old.db"
+    con = sqlite3.connect(path)
+    con.execute("CREATE TABLE baseline (id INTEGER PRIMARY KEY, number INTEGER NOT NULL, reason VARCHAR(300), created_at DATETIME NOT NULL)")
+    con.commit(); con.close()
+    create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": f"sqlite:///{path}"})
+    cols = {r[1] for r in sqlite3.connect(path).execute("PRAGMA table_info(baseline)")}
+    assert {"initial_costs", "expected_benefits", "rates_json"} <= cols

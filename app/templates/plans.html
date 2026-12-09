@@ -3,17 +3,7 @@
 {% set eyebrow = "Caicem PM · Master of Time" %}{% set page_title = "Project Plans" %}
 {% block head_actions %}
 <span class="save-state" id="save-state"></span>
-{% if baselines %}
-<label class="compare-label" for="compare-baseline">Compare with</label>
-<select id="compare-baseline" class="compare-select">
-  {% for b in baselines %}
-  <option value="{{ b.id }}" {{ 'selected' if bl and bl.baseline.id == b.id }}>{{ b.label }} · {{ b.created_at.strftime("%b %d, %Y") }}</option>
-  {% endfor %}
-  <option value="none" {{ 'selected' if not bl }}>No baseline</option>
-</select>
-{% endif %}
-<button type="button" class="secondary" id="open-baseline" title="Freeze today's dates to track variances">
-  Save baseline<span class="pro-tag">PREMIUM</span></button>
+{% include "_baseline_controls.html" %}
 <button type="button" class="secondary locked" title="Printing to PDF is part of Premium" disabled>
   Print PDF<span class="pro-tag">PREMIUM</span></button>
 {% endblock %}
@@ -164,20 +154,7 @@
   <p class="hint">Click any cell to edit. Changes save automatically. Use ＋ on a row to add a task or subtask under it.</p>
 </section>
 
-<dialog id="baseline-dialog" class="dialog">
-  <form method="post" action="{{ url_for('main.save_plan_baseline') }}">
-    <h2>Save Baseline {{ baselines|length }}</h2>
-    <p>This freezes today's start and finish dates for every row. From then on, the sheet shows how far each row has moved from the baseline.</p>
-    <label for="baseline-reason">Reason or approval (optional)</label>
-    <input id="baseline-reason" name="reason" maxlength="300"
-      placeholder="{{ 'e.g. Plan approved by sponsor' if not baselines else 'e.g. Change request #4: client added phase 2' }}">
-    {% if baselines %}<p class="hint">Earlier baselines are kept. You can compare with any of them from the drop-down.</p>{% endif %}
-    <div class="dialog-actions">
-      <button type="button" class="secondary" id="baseline-cancel">Cancel</button>
-      <button>Save baseline</button>
-    </div>
-  </form>
-</dialog>
+{% include "_baseline_dialog.html" %}
 
 <dialog id="generate-dialog" class="dialog">
   <form id="generate-form" method="dialog">
@@ -248,13 +225,7 @@ function updateVariance(row, finish) {
   const days = finish ? Math.round((Date.parse(finish) - Date.parse(base.dataset.baselineFinish)) / 86400000) : null;
   row.querySelector(".variance-cell").innerHTML = varianceHtml(days);
 }
-const baselineDialog = document.getElementById("baseline-dialog");
-document.getElementById("open-baseline").addEventListener("click", () => baselineDialog.showModal());
-document.getElementById("baseline-cancel").addEventListener("click", () => baselineDialog.close());
-const compareSelect = document.getElementById("compare-baseline");
-if (compareSelect) compareSelect.addEventListener("change", () => {
-  window.location = `?baseline=${compareSelect.value}`;
-});
+
 
 document.querySelectorAll(".sheet .cell").forEach(cell => {
   cell.addEventListener("change", () => save(cell));

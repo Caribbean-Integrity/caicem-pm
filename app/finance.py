@@ -11,6 +11,14 @@ How the money model works
   days it runs.
 * Actual spend (AC): initial costs on day one + every expense logged in box 3.
 * Earned value (EV): initial costs + each task's cost x its Completion %.
+
+With a baseline
+---------------
+Pass baseline=<the compute_finance result for the baseline snapshot>. Then the planned
+line, planned value (PV), earned value (EV) and the budget (BAC) used by the earned value
+indicators all come from the baseline, so changing today's plan can't hide slippage.
+EV = baseline initial costs + each task's *baseline* cost x its Completion % today.
+Tasks added after the baseline earn nothing against it until a new baseline is saved.
 """
 from collections import defaultdict
 from datetime import date, timedelta
@@ -19,6 +27,12 @@ from math import ceil
 
 def _days(item):
     return (item.finish - item.start).days + 1
+
+
+def _key(task):
+    """Matches a task with its baseline copy: the plan row id (or the object itself if unsaved)."""
+    row_id = getattr(task, "id", None)
+    return row_id if row_id is not None else id(task)
 
 
 def _div(a, b, digits=2):
@@ -41,7 +55,7 @@ def evm_indicators(bac, pv, ev, ac):
     }
 
 
-def compute_finance(settings, cost_lines, rates, leaves, expenses, today=None):
+def compute_finance(settings, cost_lines, rates, leaves, expenses, today=None, baseline=None):
     """Work out every number on the Finance page.
 
     settings   - FinanceSettings row (or None)
@@ -49,6 +63,7 @@ def compute_finance(settings, cost_lines, rates, leaves, expenses, today=None):
     rates      - {owner name: daily rate}
     leaves     - leaf WorkItems from the Project Plan
     expenses   - Expense rows
+    baseline   - optional compute_finance() result for a saved baseline (see the top of this file)
     """
     today = today or date.today()
     benefits = (settings.expected_benefits or 0) if settings else 0
@@ -67,6 +82,7 @@ def compute_finance(settings, cost_lines, rates, leaves, expenses, today=None):
     # ---- Task costs, grouped by owner --------------------------------------
     owners = defaultdict(lambda: {"tasks": 0, "days": 0, "planned": 0.0, "earned": 0.0})
     costed = []  # (task, daily rate)
+    task_cost = {}  # plan row id -> planned cost
     missing_rate, missing_dates = set(), 0
     for t in leaves:
         if not (t.start and t.finish) or t.finish < t.start:
@@ -84,6 +100,7 @@ def compute_finance(settings, cost_lines, rates, leaves, expenses, today=None):
         o["planned"] += planned
         o["earned"] += planned * (t.percent_complete or 0) / 100
         costed.append((t, rate))
+        task_cost[_key(t)] = planned
     if missing_rate:
         warnings.append("No daily rate yet for: " + ", ".join(sorted(missing_rate)) + ".")
     if missing_dates:
@@ -120,32 +137,39 @@ def compute_finance(settings, cost_lines, rates, leaves, expenses, today=None):
     for t, rate in costed:
         for i in range(_days(t)):
             planned_by_day[t.start + timedelta(days=i)] += rate
+    own_plan = {"initial": initial, "bac": bac, "by_day": planned_by_day,
+                "task_cost": task_cost, "start": start, "finish": finish}
+    # The plan everything is measured against: the baseline's if one is given, else today's.
+    plan = baseline["_plan"] if baseline else own_plan
+
+    s_start = min(start, plan["start"])
     actual_by_day = defaultdict(float)
     for e in expenses:
-        actual_by_day[max(e.spent_on, start)] += e.amount
+        actual_by_day[max(e.spent_on, s_start)] += e.amount
 
-    series, planned_cum, actual_cum = [], initial, initial
-    last_day = max(finish, min(today, max((e.spent_on for e in expenses), default=today)))
-    d = start
+    series, planned_cum, actual_cum = [], plan["initial"], initial
+    last_day = max(finish, plan["finish"], min(today, max((e.spent_on for e in expenses), default=today)))
+    d = s_start
     while d <= last_day:
-        planned_cum += planned_by_day.get(d, 0)
+        planned_cum += plan["by_day"].get(d, 0)
         actual_cum += actual_by_day.get(d, 0)
         series.append({
             "date": d.isoformat(),
-            "planned": round(bac - planned_cum, 2),
-            "actual": round(bac - actual_cum, 2) if d <= today else None,
+            "planned": round(plan["bac"] - planned_cum, 2),
+            "actual": round(plan["bac"] - actual_cum, 2) if d <= today else None,
         })
         d += timedelta(days=1)
 
     # ---- Earned value today ------------------------------------------------
-    if today < start:
-        pv = initial
-    elif today > finish:
-        pv = bac
+    if today < plan["start"]:
+        pv = plan["initial"]
+    elif today > plan["finish"]:
+        pv = plan["bac"]
     else:
-        pv = initial + sum(v for day, v in planned_by_day.items() if day <= today)
+        pv = plan["initial"] + sum(v for day, v in plan["by_day"].items() if day <= today)
     ac = initial + sum(e.amount for e in expenses if e.spent_on <= today)
-    ev = initial + sum(o["earned"] for o in owners.values())
+    ev = plan["initial"] + sum(plan["task_cost"].get(_key(t), 0) * (t.percent_complete or 0) / 100
+                               for t, _ in costed)
     pv, ac, ev = round(pv, 2), round(ac, 2), round(ev, 2)
 
     elapsed = max(0, (min(today, finish) - start).days + 1) if today >= start else 0
@@ -170,10 +194,12 @@ def compute_finance(settings, cost_lines, rates, leaves, expenses, today=None):
         "roi": roi,
         "owners": owner_rows,
         "per_day": per_day,
-        "evm": {"pv": pv, "ev": ev, "ac": ac, **evm_indicators(bac, pv, ev, ac)},
+        "plan_bac": plan["bac"],  # the budget progress is measured against (baseline or today's)
+        "evm": {"pv": pv, "ev": ev, "ac": ac, **evm_indicators(plan["bac"], pv, ev, ac)},
         "series": series,
         "today": today.isoformat(),
         "start": start, "finish": finish,
-        "remaining": {"budget": round(bac - ac, 2), "work": round(bac - ev, 2)},
+        "remaining": {"budget": round(plan["bac"] - ac, 2), "work": round(plan["bac"] - ev, 2)},
         "warnings": warnings,
+        "_plan": own_plan,
     }

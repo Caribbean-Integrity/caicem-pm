@@ -1,0 +1,12 @@
+{# "Compare with" drop-down and "Save baseline" button, shared by Project Plans and Finance. #}
+{% if baselines %}
+<label class="compare-label" for="compare-baseline">Compare with</label>
+<select id="compare-baseline" class="compare-select">
+  {% for b in baselines %}
+  <option value="{{ b.id }}" {{ 'selected' if current_baseline and current_baseline.id == b.id }}>{{ b.label }} · {{ b.created_at.strftime("%b %d, %Y") }}</option>
+  {% endfor %}
+  <option value="none" {{ 'selected' if not current_baseline }}>No baseline</option>
+</select>
+{% endif %}
+<button type="button" class="secondary" id="open-baseline" title="Freeze today's plan dates and budget to track variances">
+  Save baseline<span class="pro-tag">PREMIUM</span></button>

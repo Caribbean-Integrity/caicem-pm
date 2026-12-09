@@ -3,7 +3,7 @@ from datetime import date, timedelta
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
-from .baselines import compare, save_baseline
+from .baselines import baseline_finance, compare, finance_variance, save_baseline
 from .quotes import quote_of_the_month
 from .claude_client import ClaudeError, ask_claude, generate_plan
 from .finance import compute_finance
@@ -89,17 +89,21 @@ def tasks_old_link():
 @bp.get("/plans")
 def plans():
     milestones = WorkItem.query.filter_by(level="milestone").order_by(WorkItem.id).all()
-    baselines = Baseline.query.order_by(Baseline.number.desc()).all()
-    # Compare with the baseline chosen in the drop-down (?baseline=<id>), the latest by default,
-    # or none at all (?baseline=none).
-    chosen = request.args.get("baseline")
-    if chosen == "none":
-        current = None
-    else:
-        current = _get(Baseline, chosen) or (baselines[0] if baselines else None)
+    baselines, current = _baselines()
     return render_template("plans.html", milestones=milestones, statuses=STATUSES,
                            today=date.today().isoformat(), summary=plan_summary(milestones),
-                           baselines=baselines, bl=compare(milestones, current))
+                           baselines=baselines, current_baseline=current, bl=compare(milestones, current),
+                           baseline_page="plans")
+
+
+def _baselines():
+    """All baselines (newest first) and the one to compare with: the one picked in the
+    drop-down (?baseline=<id>), the latest by default, or none (?baseline=none)."""
+    baselines = Baseline.query.order_by(Baseline.number.desc()).all()
+    chosen = request.args.get("baseline")
+    if chosen == "none":
+        return baselines, None
+    return baselines, _get(Baseline, chosen) or (baselines[0] if baselines else None)
 
 
 @bp.post("/plans/baseline")
@@ -108,8 +112,9 @@ def save_plan_baseline():
         flash("Add some rows to your plan before saving a baseline.")
         return redirect(url_for("main.plans"))
     baseline = save_baseline(request.form.get("reason"))
-    flash(f"{baseline.label} saved. Variances now compare the plan against it.")
-    return redirect(url_for("main.plans", baseline=baseline.id))
+    flash(f"{baseline.label} saved. Dates and finance are now compared against it.")
+    page = "main.finance" if request.form.get("next") == "finance" else "main.plans"
+    return redirect(url_for(page, baseline=baseline.id))
 
 
 @bp.post("/plans/add")
@@ -249,10 +254,14 @@ def finance():
     expenses = Expense.query.order_by(Expense.spent_on.desc(), Expense.id.desc()).all()
     # Every owner named in the plan gets a rate box, plus any owner who already has a rate.
     owners = sorted({(t.owner or "").strip() for t in leaves if (t.owner or "").strip()} | set(rates))
-    results = compute_finance(settings, cost_lines, rates, leaves, expenses)
+    baselines, current = _baselines()
+    base = baseline_finance(current)
+    results = compute_finance(settings, cost_lines, rates, leaves, expenses, baseline=base)
     return render_template("finance.html", settings=settings, cost_lines=cost_lines, owners=owners,
                            rates=rates, expenses=expenses, r=results, today=date.today().isoformat(),
-                           cur=(settings.currency if settings else "$"))
+                           cur=(settings.currency if settings else "$"),
+                           baselines=baselines, current_baseline=current, baseline_page="finance",
+                           base=base, variance=finance_variance(base, results) if base else None)
 
 
 @bp.post("/finance/roi")
