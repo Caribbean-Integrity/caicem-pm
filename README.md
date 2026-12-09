@@ -54,6 +54,13 @@ own plans, finance, stakeholders, issues, risks and baselines.
 * **On https** (when the site is live) add `CAICEM_HTTPS=1` to `.env` so login cookies are only
   sent over secure connections.
 
+### Wrong-password limit
+
+After 5 wrong passwords for one email within 15 minutes, logging in to that email pauses until
+15 minutes have passed (the right password is refused too, so guessing can't continue). One
+internet address gets 20 wrong tries across all emails. Choosing a new password through
+"Forgot password?" unlocks it straight away. The numbers are at the top of `app/auth.py`.
+
 ### Google sign-in
 
 1. Go to <https://console.cloud.google.com/>, create a project (for example "Caicem PM").

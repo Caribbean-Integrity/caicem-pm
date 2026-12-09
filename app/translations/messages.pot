@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 21:01+0000\n"
+"POT-Creation-Date: 2026-12-09 21:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1296,6 +1296,12 @@ msgid "Today"
 msgstr ""
 
 msgid "Today's numbers"
+msgstr ""
+
+#, python-format
+msgid ""
+"Too many wrong passwords. For your security, wait %(n)d minutes and try "
+"again, or reset your password with “Forgot password?”."
 msgstr ""
 
 msgid "Top risks"

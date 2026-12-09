@@ -14,7 +14,7 @@ from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
 from .i18n import current_language
 from .mailer import send_email
-from .models import User, claim_unowned_data, db
+from .models import LoginFailure, User, claim_unowned_data, db
 
 bp = Blueprint("auth", __name__)
 login_manager = LoginManager()
@@ -25,6 +25,12 @@ oauth = OAuth()
 MIN_PASSWORD = 8
 RESET_MAX_AGE = 60 * 60          # a reset link works for 1 hour
 RESET_EMAIL_GAP = timedelta(seconds=60)  # at most one reset email per minute per account
+
+# Wrong-password limit: after this many wrong passwords for one email (or from one internet
+# address) within the window, logging in pauses until the window has passed.
+LOGIN_MAX_FAILS_PER_EMAIL = 5
+LOGIN_MAX_FAILS_PER_IP = 20
+LOGIN_WINDOW = timedelta(minutes=15)
 
 
 @login_manager.user_loader
@@ -97,6 +103,38 @@ def signup():
     return render_template("auth/signup.html", form=form)
 
 
+def _client_ip():
+    # When the site goes live behind a hosting proxy, turn on Werkzeug's ProxyFix so this is
+    # the visitor's real address (see docs/ROADMAP.md, Go live).
+    return (request.remote_addr or "unknown")[:64]
+
+
+def _minutes_until_unlocked(email, ip, now):
+    """0 if this email and address may try to log in, otherwise how many minutes to wait."""
+    since = now - LOGIN_WINDOW
+    recent = LoginFailure.query.filter(LoginFailure.at > since)
+    waits = []
+    for rows, limit in ((recent.filter_by(email=email), LOGIN_MAX_FAILS_PER_EMAIL),
+                        (recent.filter_by(ip=ip), LOGIN_MAX_FAILS_PER_IP)):
+        times = sorted(f.at for f in rows.all())
+        if len(times) >= limit:
+            # Unlocks when enough of the recent failures have aged out of the window.
+            unlock = times[len(times) - limit] + LOGIN_WINDOW
+            waits.append(max(1, -(-int((unlock - now).total_seconds()) // 60)))
+    return max(waits, default=0)
+
+
+def _record_login_failure(email, ip, now):
+    LoginFailure.query.filter(LoginFailure.at < now - timedelta(days=1)).delete()
+    db.session.add(LoginFailure(email=email[:254], ip=ip, at=now))
+    db.session.commit()
+
+
+def _clear_login_failures(email):
+    LoginFailure.query.filter_by(email=email).delete()
+    db.session.commit()
+
+
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
@@ -104,10 +142,19 @@ def login():
     form = request.form
     if request.method == "POST":
         email = form.get("email", "").strip().lower()
+        ip, now = _client_ip(), datetime.now()
+        wait = _minutes_until_unlocked(email, ip, now)
+        if wait:
+            # Checked before the password, so guessing stops even if a guess would be right.
+            flash(_("Too many wrong passwords. For your security, wait %(n)d minutes and try again, "
+                    "or reset your password with “Forgot password?”.", n=wait))
+            return render_template("auth/login.html", form=form), 429
         user = User.query.filter_by(email=email).first()
         if user and user.check_password(form.get("password", "")):
+            _clear_login_failures(email)
             _start_session(user, remember=bool(form.get("remember")))
             return redirect(_safe_next(request.args.get("next")))
+        _record_login_failure(email, ip, now)
         # Same message whether the email exists or not, so nobody can probe for accounts.
         flash(_("Email or password is incorrect. If you signed up with Google, use “Continue with Google”."))
         return render_template("auth/login.html", form=form), 401
@@ -200,6 +247,7 @@ def reset_password(token):
         user.set_password(password)
         user.new_session_token()  # logs out every other device
         db.session.commit()
+        _clear_login_failures(user.email)  # a new password unlocks logging in straight away
         logout_user()
         _start_session(user, remember=False)
         flash(_("Your password is changed and you're logged in. Other devices were logged out."))

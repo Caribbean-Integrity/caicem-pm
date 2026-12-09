@@ -59,6 +59,14 @@ class UsageMonth(db.Model):
     questions = db.Column(db.Integer, default=0, nullable=False)
 
 
+class LoginFailure(db.Model):
+    """One wrong-password attempt, kept for a day, so the login page can slow down guessing."""
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(254), nullable=False, index=True)
+    ip = db.Column(db.String(64), nullable=False, index=True)
+    at = db.Column(db.DateTime, nullable=False, index=True)
+
+
 class Owned:
     """Added to every table that holds a customer's data: whose row it is."""
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), index=True)

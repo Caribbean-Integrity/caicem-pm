@@ -722,6 +722,7 @@ def test_success_page_turns_on_the_plan(free, monkeypatch):
     import stripe
     monkeypatch.setattr(stripe.checkout.Session, "retrieve", lambda sid, **kw: _Obj(
         id=sid, client_reference_id="1", subscription=_sub()))
+    monkeypatch.setattr(stripe.Subscription, "retrieve", lambda sid, **kw: _sub())  # the plan page re-checks
     r = free.get("/billing/success?session_id=cs_test_1", follow_redirects=True)
     assert "Welcome to Premium!" in r.get_data(as_text=True)
     u = _user(free.application)
@@ -959,3 +960,72 @@ def test_footer_shows_contact_on_every_page(anon):
         assert 'href="mailto:support@caicem.com"' in html and 'href="https://caicem.com"' in html, path
     anon.get("/language/es")
     assert "Contacto de soporte:" in anon.get("/").get_data(as_text=True)
+
+
+# ---- Wrong-password limit ----
+
+def _wrong(c, email="pm@example.com", ip="1.1.1.1"):
+    return c.post("/login", data={"email": email, "password": "wrong guess"},
+                  environ_base={"REMOTE_ADDR": ip}).status_code
+
+
+def test_five_wrong_passwords_pause_logging_in(client):
+    client.post("/logout")
+    assert [_wrong(client) for _ in range(5)] == [401] * 5
+    # Even the right password is refused while paused, so guessing can't continue.
+    r = client.post("/login", data={"email": "pm@example.com", "password": "correct horse"},
+                    environ_base={"REMOTE_ADDR": "1.1.1.1"})
+    assert r.status_code == 429 and b"wait 15 minutes" in r.data
+    # Another account is not affected.
+    _signup(client.application.test_client(), email="other@example.com")
+    assert client.post("/login", data={"email": "other@example.com", "password": "correct horse"},
+                       environ_base={"REMOTE_ADDR": "2.2.2.2"}).status_code == 302
+
+
+def test_login_unpauses_after_the_window(client, monkeypatch):
+    from datetime import datetime as real_dt, timedelta
+    from app import auth
+    client.post("/logout")
+    for _ in range(5):
+        _wrong(client)
+
+    class Later(real_dt):
+        @classmethod
+        def now(cls, tz=None):
+            return real_dt.now() + timedelta(minutes=16)
+    monkeypatch.setattr(auth, "datetime", Later)
+    assert client.post("/login", data={"email": "pm@example.com", "password": "correct horse"}).status_code == 302
+
+
+def test_right_password_resets_the_count(client):
+    client.post("/logout")
+    for _ in range(4):
+        _wrong(client)
+    assert client.post("/login", data={"email": "pm@example.com", "password": "correct horse"}).status_code == 302
+    client.post("/logout")
+    assert [_wrong(client) for _ in range(4)] == [401] * 4   # starts again from zero
+
+
+def test_password_reset_unlocks_logging_in(client):
+    client.post("/logout")
+    for _ in range(5):
+        _wrong(client)
+    _ask_reset(client, "pm@example.com")
+    link = _reset_link(client.application)
+    client.post(link, data={"password": "brand new pass", "confirm": "brand new pass"})
+    client.post("/logout")
+    assert client.post("/login", data={"email": "pm@example.com", "password": "brand new pass"}).status_code == 302
+
+
+def test_one_address_trying_many_accounts_is_paused(anon):
+    codes = [_wrong(anon, email=f"guess{i}@example.com", ip="9.9.9.9") for i in range(21)]
+    assert codes[:20] == [401] * 20 and codes[20] == 429
+    assert _wrong(anon, email="guess0@example.com", ip="8.8.8.8") == 401   # other visitors still can
+
+
+def test_pause_message_in_spanish(anon):
+    anon.get("/language/es")
+    for _ in range(5):
+        _wrong(anon)
+    r = anon.post("/login", data={"email": "pm@example.com", "password": "x"}, environ_base={"REMOTE_ADDR": "1.1.1.1"})
+    assert r.status_code == 429 and "Demasiadas contraseñas incorrectas" in r.get_data(as_text=True)

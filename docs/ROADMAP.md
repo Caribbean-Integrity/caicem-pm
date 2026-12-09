@@ -23,7 +23,7 @@ Work one item at a time. Tick it off when it's done and tested.
 ## Phase 3: Make it a product
 - [x] User accounts: sign up, log in, log out, Continue with Google; each customer sees only their own data
 - [x] Password reset by email (link printed in the terminal until email is set up)
-- [ ] Limit repeated wrong-password attempts (before going live)
+- [x] Wrong-password limit: 5 wrong passwords for an email (or 20 from one internet address) pause logging in for 15 minutes; a password reset unlocks it
 - [ ] Multiple projects per user
 - [ ] Edit items on Issues/Risks/Stakeholders (Project Plans is already editable)
 - [x] Subscriptions with Stripe: Pro $4.99 and Premium $9.99 (checkout, billing portal, pages locked by plan)
@@ -36,6 +36,7 @@ Work one item at a time. Tick it off when it's done and tested.
 
 ## Phase 4: Go live
 - [ ] Move from SQLite to PostgreSQL
+- [ ] Turn on ProxyFix for the hosting provider, so the wrong-password limit sees each visitor's real internet address
 - [ ] Deploy (e.g. Render, Railway or Fly.io) with your domain
 - [ ] Privacy policy and terms of service
 
