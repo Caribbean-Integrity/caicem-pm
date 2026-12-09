@@ -25,7 +25,8 @@ Work one item at a time. Tick it off when it's done and tested.
 - [ ] Edit items on Issues/Risks/Stakeholders (Project Plans is already editable)
 - [ ] Subscriptions with Stripe: Pro $4.99 and Premium $9.99 (checkout + lock pages when unpaid)
 - [ ] Enforce monthly Claude limits per account (Free 0; Pro 10 plans / 200 questions; Premium 30 plans / 300 questions) and log real token cost
-- [ ] Baselines (Premium): save plan + budget snapshots, show schedule and cost variances
+- [x] Timeline baselines (Premium): Save baseline, compare drop-down, finish variance per row, slipped/new/removed rows, baseline history
+- [ ] Finance baseline (Premium): budget and ROI variance, burndown planned line locked to the baseline
 
 ## Phase 4: Go live
 - [ ] Move from SQLite to PostgreSQL

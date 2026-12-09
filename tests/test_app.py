@@ -216,3 +216,47 @@ def test_coaches_use_sonnet_and_plans_use_opus(monkeypatch):
     claude_client.ask_claude("people", "How do I handle a late reviewer?")
     claude_client.generate_plan("A small website project for a bakery, launched in six weeks.")
     assert seen == ["claude-sonnet-5-5", "claude-opus-5-5"]
+
+
+def test_baseline_variances(client):
+    app = client.application
+    from app.baselines import compare, save_baseline
+    from app.models import Baseline, WorkItem, db
+    with app.app_context():
+        m = WorkItem(level="milestone", name="Build", start=date(2027, 1, 4), finish=date(2027, 1, 29))
+        t1 = WorkItem(level="task", parent=m, name="Design", start=date(2027, 1, 4), finish=date(2027, 1, 15))
+        t2 = WorkItem(level="task", parent=m, name="Code", start=date(2027, 1, 18), finish=date(2027, 1, 29))
+        t3 = WorkItem(level="task", parent=m, name="Old idea", start=date(2027, 1, 4), finish=date(2027, 1, 8))
+        db.session.add_all([m, t1, t2, t3]); db.session.commit()
+        b0 = save_baseline("Approved by sponsor")
+        assert b0.number == 0 and len(b0.items) == 4
+
+        t1.finish = date(2027, 1, 20)          # slipped 5 days
+        t2.finish = date(2027, 1, 27)          # 2 days early
+        m.finish = date(2027, 2, 3)
+        db.session.delete(t3)
+        db.session.add(WorkItem(level="task", parent=m, name="Testing", start=date(2027, 1, 25), finish=date(2027, 2, 3)))
+        db.session.commit()
+
+        result = compare(WorkItem.query.filter_by(level="milestone").all(), b0)
+        assert result["rows"][t1.id]["finish_var"] == 5
+        assert result["rows"][t2.id]["finish_var"] == -2
+        assert [r.name for r in result["removed"]] == ["Old idea"]
+        assert result["summary"]["finish_var"] == 5      # Jan 29 -> Feb 3
+        assert result["summary"]["slipped"] == 1 and result["summary"]["ahead"] == 1
+        assert result["summary"]["added"] == 1
+
+    html = client.get("/plans").get_data(as_text=True)
+    assert "<th>Baseline</th>" in html and "+5 days" in html and "−2 days" in html
+    assert "NEW" in html and "Removed since Baseline 0" in html and "Approved by sponsor" in html
+    assert "<th>Variance</th>" not in client.get("/plans?baseline=none").get_data(as_text=True)
+
+    r = client.post("/plans/baseline", data={"reason": "Change request #1"}, follow_redirects=True)
+    assert "Baseline 1 saved" in r.get_data(as_text=True)
+    with app.app_context():
+        assert Baseline.query.count() == 2
+
+
+def test_baseline_needs_rows(client):
+    r = client.post("/plans/baseline", follow_redirects=True)
+    assert "Add some rows" in r.get_data(as_text=True)

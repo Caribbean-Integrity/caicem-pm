@@ -116,7 +116,7 @@ nav a[aria-current=page] { border-bottom-color: var(--logo-gold, #efbf04); }
 .pro-tag { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.06em; background: var(--logo-gold, #efbf04);
            color: #171228; border-radius: 3px; padding: 0.05rem 0.3rem; margin-left: 0.3rem; vertical-align: 0.1em; }
 button.locked { opacity: 0.85; cursor: not-allowed; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
 .tile { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.8rem 1rem; }
 .tile .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); display: flex; align-items: center; gap: 0.35rem; }
 .tile .value { font-size: 1.7rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; margin-top: 0.15rem; }
@@ -275,3 +275,26 @@ html.intro-playing { overflow: hidden; }
 .plan-badge-soft { background: var(--brand); color: #fff; }
 h2 .pro-tag { font-family: var(--font-body); vertical-align: middle; position: relative; top: -0.15em; }
 @media (max-width: 1000px) and (min-width: 641px) { .plan-cards { grid-template-columns: minmax(0, 1fr); max-width: 520px; margin: 0 auto; } }
+
+/* ---- Baselines (Project Plans) ---- */
+.compare-label { font-size: 0.8rem; color: var(--muted); }
+.compare-select { width: auto; padding: 0.35rem 0.5rem; font-size: 0.9rem; }
+.sheet td.baseline-cell { padding: 0 0.6rem; color: var(--muted); white-space: nowrap; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.sheet td.variance-cell { padding: 0 0.6rem; white-space: nowrap; min-width: 6.5rem; }
+.var { font-size: 0.9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.var.late { color: var(--bad); }
+.var.early { color: #237a46; }  /* darker than --good so small text stays readable */
+.var.same, .var.none { color: var(--muted); font-weight: 400; }
+.tile .value .var { font-size: 1.35rem; font-weight: 700; }
+.tile-note { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+.new-tag { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.06em; color: var(--brand); border: 1px solid var(--brand);
+           padding: 0.05rem 0.3rem; margin-right: 0.4rem; flex: none; }
+.removed-note { font-size: 0.85rem; color: var(--text); margin: 0.75rem 0 0; }
+.removed-note .muted { color: var(--muted); }
+.baseline-history { margin-top: 0.75rem; font-size: 0.9rem; }
+.baseline-history summary { cursor: pointer; color: var(--muted); }
+.baseline-history table { margin-top: 0.5rem; }
+/* With the two baseline columns, give the sheet a little more room on wide screens. */
+main:has(.sheet.with-baseline) { max-width: 1400px; }
+.sheet.with-baseline td.progress-cell { min-width: 170px; }
+#baseline-reason { width: 100%; box-sizing: border-box; }

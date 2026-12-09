@@ -3,10 +3,11 @@ from datetime import date, timedelta
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
+from .baselines import compare, save_baseline
 from .quotes import quote_of_the_month
 from .claude_client import ClaudeError, ask_claude, generate_plan
 from .finance import compute_finance
-from .models import (CostLine, Expense, FinanceSettings, OwnerRate, RegisterItem, Stakeholder,
+from .models import (Baseline, CostLine, Expense, FinanceSettings, OwnerRate, RegisterItem, Stakeholder,
                      WorkItem, db, leaf_items, plan_summary)
 
 bp = Blueprint("main", __name__)
@@ -88,8 +89,27 @@ def tasks_old_link():
 @bp.get("/plans")
 def plans():
     milestones = WorkItem.query.filter_by(level="milestone").order_by(WorkItem.id).all()
+    baselines = Baseline.query.order_by(Baseline.number.desc()).all()
+    # Compare with the baseline chosen in the drop-down (?baseline=<id>), the latest by default,
+    # or none at all (?baseline=none).
+    chosen = request.args.get("baseline")
+    if chosen == "none":
+        current = None
+    else:
+        current = _get(Baseline, chosen) or (baselines[0] if baselines else None)
     return render_template("plans.html", milestones=milestones, statuses=STATUSES,
-                           today=date.today().isoformat(), summary=plan_summary(milestones))
+                           today=date.today().isoformat(), summary=plan_summary(milestones),
+                           baselines=baselines, bl=compare(milestones, current))
+
+
+@bp.post("/plans/baseline")
+def save_plan_baseline():
+    if not WorkItem.query.first():
+        flash("Add some rows to your plan before saving a baseline.")
+        return redirect(url_for("main.plans"))
+    baseline = save_baseline(request.form.get("reason"))
+    flash(f"{baseline.label} saved. Variances now compare the plan against it.")
+    return redirect(url_for("main.plans", baseline=baseline.id))
 
 
 @bp.post("/plans/add")

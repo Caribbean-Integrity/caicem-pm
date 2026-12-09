@@ -1,5 +1,5 @@
 """Database tables. One class = one table."""
-from datetime import date
+from datetime import date, datetime
 
 from flask_sqlalchemy import SQLAlchemy
 
@@ -60,6 +60,34 @@ class WorkItem(db.Model):
         if gap <= 0:
             return "on-track"
         return "at-risk" if gap <= 15 else "behind"
+
+
+class Baseline(db.Model):
+    """A frozen copy of the plan's dates, saved with "Save baseline" (Baseline 0, 1, 2...)."""
+    id = db.Column(db.Integer, primary_key=True)
+    number = db.Column(db.Integer, nullable=False)
+    reason = db.Column(db.String(300))
+    created_at = db.Column(db.DateTime, default=datetime.now, nullable=False)
+    items = db.relationship("BaselineItem", backref="baseline", cascade="all, delete-orphan",
+                            order_by="BaselineItem.id")
+
+    @property
+    def label(self):
+        return f"Baseline {self.number}"
+
+
+class BaselineItem(db.Model):
+    """One plan row as it was when the baseline was saved. work_item_id is kept even if the
+    row is later deleted, so the baseline can show what was removed."""
+    id = db.Column(db.Integer, primary_key=True)
+    baseline_id = db.Column(db.Integer, db.ForeignKey("baseline.id"), nullable=False)
+    work_item_id = db.Column(db.Integer, nullable=False)
+    parent_id = db.Column(db.Integer)
+    level = db.Column(db.String(20), nullable=False)
+    name = db.Column(db.String(200), nullable=False)
+    owner = db.Column(db.String(100))
+    start = db.Column(db.Date)
+    finish = db.Column(db.Date)
 
 
 class FinanceSettings(db.Model):
