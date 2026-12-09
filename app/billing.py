@@ -27,21 +27,22 @@ bp = Blueprint("billing", __name__)
 
 # Pricing lives here (also shown on the Home and upgrade pages) so it can be changed in one place.
 # "limits" = Claude uses per month. Free has none, so a free user never costs us anything.
+# "projects" = how many projects the account can have at once.
 PLANS = {
     "free": {"name": _l("Free"), "price": "0", "period": _l("forever"),
              "blurb": _l("Organise your projects by hand, at no cost."),
-             "limits": {"plans": 0, "questions": 0},
-             "includes": [_l("Project Plans with live progress bars"), _l("Issue and Risk registers"),
+             "limits": {"plans": 0, "questions": 0}, "projects": 1,
+             "includes": [_l("1 project"), _l("Project Plans with live progress bars"), _l("Issue and Risk registers"),
                           _l("Stakeholder power / interest grid")]},
     "pro": {"name": "Pro", "price": "4.99", "period": _l("per month"),
             "blurb": _l("Let Claude draft plans and coach you through people, issues and risks."),
-            "limits": {"plans": 10, "questions": 200},
-            "includes": [_l("Everything in Free"), _l("Generate Plan with Claude: 10 plans a month"),
+            "limits": {"plans": 10, "questions": 200}, "projects": 5,
+            "includes": [_l("Everything in Free"), _l("Up to 5 projects"), _l("Generate Plan with Claude: 10 plans a month"),
                          _l("Claude coaches: 200 questions a month"), _l("People, issue & risk guidance")]},
     "premium": {"name": "Premium", "price": "9.99", "period": _l("per month"),
                 "blurb": _l("See your project's value, keep every dollar in check and track the baseline."),
-                "limits": {"plans": 30, "questions": 300},
-                "includes": [_l("Everything in Pro, with higher limits:"), _l("Generate Plan: 30 plans a month"),
+                "limits": {"plans": 30, "questions": 300}, "projects": 20,
+                "includes": [_l("Everything in Pro, with higher limits:"), _l("Up to 20 projects"), _l("Generate Plan: 30 plans a month"),
                              _l("Claude coaches: 300 questions a month"), _l("Finance: ROI, payback & valuation"),
                              _l("Cost per day by owner & expense log"), _l("Budget burndown & earned value"),
                              _l("Baselines: planned vs actual variances"), _l("PDF reports")]},

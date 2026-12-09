@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Projects") }} · Caicem PM{% endblock %}
+{% set eyebrow = "Caicem PM · " ~ _("Account") %}{% set page_title = _("Your projects") %}
+{% block content %}
+<section class="block">
+  <div class="block-head">
+    <h2>{{ _("Projects") }}</h2>
+    <p class="muted small">{{ ngettext("%(num)d of %(limit)d project used", "%(num)d of %(limit)d projects used", projects|length, limit=limit) }}</p>
+  </div>
+  <p class="help">{{ _("Each project has its own plan, finance, baselines, stakeholders, issues and risks. The project menu at the top switches between them.") }}</p>
+  <table class="projects-table">
+    <thead><tr><th>{{ _("Name") }}</th><th>{{ _("Plan rows") }}</th><th>{{ _("Created") }}</th><th></th></tr></thead>
+    <tbody>
+      {% for p in projects %}
+      <tr{% if p.id == current.id %} class="is-current"{% endif %}>
+        <td>
+          <form class="rename" method="post" action="{{ url_for('projects.rename_project', project_id=p.id) }}">
+            <input name="name" value="{{ p.name }}" maxlength="120" required aria-label="{{ _('Project name') }}">
+            <button class="secondary small-btn">{{ _("Rename") }}</button>
+          </form>
+        </td>
+        <td>{{ rows[p.id] }}</td>
+        <td>{{ p.created_at|fdate("medium") }}</td>
+        <td><div class="project-actions">
+          {% if p.id == current.id %}
+          <span class="chip">{{ _("Open now") }}</span>
+          {% else %}
+          <form method="post" action="{{ url_for('projects.open_project') }}">
+            <input type="hidden" name="project_id" value="{{ p.id }}">
+            <button class="small-btn">{{ _("Open project") }}</button>
+          </form>
+          {% endif %}
+          {% if projects|length > 1 %}
+          <form method="post" action="{{ url_for('projects.delete_project', project_id=p.id) }}"
+                onsubmit="return confirm({{ _('Delete this project and everything in it (plan, finance, baselines, stakeholders, issues and risks)? This can’t be undone.')|string|tojson|forceescape }})">
+            <button class="link danger-link">{{ _("Delete") }}</button>
+          </form>
+          {% endif %}
+        </div></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="block">
+  <h2>{{ _("New project") }}</h2>
+  {% if projects|length < limit %}
+  <form class="new-project" method="post" action="{{ url_for('projects.new_project') }}">
+    <input name="name" maxlength="120" required placeholder="{{ _('e.g. Office renovation') }}" aria-label="{{ _('Project name') }}">
+    <button>{{ _("Create project") }}</button>
+  </form>
+  <p class="help">{{ _("The new project starts empty and opens straight away.") }}</p>
+  {% else %}
+  <p>{{ ngettext("Your %(plan)s plan includes %(num)d project.", "Your %(plan)s plan includes up to %(num)d projects.", limit, plan=plans[my_plan].name) }}
+    {% if my_plan != 'premium' %}{% set nxt = 'premium' if my_plan == 'pro' else 'pro' %}
+    {{ _("%(plan)s allows up to %(n)d.", plan=plans[nxt].name, n=plans[nxt].projects) }}</p>
+  <a class="button" href="{{ url_for('main.upgrade', plan_key=nxt) }}">{{ _("Get %(plan)s", plan=plans[nxt].name) }}</a>
+    {% else %}
+    {{ _("Delete a project you no longer need to make room.") }}</p>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

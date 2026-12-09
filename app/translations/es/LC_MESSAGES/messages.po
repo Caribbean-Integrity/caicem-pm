@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Caicem PM\n"
-"POT-Creation-Date: 2026-12-09 21:14+0000\n"
+"POT-Creation-Date: 2026-12-09 21:24+0000\n"
 "Language: es_PR\n"
 "Language-Team: Español (Puerto Rico)\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -78,6 +78,12 @@ msgstr[0] "%(num)d respuesta"
 msgstr[1] "%(num)d respuestas"
 
 #, python-format
+msgid "%(num)d of %(limit)d project used"
+msgid_plural "%(num)d of %(limit)d projects used"
+msgstr[0] "%(num)d de %(limit)d proyecto en uso"
+msgstr[1] "%(num)d de %(limit)d proyectos en uso"
+
+#, python-format
 msgid "%(num)d question left this month"
 msgid_plural "%(num)d questions left this month"
 msgstr[0] "Te queda %(num)d pregunta este mes"
@@ -88,6 +94,10 @@ msgid "%(num)s generated plan left this month."
 msgid_plural "%(num)s generated plans left this month."
 msgstr[0] "Te queda %(num)s plan generado este mes."
 msgstr[1] "Te quedan %(num)s planes generados este mes."
+
+#, python-format
+msgid "%(plan)s allows up to %(n)d."
+msgstr "%(plan)s permite hasta %(n)d."
 
 #, python-format
 msgid "%(used)d of %(limit)d"
@@ -104,6 +114,9 @@ msgid "+%(num)d day"
 msgid_plural "+%(num)d days"
 msgstr[0] "+%(num)d día"
 msgstr[1] "+%(num)d días"
+
+msgid "1 project"
+msgstr "1 proyecto"
 
 msgid "1 · ROI inputs"
 msgstr "1 · Datos del ROI"
@@ -477,6 +490,9 @@ msgstr "Crear cuenta"
 msgid "Create account to continue"
 msgstr "Crea una cuenta para continuar"
 
+msgid "Create project"
+msgstr "Crear proyecto"
+
 msgid "Create your account"
 msgstr "Crea tu cuenta"
 
@@ -487,6 +503,9 @@ msgid "Create your free account first, then subscribe in one step. Your projects
 msgstr ""
 "Primero crea tu cuenta gratis y luego suscríbete en un paso. Tus proyectos se quedan con tu "
 "cuenta."
+
+msgid "Created"
+msgstr "Creado"
 
 msgid "Creating Wealth"
 msgstr "Creando Riqueza"
@@ -503,6 +522,9 @@ msgstr "Días"
 msgid "Delete"
 msgstr "Borrar"
 
+msgid "Delete a project you no longer need to make room."
+msgstr "Borra un proyecto que ya no necesites para hacer espacio."
+
 msgid "Delete expense"
 msgstr "Borrar gasto"
 
@@ -511,6 +533,13 @@ msgstr "Borrar fila"
 
 msgid "Delete this expense?"
 msgstr "¿Borrar este gasto?"
+
+msgid ""
+"Delete this project and everything in it (plan, finance, baselines, stakeholders, issues and "
+"risks)? This can’t be undone."
+msgstr ""
+"¿Borrar este proyecto y todo lo que contiene (plan, finanzas, líneas base, interesados, problemas"
+" y riesgos)? No se puede deshacer."
 
 msgid "Delete this row and everything under it?"
 msgstr "¿Borrar esta fila y todo lo que tiene debajo?"
@@ -530,6 +559,13 @@ msgstr "Tasa de descuento (%% anual, opcional)"
 
 msgid "Done"
 msgstr "Hecho"
+
+msgid ""
+"Each project has its own plan, finance, baselines, stakeholders, issues and risks. The project "
+"menu at the top switches between them."
+msgstr ""
+"Cada proyecto tiene su propio plan, finanzas, líneas base, interesados, problemas y riesgos. El "
+"menú de proyectos arriba cambia entre ellos."
 
 msgid "Earlier baselines are kept. You can compare with any of them from the drop-down."
 msgstr "Las líneas base anteriores se conservan. Puedes comparar con cualquiera desde el menú."
@@ -660,6 +696,9 @@ msgstr "Planes generados"
 #, python-format
 msgid "Get %(plan)s"
 msgstr "Obtener %(plan)s"
+
+msgid "Give the new project a name."
+msgstr "Ponle un nombre al proyecto nuevo."
 
 msgid "Google didn't confirm an email address for that account, so we can't sign you in with it."
 msgstr "Google no confirmó un correo para esa cuenta, así que no podemos iniciar tu sesión con ella."
@@ -820,6 +859,9 @@ msgstr ""
 msgid "Manage closely"
 msgstr "Gestionar de cerca"
 
+msgid "Manage projects…"
+msgstr "Administrar proyectos…"
+
 msgid "Master of Time"
 msgstr "Dueño del Tiempo"
 
@@ -854,6 +896,9 @@ msgstr ""
 "La motivación, tanto intrínseca como extrínseca, aporta el combustible, pero solo la estructura "
 "asegura que ese combustible se use con sabiduría."
 
+msgid "My project"
+msgstr "Mi proyecto"
+
 msgid "NEW"
 msgstr "NUEVA"
 
@@ -875,6 +920,9 @@ msgstr "¿Eres nuevo?"
 
 msgid "New password"
 msgstr "Contraseña nueva"
+
+msgid "New project"
+msgstr "Proyecto nuevo"
 
 msgid "No Claude answers this month yet."
 msgstr "Aún no hay respuestas de Claude este mes."
@@ -954,6 +1002,12 @@ msgstr "Problemas abiertos"
 msgid "Open my Project Plans"
 msgstr "Abrir mis Planes de proyecto"
 
+msgid "Open now"
+msgstr "Abierto"
+
+msgid "Open project"
+msgstr "Abrir proyecto"
+
 msgid "Organise your projects by hand, at no cost."
 msgstr "Organiza tus proyectos a mano, sin costo."
 
@@ -1010,6 +1064,9 @@ msgstr "Plan"
 
 msgid "Plan and timeline"
 msgstr "Plan y cronograma"
+
+msgid "Plan rows"
+msgstr "Filas del plan"
 
 msgid "Plan summary"
 msgstr "Resumen del plan"
@@ -1110,11 +1167,29 @@ msgstr "Contexto del proyecto (opcional): tamaño del equipo, fase, rol de la pe
 msgid "Project management, done with integrity."
 msgstr "Gestión de proyectos, hecha con integridad."
 
+msgid "Project name"
+msgstr "Nombre del proyecto"
+
+#, python-format
+msgid "Project renamed to “%(name)s”."
+msgstr "Proyecto renombrado a “%(name)s”."
+
 msgid "Project start date"
 msgstr "Fecha de inicio del proyecto"
 
 msgid "Project status report"
 msgstr "Informe de estatus del proyecto"
+
+#, python-format
+msgid "Project “%(name)s” and everything in it was deleted."
+msgstr "Se borró el proyecto “%(name)s” y todo lo que contenía."
+
+#, python-format
+msgid "Project “%(name)s” created. It’s empty: start its plan here."
+msgstr "Proyecto “%(name)s” creado. Está vacío: empieza su plan aquí."
+
+msgid "Projects"
+msgstr "Proyectos"
 
 msgid "Provide a Description of your Project"
 msgstr "Describe tu proyecto"
@@ -1147,6 +1222,9 @@ msgstr "Quitar línea"
 #, python-format
 msgid "Removed since %(baseline)s:"
 msgstr "Quitado desde la %(baseline)s:"
+
+msgid "Rename"
+msgstr "Renombrar"
 
 #, python-format
 msgid "Renews on %(date)s."
@@ -1349,6 +1427,9 @@ msgstr ""
 "El enlace funciona una sola vez, por 1 hora. ¿No llegó nada después de unos minutos? Revisa tu "
 "carpeta de spam o intenta de nuevo abajo."
 
+msgid "The new project starts empty and opens straight away."
+msgstr "El proyecto nuevo empieza vacío y se abre enseguida."
+
 msgid "The two passwords don't match."
 msgstr "Las dos contraseñas no coinciden."
 
@@ -1417,6 +1498,12 @@ msgstr "Valor total que devuelve el proyecto: ingresos nuevos, ahorros, costos e
 msgid "Type it again"
 msgstr "Escríbela otra vez"
 
+msgid "Up to 20 projects"
+msgstr "Hasta 20 proyectos"
+
+msgid "Up to 5 projects"
+msgstr "Hasta 5 proyectos"
+
 msgid "Upgrade"
 msgstr "Mejorar plan"
 
@@ -1483,6 +1570,9 @@ msgstr "Trabajo restante hoy"
 msgid "Work remaining today (earned value)"
 msgstr "Trabajo restante hoy (valor ganado)"
 
+msgid "You can’t delete your only project. Rename it instead."
+msgstr "No puedes borrar tu único proyecto. Puedes renombrarlo."
+
 msgid ""
 "You'll pay on Stripe's secure page: we never see your card number. Cancel any time from your plan"
 " page."
@@ -1508,6 +1598,12 @@ msgstr "Estás en %(plan)s. ¡Gracias!"
 #, python-format
 msgid "You've used all %(limit)d %(what)s for this month. They reset on %(date)s."
 msgstr "Ya usaste los %(limit)d %(what)s de este mes. Se reinician el %(date)s."
+
+#, python-format
+msgid "Your %(plan)s plan includes %(num)d project."
+msgid_plural "Your %(plan)s plan includes up to %(num)d projects."
+msgstr[0] "Tu plan %(plan)s incluye %(num)d proyecto."
+msgstr[1] "Tu plan %(plan)s incluye hasta %(num)d proyectos."
 
 #, python-format
 msgid "Your account has Premium at no cost (it's listed in %(setting)s)."
@@ -1539,6 +1635,9 @@ msgstr "Tu contraseña cambió y tu sesión está iniciada. Se cerró la sesión
 
 msgid "Your plan"
 msgstr "Tu plan"
+
+msgid "Your projects"
+msgstr "Tus proyectos"
 
 msgid "add a discount rate"
 msgstr "añade una tasa de descuento"
@@ -1572,6 +1671,9 @@ msgid "e.g. My lead engineer keeps missing stand-ups and dismisses feedback. How
 msgstr ""
 "ej. Mi ingeniero principal sigue faltando a las reuniones diarias y no acepta sugerencias. ¿Cómo "
 "lo manejo?"
+
+msgid "e.g. Office renovation"
+msgstr "ej. Remodelación de la oficina"
 
 msgid ""
 "e.g. Open a second coffee shop in San Juan by June. Budget $150k. We need to find a location, "

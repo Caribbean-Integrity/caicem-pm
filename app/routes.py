@@ -10,6 +10,7 @@ from .quotes import quote_of_the_month
 from .billing import PLANS, claude_blocked, record_use, requires, stripe_ready
 from .claude_client import ClaudeError, ask_claude, generate_plan
 from .finance import compute_finance
+from .projects import in_project, owner_fields
 from .models import (Baseline, CostLine, Expense, FinanceSettings, OwnerRate, RegisterItem, Stakeholder,
                      WorkItem, db, leaf_items, plan_summary)
 
@@ -29,12 +30,12 @@ def require_login():
 
 
 def mine(model):
-    """Only the signed-in user's rows of a table."""
-    return model.query.filter_by(user_id=current_user.id)
+    """Only the rows of the signed-in user's open project."""
+    return in_project(model)
 
 
 def _mine_or_404(model, item_id):
-    """One of the signed-in user's rows, or "not found" (also for other people's rows)."""
+    """One of the open project's rows, or "not found" (also for other people's rows)."""
     return mine(model).filter_by(id=item_id).first_or_404()
 
 
@@ -147,7 +148,7 @@ def add_plan_row():
     parent = _get(WorkItem, request.form.get("parent_id"))
     level = CHILD_LEVEL.get(parent.level if parent else None)
     if level:
-        db.session.add(WorkItem(user_id=current_user.id, level=level, parent=parent, name=f"New {level}",
+        db.session.add(WorkItem(**owner_fields(), level=level, parent=parent, name=f"New {level}",
                                 percent_complete=0, status="Not started"))
         db.session.commit()
     return redirect(url_for("main.plans"))
@@ -157,7 +158,7 @@ def _build_rows(spec, level, project_start, child_key=None, child_level=None):
     """Turn one item from Claude's plan (and its children) into WorkItem rows with real dates."""
     offset = max(0, _int(spec.get("start_offset_days"), 0))
     duration = max(1, _int(spec.get("duration_days"), 1))
-    item = WorkItem(user_id=current_user.id, level=level, name=(spec.get("name") or f"New {level}")[:200],
+    item = WorkItem(**owner_fields(), level=level, name=(spec.get("name") or f"New {level}")[:200],
                     owner=(spec.get("owner") or "")[:100] or None,
                     start=project_start + timedelta(days=offset),
                     finish=project_start + timedelta(days=offset + duration - 1),
@@ -268,7 +269,7 @@ def _float(value, default=None):
 def _finance_settings():
     settings = mine(FinanceSettings).first()
     if settings is None:
-        settings = FinanceSettings(user_id=current_user.id, initial_costs=0, expected_benefits=0,
+        settings = FinanceSettings(**owner_fields(), initial_costs=0, expected_benefits=0,
                                    benefit_months=12)
         db.session.add(settings)
     return settings
@@ -321,7 +322,7 @@ def save_roi_inputs():
     for desc, amount in zip(f.getlist("line_description"), f.getlist("line_amount")):
         amount = _float(amount)
         if desc.strip() and amount is not None:
-            db.session.add(CostLine(user_id=current_user.id, description=desc.strip()[:200], amount=amount))
+            db.session.add(CostLine(**owner_fields(), description=desc.strip()[:200], amount=amount))
 
     for owner, rate in zip(f.getlist("rate_owner"), f.getlist("rate_value")):
         rate = _float(rate)
@@ -332,7 +333,7 @@ def save_roi_inputs():
         elif row:
             row.daily_rate = max(0, rate)
         else:
-            db.session.add(OwnerRate(user_id=current_user.id, owner=owner[:100], daily_rate=max(0, rate)))
+            db.session.add(OwnerRate(**owner_fields(), owner=owner[:100], daily_rate=max(0, rate)))
 
     db.session.commit()
     return redirect(url_for("main.finance") + "#roi-results")
@@ -349,7 +350,7 @@ def add_expense():
             spent_on = _date(f.get("spent_on")) or date.today()
         except ValueError:
             spent_on = date.today()
-        db.session.add(Expense(user_id=current_user.id, spent_on=spent_on, description=f["description"].strip()[:200],
+        db.session.add(Expense(**owner_fields(), spent_on=spent_on, description=f["description"].strip()[:200],
                                owner=(f.get("owner") or "").strip()[:100] or None, amount=amount))
         db.session.commit()
     return redirect(url_for("main.finance") + "#expenses")
@@ -387,7 +388,7 @@ def resources():
             answer = _ask("people", question, f.get("context", ""))
         else:
             db.session.add(Stakeholder(
-                user_id=current_user.id, name=f["name"], role=f.get("role"),
+                **owner_fields(), name=f["name"], role=f.get("role"),
                 power=_int(f["power"], 5), interest=_int(f["interest"], 5),
             ))
             db.session.commit()
@@ -411,7 +412,7 @@ def _register_page(kind):
             answer = _ask(kind, question, context)
         else:
             db.session.add(RegisterItem(
-                user_id=current_user.id, kind=kind, title=f["title"], description=f.get("description"),
+                **owner_fields(), kind=kind, title=f["title"], description=f.get("description"),
                 owner=f.get("owner"), probability=_int(f.get("probability")),
                 impact=_int(f.get("impact")), status=f.get("status", "Open"),
                 response=f.get("response"),

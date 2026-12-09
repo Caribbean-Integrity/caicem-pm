@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 21:14+0000\n"
+"POT-Creation-Date: 2026-12-09 21:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -81,6 +81,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid "%(num)d of %(limit)d project used"
+msgid_plural "%(num)d of %(limit)d projects used"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "%(num)d question left this month"
 msgid_plural "%(num)d questions left this month"
 msgstr[0] ""
@@ -91,6 +97,10 @@ msgid "%(num)s generated plan left this month."
 msgid_plural "%(num)s generated plans left this month."
 msgstr[0] ""
 msgstr[1] ""
+
+#, python-format
+msgid "%(plan)s allows up to %(n)d."
+msgstr ""
 
 #, python-format
 msgid "%(used)d of %(limit)d"
@@ -107,6 +117,9 @@ msgid "+%(num)d day"
 msgid_plural "+%(num)d days"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "1 project"
+msgstr ""
 
 msgid "1 · ROI inputs"
 msgstr ""
@@ -474,6 +487,9 @@ msgstr ""
 msgid "Create account to continue"
 msgstr ""
 
+msgid "Create project"
+msgstr ""
+
 msgid "Create your account"
 msgstr ""
 
@@ -483,6 +499,9 @@ msgstr ""
 msgid ""
 "Create your free account first, then subscribe in one step. Your projects"
 " stay with your account."
+msgstr ""
+
+msgid "Created"
 msgstr ""
 
 msgid "Creating Wealth"
@@ -500,6 +519,9 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
+msgid "Delete a project you no longer need to make room."
+msgstr ""
+
 msgid "Delete expense"
 msgstr ""
 
@@ -507,6 +529,11 @@ msgid "Delete row"
 msgstr ""
 
 msgid "Delete this expense?"
+msgstr ""
+
+msgid ""
+"Delete this project and everything in it (plan, finance, baselines, "
+"stakeholders, issues and risks)? This can’t be undone."
 msgstr ""
 
 msgid "Delete this row and everything under it?"
@@ -526,6 +553,11 @@ msgid "Discount rate (%% per year, optional)"
 msgstr ""
 
 msgid "Done"
+msgstr ""
+
+msgid ""
+"Each project has its own plan, finance, baselines, stakeholders, issues "
+"and risks. The project menu at the top switches between them."
 msgstr ""
 
 msgid ""
@@ -657,6 +689,9 @@ msgstr ""
 
 #, python-format
 msgid "Get %(plan)s"
+msgstr ""
+
+msgid "Give the new project a name."
 msgstr ""
 
 msgid ""
@@ -806,6 +841,9 @@ msgstr ""
 msgid "Manage closely"
 msgstr ""
 
+msgid "Manage projects…"
+msgstr ""
+
 msgid "Master of Time"
 msgstr ""
 
@@ -834,6 +872,9 @@ msgid ""
 "structure ensures that fuel is used wisely."
 msgstr ""
 
+msgid "My project"
+msgstr ""
+
 msgid "NEW"
 msgstr ""
 
@@ -854,6 +895,9 @@ msgid "New here?"
 msgstr ""
 
 msgid "New password"
+msgstr ""
+
+msgid "New project"
 msgstr ""
 
 msgid "No Claude answers this month yet."
@@ -931,6 +975,12 @@ msgstr ""
 msgid "Open my Project Plans"
 msgstr ""
 
+msgid "Open now"
+msgstr ""
+
+msgid "Open project"
+msgstr ""
+
 msgid "Organise your projects by hand, at no cost."
 msgstr ""
 
@@ -988,6 +1038,9 @@ msgid "Plan"
 msgstr ""
 
 msgid "Plan and timeline"
+msgstr ""
+
+msgid "Plan rows"
 msgstr ""
 
 msgid "Plan summary"
@@ -1088,10 +1141,28 @@ msgstr ""
 msgid "Project management, done with integrity."
 msgstr ""
 
+msgid "Project name"
+msgstr ""
+
+#, python-format
+msgid "Project renamed to “%(name)s”."
+msgstr ""
+
 msgid "Project start date"
 msgstr ""
 
 msgid "Project status report"
+msgstr ""
+
+#, python-format
+msgid "Project “%(name)s” and everything in it was deleted."
+msgstr ""
+
+#, python-format
+msgid "Project “%(name)s” created. It’s empty: start its plan here."
+msgstr ""
+
+msgid "Projects"
 msgstr ""
 
 msgid "Provide a Description of your Project"
@@ -1123,6 +1194,9 @@ msgstr ""
 
 #, python-format
 msgid "Removed since %(baseline)s:"
+msgstr ""
+
+msgid "Rename"
 msgstr ""
 
 #, python-format
@@ -1326,6 +1400,9 @@ msgid ""
 "Check your spam folder, or try again below."
 msgstr ""
 
+msgid "The new project starts empty and opens straight away."
+msgstr ""
+
 msgid "The two passwords don't match."
 msgstr ""
 
@@ -1388,6 +1465,12 @@ msgid "Total value the project returns: new revenue, savings, avoided costs."
 msgstr ""
 
 msgid "Type it again"
+msgstr ""
+
+msgid "Up to 20 projects"
+msgstr ""
+
+msgid "Up to 5 projects"
 msgstr ""
 
 msgid "Upgrade"
@@ -1454,6 +1537,9 @@ msgstr ""
 msgid "Work remaining today (earned value)"
 msgstr ""
 
+msgid "You can’t delete your only project. Rename it instead."
+msgstr ""
+
 msgid ""
 "You'll pay on Stripe's secure page: we never see your card number. Cancel"
 " any time from your plan page."
@@ -1475,6 +1561,12 @@ msgstr ""
 #, python-format
 msgid "You've used all %(limit)d %(what)s for this month. They reset on %(date)s."
 msgstr ""
+
+#, python-format
+msgid "Your %(plan)s plan includes %(num)d project."
+msgid_plural "Your %(plan)s plan includes up to %(num)d projects."
+msgstr[0] ""
+msgstr[1] ""
 
 #, python-format
 msgid "Your account has Premium at no cost (it's listed in %(setting)s)."
@@ -1503,6 +1595,9 @@ msgid ""
 msgstr ""
 
 msgid "Your plan"
+msgstr ""
+
+msgid "Your projects"
 msgstr ""
 
 msgid "add a discount rate"
@@ -1536,6 +1631,9 @@ msgstr ""
 msgid ""
 "e.g. My lead engineer keeps missing stand-ups and dismisses feedback. How"
 " do I handle it?"
+msgstr ""
+
+msgid "e.g. Office renovation"
 msgstr ""
 
 msgid ""

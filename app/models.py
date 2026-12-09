@@ -28,6 +28,7 @@ class User(UserMixin, db.Model):
     stripe_customer_id = db.Column(db.String(64), unique=True)
     stripe_subscription_id = db.Column(db.String(64))
     locale = db.Column(db.String(5))  # "en" or "es": the language picked with the EN | ES switch
+    current_project_id = db.Column(db.Integer)  # the project open right now (app/projects.py)
 
     def get_id(self):
         if not self.session_token:
@@ -79,10 +80,19 @@ class LoginFailure(db.Model):
     at = db.Column(db.DateTime, nullable=False, index=True)
 
 
-class Owned:
-    """Added to every table that holds a customer's data: whose row it is."""
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), index=True)
+class Project(db.Model):
+    """One of an account's projects. Every plan row, cost, stakeholder, issue and risk belongs
+    to one project; the header's project menu picks which one the pages show."""
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
+    name = db.Column(db.String(120), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.now, nullable=False)
 
+
+class Owned:
+    """Added to every table that holds a customer's data: whose row it is, and which project."""
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), index=True)
+    project_id = db.Column(db.Integer, db.ForeignKey("project.id"), index=True)
 
 
 
@@ -202,7 +212,7 @@ class CostLine(Owned, db.Model):
 class OwnerRate(Owned, db.Model):
     """Cost per day of each owner named in the Project Plan."""
     id = db.Column(db.Integer, primary_key=True)
-    __table_args__ = (db.UniqueConstraint("user_id", "owner"),)  # one rate per owner per account
+    __table_args__ = (db.UniqueConstraint("project_id", "owner"),)  # one rate per owner per project
     owner = db.Column(db.String(100), nullable=False)
     daily_rate = db.Column(db.Float, nullable=False, default=0)
 

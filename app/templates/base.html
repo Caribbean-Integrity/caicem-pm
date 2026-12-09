@@ -30,6 +30,19 @@
       <a href="{{ url_for('main.risks') }}" {{ 'aria-current=page' if ep == 'main.risks' }}>{{ _('Risks') }}</a>
     </nav>
     <div class="account">
+      {% if current_user.is_authenticated and current_project %}
+      <form class="project-switch" method="post" action="{{ url_for('projects.open_project') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.path if request.method == 'GET' and request.endpoint != 'projects.projects' else '' }}">
+        <select name="project_id" aria-label="{{ _('Open project') }}" title="{{ _('Open project') }}"
+                onchange="if (this.value === 'manage') { location.href = this.dataset.manage; } else { this.form.requestSubmit(); }"
+                data-manage="{{ url_for('projects.projects') }}">
+          {% for p in my_projects %}<option value="{{ p.id }}"{% if p.id == current_project.id %} selected{% endif %}>{{ p.name }}</option>{% endfor %}
+          <option value="manage">{{ _("Manage projects…") }}</option>
+        </select>
+        <noscript><button class="secondary">{{ _("Open project") }}</button></noscript>
+      </form>
+      {% endif %}
       <div class="lang-switch" aria-label="{{ _('Language') }}">
         {% for code, (name, _loc) in languages.items() %}
         {% if code == lang %}<span aria-current="true" title="{{ name }}">{{ code|upper }}</span>

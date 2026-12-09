@@ -35,7 +35,7 @@
       <p class="report-eyebrow">{% block eyebrow %}{% endblock %}</p>
       <h1>{% block heading %}{% endblock %}</h1>
       <p class="report-meta">
-        {{ _("Prepared by %(name)s", name=current_user.display_name) }} · {{ generated|fdate("long") }}
+        {% if current_project %}<strong>{{ current_project.name }}</strong> · {% endif %}{{ _("Prepared by %(name)s", name=current_user.display_name) }} · {{ generated|fdate("long") }}
         {% if current_baseline %} · {{ _("Compared with %(baseline)s (saved %(date)s)", baseline=current_baseline.label, date=current_baseline.created_at|fdate) }}{% endif %}
       </p>
     </div>

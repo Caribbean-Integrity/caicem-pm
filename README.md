@@ -120,6 +120,15 @@ Each customer sees their plan and this month's usage by clicking their name at t
 **You and your team** don't need to pay: put your emails in `FREE_PREMIUM_EMAILS` in `.env`,
 separated by commas, and those accounts get Premium.
 
+### Projects
+
+Each account can have several projects. Each project has its own plan, baselines, finance,
+stakeholders, issues and risks. The menu next to EN | ES in the header switches projects, and
+**Manage projects…** opens `/projects` to create, rename or delete one. Free accounts get 1
+project, Pro 5 and Premium 20 (`"projects"` in `PLANS`, `app/billing.py`). Claude's monthly limits
+are per account, not per project. Data saved before projects existed moves into the first project
+("My project") automatically.
+
 ### Claude costs (owner only)
 
 Every Claude answer is saved with the account that asked, the model, the tokens and the cost

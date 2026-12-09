@@ -1091,3 +1091,103 @@ def test_costs_page_is_owner_only(tmp_path, monkeypatch):
     html = owner.get("/admin/claude-costs").get_data(as_text=True)
     assert "Claude costs" in owner.get("/plans").get_data(as_text=True)
     assert "pm@example.com" in html and "$0.02" in html and "$4.99" in html and ">2<" in html
+
+
+# ---- More than one project per account -------------------------------------------------
+def _project_ids(app, email="pm@example.com"):
+    from app.models import Project
+    with app.app_context():
+        user = User.query.filter_by(email=email).first()
+        return [p.id for p in Project.query.filter_by(user_id=user.id).order_by(Project.id)]
+
+
+def test_first_project_is_made_for_you(client):
+    html = client.get("/plans").get_data(as_text=True)
+    assert "My project" in html and "Manage projects" in html
+    assert len(_project_ids(client.application)) == 1
+
+
+def test_each_project_keeps_its_own_data(client):
+    client.post("/plans/add")
+    client.patch("/plans/1", json={"field": "name", "value": "Bakery website"})
+    client.post("/risks", data={"form": "add", "title": "Oven supplier late", "impact": 3})
+    client.post("/finance/roi", data={"rate_owner": "Developer", "rate_value": "500"})
+    r = client.post("/projects/new", data={"name": "Office move"})
+    assert r.headers["Location"].endswith("/plans")
+    first, second = _project_ids(client.application)
+    html = client.get("/plans").get_data(as_text=True)
+    assert "Bakery website" not in html and "Office move" in html
+    assert "Oven supplier late" not in client.get("/risks").get_data(as_text=True)
+    client.post("/finance/roi", data={"rate_owner": "Developer", "rate_value": "300"})  # same owner, other project
+    client.post("/plans/add")
+    # Rows of the other project can't be reached by their id while this one is open.
+    assert client.patch("/plans/1", json={"field": "name", "value": "x"}).status_code == 404
+    client.post("/projects/open", data={"project_id": first, "next": "/risks"})
+    assert "Oven supplier late" in client.get("/risks").get_data(as_text=True)
+    assert "Bakery website" in client.get("/plans").get_data(as_text=True)
+    from app.models import OwnerRate
+    with client.application.app_context():
+        assert sorted(r.daily_rate for r in OwnerRate.query.all()) == [300, 500]
+
+
+def test_open_goes_back_to_the_same_page(client):
+    client.post("/projects/new", data={"name": "Second"})
+    first = _project_ids(client.application)[0]
+    r = client.post("/projects/open", data={"project_id": first, "next": "/finance"})
+    assert r.headers["Location"].endswith("/finance")
+    r = client.post("/projects/open", data={"project_id": first, "next": "https://evil.example"})
+    assert r.headers["Location"].endswith("/plans")
+
+
+def test_project_limits_follow_the_plan(tmp_path):
+    app = _make_app(tmp_path)
+    free = app.test_client()
+    _signup(free, plan="free")
+    free.get("/plans")
+    html = free.post("/projects/new", data={"name": "Two"}, follow_redirects=True).get_data(as_text=True)
+    assert "includes 1 project" in html and len(_project_ids(app)) == 1
+    _set_plan(app, "pm@example.com", "pro")
+    for n in range(6):
+        free.post("/projects/new", data={"name": f"P{n}"})
+    assert len(_project_ids(app)) == 5
+
+
+def test_rename_and_delete_projects(client):
+    client.post("/plans/add")
+    client.post("/projects/new", data={"name": "Throwaway"})
+    first, second = _project_ids(client.application)
+    client.post("/plans/add")
+    client.post("/plans/baseline")
+    client.post("/resources", data={"form": "stakeholder", "name": "CFO", "power": 9, "interest": 8})
+    client.post(f"/projects/{first}/rename", data={"name": "  Main   project "})
+    client.post(f"/projects/{second}/delete")
+    from app.models import Baseline, BaselineItem, Project, Stakeholder
+    with client.application.app_context():
+        assert [p.name for p in Project.query.all()] == ["Main project"]
+        assert WorkItem.query.count() == 1 and Stakeholder.query.count() == 0
+        assert Baseline.query.count() == 0 and BaselineItem.query.count() == 0
+    assert "Main project" in client.get("/plans").get_data(as_text=True)   # the deleted one was open
+    client.post(f"/projects/{first}/delete")                                # the only one stays
+    assert len(_project_ids(client.application)) == 1
+
+
+def test_projects_are_private(tmp_path):
+    app = _make_app(tmp_path)
+    ana, luis = app.test_client(), app.test_client()
+    _signup(ana, email="ana@example.com")
+    _signup(luis, email="luis@example.com")
+    ana.get("/plans")
+    ana_project = _project_ids(app, "ana@example.com")[0]
+    assert luis.post("/projects/open", data={"project_id": ana_project}).status_code == 404
+    assert luis.post(f"/projects/{ana_project}/rename", data={"name": "x"}).status_code == 404
+    assert luis.post(f"/projects/{ana_project}/delete").status_code == 404
+
+
+def test_data_from_before_projects_moves_into_the_first_one(client):
+    from app.models import db
+    with client.application.app_context():
+        db.session.add(WorkItem(user_id=1, level="milestone", name="Saved last year"))
+        db.session.commit()
+    assert "Saved last year" in client.get("/plans").get_data(as_text=True)
+    client.post("/projects/new", data={"name": "Fresh"})
+    assert "Saved last year" not in client.get("/plans").get_data(as_text=True)

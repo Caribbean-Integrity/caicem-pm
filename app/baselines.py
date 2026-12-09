@@ -12,12 +12,14 @@ from .i18n import tr as _l
 
 
 def save_baseline(user, reason=""):
-    """Snapshot every one of the user's plan rows and their finance inputs. Returns the new Baseline."""
+    """Snapshot every plan row of the user's open project and their finance inputs. Returns the new Baseline."""
+    from .projects import in_project, owner_fields
+
     def mine(model):
-        return model.query.filter_by(user_id=user.id)
+        return in_project(model, user)
 
     number = mine(Baseline).count()
-    baseline = Baseline(user_id=user.id, number=number, reason=(reason or "").strip()[:300] or None)
+    baseline = Baseline(**owner_fields(user), number=number, reason=(reason or "").strip()[:300] or None)
     # Finance snapshot: the same inputs the Finance page uses today.
     fs = mine(FinanceSettings).first()
     initial = (fs.initial_costs or 0) if fs else 0

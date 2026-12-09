@@ -52,6 +52,7 @@ def create_app(test_config=None):
 
     from .auth import init_auth
     from .admin import init_admin
+    from .projects import init_projects
     from .billing import init_billing
     from .i18n import init_i18n
     from .routes import bp
@@ -59,6 +60,7 @@ def create_app(test_config=None):
     init_auth(app)
     init_billing(app)
     init_admin(app)
+    init_projects(app)
     app.register_blueprint(bp)
 
     with app.app_context():
@@ -84,9 +86,12 @@ NEW_COLUMNS = [
     ("user", "stripe_customer_id", "VARCHAR(64)"),
     ("user", "stripe_subscription_id", "VARCHAR(64)"),
     ("user", "locale", "VARCHAR(5)"),
-] + [(table, "user_id", "INTEGER REFERENCES user(id)") for table in
+    ("user", "current_project_id", "INTEGER"),
+] + [(table, column, sql_type) for table in
      ("work_item", "baseline", "finance_settings", "cost_line", "owner_rate", "expense",
-      "stakeholder", "register_item")]
+      "stakeholder", "register_item")
+     for column, sql_type in (("user_id", "INTEGER REFERENCES user(id)"),
+                              ("project_id", "INTEGER REFERENCES project(id)"))]
 
 
 def _add_missing_columns():
@@ -99,20 +104,26 @@ def _add_missing_columns():
             with db.engine.begin() as conn:
                 conn.execute(text(f'ALTER TABLE "{table}" ADD COLUMN {column} {sql_type}'))
     _rebuild_owner_rate(inspect(db.engine), text)
+    with db.engine.begin() as conn:  # added columns don't get the index a new table would have
+        for table, column, _sql in NEW_COLUMNS:
+            if column == "project_id":
+                conn.execute(text(f'CREATE INDEX IF NOT EXISTS ix_{table}_project_id ON "{table}" (project_id)'))
 
 
 def _rebuild_owner_rate(inspector, text):
-    """Older databases allowed each owner name only once in the whole app. With accounts, two
-    customers can both have a "Developer", so the table is rebuilt with one rate per owner per
-    account. SQLite can't drop a constraint, hence the copy."""
+    """Older databases allowed each owner name only once in the whole app (later, once per
+    account). With projects, two projects can both have a "Developer", so the table is rebuilt
+    with one rate per owner per project. SQLite can't drop a constraint, hence the copy."""
     with db.engine.connect() as conn:
         sql = conn.execute(text("SELECT sql FROM sqlite_master WHERE name = 'owner_rate'")).scalar() or ""
-    if "UNIQUE" not in sql.upper() or "UNIQUE (user_id, owner)" in sql:
+    if "UNIQUE" not in sql.upper() or "UNIQUE (project_id, owner)" in sql:
         return  # already the new layout
     with db.engine.begin() as conn:
         conn.execute(text("ALTER TABLE owner_rate RENAME TO owner_rate_old"))
+        for index in ("ix_owner_rate_user_id", "ix_owner_rate_project_id"):  # they moved with the rename
+            conn.execute(text(f"DROP INDEX IF EXISTS {index}"))
     db.metadata.tables["owner_rate"].create(db.engine)
     with db.engine.begin() as conn:
-        conn.execute(text("INSERT INTO owner_rate (id, owner, daily_rate, user_id) "
-                          "SELECT id, owner, daily_rate, user_id FROM owner_rate_old"))
+        conn.execute(text("INSERT INTO owner_rate (id, owner, daily_rate, user_id, project_id) "
+                          "SELECT id, owner, daily_rate, user_id, project_id FROM owner_rate_old"))
         conn.execute(text("DROP TABLE owner_rate_old"))
