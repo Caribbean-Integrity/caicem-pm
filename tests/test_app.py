@@ -203,6 +203,16 @@ def test_upgrade_pages_and_free_has_no_claude(client):
     from app.routes import PLANS
     assert PLANS["free"]["limits"] == {"plans": 0, "questions": 0}
     assert PLANS["pro"]["limits"] == {"plans": 10, "questions": 200}
+    assert PLANS["premium"]["limits"] == {"plans": 30, "questions": 300}
     assert "$4.99" in client.get("/upgrade/pro").get_data(as_text=True)
     assert "$9.99" in client.get("/upgrade/premium").get_data(as_text=True)
     assert client.get("/upgrade/free").status_code == 404
+
+
+def test_coaches_use_sonnet_and_plans_use_opus(monkeypatch):
+    from app import claude_client
+    seen = []
+    monkeypatch.setattr(claude_client, "_send", lambda model, **kw: seen.append(model) or '{"milestones": [{"name": "M", "owner": "PM", "start_offset_days": 0, "duration_days": 1, "tasks": []}]}')
+    claude_client.ask_claude("people", "How do I handle a late reviewer?")
+    claude_client.generate_plan("A small website project for a bakery, launched in six weeks.")
+    assert seen == ["claude-sonnet-5-5", "claude-opus-5-5"]

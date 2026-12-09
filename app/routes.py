@@ -47,8 +47,9 @@ PLANS = {
                          "Claude coaches: 200 questions a month", "People, issue & risk guidance"]},
     "premium": {"name": "Premium", "price": "9.99", "period": "per month",
                 "blurb": "See your project's value, keep every dollar in check and track the baseline.",
-                "limits": {"plans": 10, "questions": 200},
-                "includes": ["Everything in Pro", "Finance: ROI, payback & valuation",
+                "limits": {"plans": 30, "questions": 300},
+                "includes": ["Everything in Pro, with higher limits:", "Generate Plan: 30 plans a month",
+                             "Claude coaches: 300 questions a month", "Finance: ROI, payback & valuation",
                              "Cost per day by owner & expense log", "Budget burndown & earned value",
                              "Baselines: planned vs actual variances", "PDF reports"]},
 }

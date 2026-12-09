@@ -24,7 +24,7 @@ Work one item at a time. Tick it off when it's done and tested.
 - [ ] Multiple projects per user
 - [ ] Edit items on Issues/Risks/Stakeholders (Project Plans is already editable)
 - [ ] Subscriptions with Stripe: Pro $4.99 and Premium $9.99 (checkout + lock pages when unpaid)
-- [ ] Enforce monthly Claude limits per account (Free 0, Pro and Premium 10 plans / 200 questions) and log real token cost
+- [ ] Enforce monthly Claude limits per account (Free 0; Pro 10 plans / 200 questions; Premium 30 plans / 300 questions) and log real token cost
 - [ ] Baselines (Premium): save plan + budget snapshots, show schedule and cost variances
 
 ## Phase 4: Go live

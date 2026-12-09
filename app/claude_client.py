@@ -8,7 +8,10 @@ import os
 
 import anthropic
 
-MODEL = "claude-opus-5-5"
+# Generate Plan uses the strongest model; the coaches use Sonnet, which costs about half
+# as much per answer and keeps Pro and Premium profitable even at their monthly limits.
+PLAN_MODEL = "claude-opus-5-5"
+COACH_MODEL = "claude-sonnet-5-5"
 
 COACHES = {
     "people": (
@@ -42,11 +45,11 @@ def _client():
     return anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
 
 
-def _send(**request):
+def _send(model, **request):
     """Send one request to Claude, turning API failures into friendly ClaudeErrors."""
     try:
         response = _client().beta.messages.create(
-            model=MODEL,
+            model=model,
             max_tokens=16000,
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
@@ -73,6 +76,7 @@ def ask_claude(coach: str, question: str, context: str = "") -> str:
     content = f"Project context:\n{context}\n\nQuestion:\n{question}" if context else question
     try:
         return _send(
+            COACH_MODEL,
             system=COACHES[coach],
             output_config={"effort": "low"},
             messages=[{"role": "user", "content": content}],
@@ -128,6 +132,7 @@ PLAN_SCHEMA = {
 def generate_plan(description: str) -> list[dict]:
     """Ask Claude for a project plan. Returns the list of milestones (with tasks and subtasks)."""
     text = _send(
+        PLAN_MODEL,
         system=PLANNER_PROMPT,
         output_config={"effort": "medium",
                        "format": {"type": "json_schema", "schema": PLAN_SCHEMA}},
