@@ -951,3 +951,11 @@ def test_flash_messages_in_spanish(anon):
     anon.get("/language/es")
     r = anon.post("/login", data={"email": "nobody@example.com", "password": "wrong"})
     assert "El correo o la contraseña no son correctos" in r.get_data(as_text=True)
+
+
+def test_footer_shows_contact_on_every_page(anon):
+    for path in ["/", "/login", "/signup"]:
+        html = anon.get(path).get_data(as_text=True)
+        assert 'href="mailto:support@caicem.com"' in html and 'href="https://caicem.com"' in html, path
+    anon.get("/language/es")
+    assert "Contacto de soporte:" in anon.get("/").get_data(as_text=True)

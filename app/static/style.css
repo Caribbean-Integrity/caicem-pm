@@ -358,3 +358,12 @@ main:has(.sheet.with-baseline) { max-width: 1400px; }
 .lang-switch span[aria-current] { background: #efbf04; color: #1d1828; }
 .lang-switch a { color: var(--muted); }
 .lang-switch a:hover { color: var(--header-text); text-decoration: underline; }
+
+/* Footer at the bottom of every page: contact and consulting links */
+.site-footer { max-width: 1200px; margin: 2.5rem auto 0; padding: 1.25rem 1rem 1.75rem; border-top: 1px solid #e0b307;
+  text-align: center; font-size: 0.78rem; line-height: 1.6; color: var(--muted); }
+.site-footer p { margin: 0; }
+.site-footer-name { font-weight: 600; color: var(--text); }
+.site-footer a { color: #b8860b; text-decoration: none; }
+.site-footer a:hover { text-decoration: underline; }
+.site-footer-copy { margin-top: 0.35rem !important; font-size: 0.72rem; }

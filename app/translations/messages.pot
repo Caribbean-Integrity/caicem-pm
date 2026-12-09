@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 18:32+0000\n"
+"POT-Creation-Date: 2026-12-09 20:57+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -383,6 +383,12 @@ msgstr ""
 
 #, python-format
 msgid "Completion %%"
+msgstr ""
+
+msgid "Consulting:"
+msgstr ""
+
+msgid "Contact Support:"
 msgstr ""
 
 msgid "Continue to secure payment"
@@ -1439,6 +1445,9 @@ msgid "at %(rate)s%% per year"
 msgstr ""
 
 msgid "benefit-cost ratio"
+msgstr ""
+
+msgid "by Caribbean Integrity Management"
 msgstr ""
 
 msgid "day"
