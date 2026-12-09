@@ -1,57 +1,58 @@
 {% extends "base.html" %}
-{% set label = kind|capitalize %}
-{% set eyebrow = "Caicem PM · " ~ ("Problems are meant to be Solved" if kind == "issue" else "Validate fears and pessimism with Risk Management") %}{% set page_title = label ~ " Register" %}
-{% block title %}{{ label }}s · Caicem PM{% endblock %}
+{% set is_issue = kind == "issue" %}
+{% set eyebrow = "Caicem PM · " ~ (_("Problems are meant to be Solved") if is_issue else _("Validate fears and pessimism with Risk Management")) %}
+{% set page_title = _("Issue Register") if is_issue else _("Risk Register") %}
+{% block title %}{{ _("Issues") if is_issue else _("Risks") }} · Caicem PM{% endblock %}
 {% block content %}
 <!-- Block 1: register -->
 <section class="block">
-  <h2>Logged {{ kind }}s</h2>
+  <h2>{{ _("Logged issues") if is_issue else _("Logged risks") }}</h2>
   <table>
-    <thead><tr><th>#</th><th>Title</th><th>Owner</th>
-      {% if kind == "risk" %}<th>Prob.</th>{% endif %}<th>Impact</th><th>Score</th>
-      <th>Status</th><th>Response</th><th></th></tr></thead>
+    <thead><tr><th>#</th><th>{{ _("Title") }}</th><th>{{ _("Owner") }}</th>
+      {% if not is_issue %}<th>{{ _("Prob.") }}</th>{% endif %}<th>{{ _("Impact") }}</th><th>{{ _("Score") }}</th>
+      <th>{{ _("Status") }}</th><th>{{ _("Response") }}</th><th></th></tr></thead>
     <tbody>
     {% for i in items %}
       <tr><td>{{ i.id }}</td><td title="{{ i.description or '' }}">{{ i.title }}</td><td>{{ i.owner or "" }}</td>
-        {% if kind == "risk" %}<td>{{ i.probability or "" }}</td>{% endif %}
-        <td>{{ i.impact or "" }}</td><td>{{ i.score or "" }}</td><td>{{ i.status }}</td><td>{{ i.response or "" }}</td>
+        {% if not is_issue %}<td>{{ i.probability or "" }}</td>{% endif %}
+        <td>{{ i.impact or "" }}</td><td>{{ i.score or "" }}</td><td>{{ i.status|term }}</td><td>{{ i.response or "" }}</td>
         <td><form method="post" action="{{ url_for('main.delete_register_item', item_id=i.id) }}">
-          <button class="link" title="Delete">✕</button></form></td></tr>
-    {% else %}<tr><td colspan="9">No {{ kind }}s logged yet.</td></tr>{% endfor %}
+          <button class="link" title="{{ _('Delete') }}">✕</button></form></td></tr>
+    {% else %}<tr><td colspan="9">{{ _("No issues logged yet.") if is_issue else _("No risks logged yet.") }}</td></tr>{% endfor %}
     </tbody>
   </table>
-  <h3>Log {{ 'an' if kind == 'issue' else 'a' }} {{ kind }}</h3>
+  <h3>{{ _("Log an issue") if is_issue else _("Log a risk") }}</h3>
   <form method="post" class="inline-form">
     <input type="hidden" name="form" value="add">
-    <input name="title" placeholder="Title" required>
-    <input name="description" placeholder="Description">
-    <input name="owner" placeholder="Owner">
-    {% if kind == "risk" %}<label>Probability 1-5 <input type="number" name="probability" min="1" max="5"></label>{% endif %}
-    <label>Impact 1-5 <input type="number" name="impact" min="1" max="5"></label>
-    <select name="status"><option>Open</option><option>In progress</option><option>Closed</option></select>
-    <input name="response" placeholder="Response / action">
-    <button>Add</button>
+    <input name="title" placeholder="{{ _('Title') }}" required>
+    <input name="description" placeholder="{{ _('Description') }}">
+    <input name="owner" placeholder="{{ _('Owner') }}">
+    {% if not is_issue %}<label>{{ _("Probability 1-5") }} <input type="number" name="probability" min="1" max="5"></label>{% endif %}
+    <label>{{ _("Impact 1-5") }} <input type="number" name="impact" min="1" max="5"></label>
+    <select name="status">{% for s in ["Open", "In progress", "Closed"] %}<option value="{{ s }}">{{ s|term }}</option>{% endfor %}</select>
+    <input name="response" placeholder="{{ _('Response / action') }}">
+    <button>{{ _("Add") }}</button>
   </form>
 </section>
 
 <!-- Block 2: Claude guided resolution -->
 <section class="block">
-  <h2>Claude guided {{ "issue resolution" if kind == "issue" else "risk management" }}{% if not can('claude') %} <span class="pro-tag">PRO</span>{% endif %}</h2>
+  <h2>{{ _("Claude guided issue resolution") if is_issue else _("Claude guided risk management") }}{% if not can('claude') %} <span class="pro-tag">PRO</span>{% endif %}</h2>
   {% if can('claude') %}
   <form method="post">
     <input type="hidden" name="form" value="ask">
     <select name="item_id">
-      <option value="">(general question)</option>
+      <option value="">{{ _("(general question)") }}</option>
       {% for i in items %}<option value="{{ i.id }}">#{{ i.id }} {{ i.title }}</option>{% endfor %}
     </select>
-    <textarea name="question" rows="3" required placeholder="What do you need help with?">{{ question or "" }}</textarea>
-    <button>Ask Claude</button>
-    <span class="uses-left">{{ uses_left('questions') }} question{{ '' if uses_left('questions') == 1 else 's' }} left this month</span>
+    <textarea name="question" rows="3" required placeholder="{{ _('What do you need help with?') }}">{{ question or "" }}</textarea>
+    <button>{{ _("Ask Claude") }}</button>
+    <span class="uses-left">{{ ngettext("%(num)d question left this month", "%(num)d questions left this month", uses_left('questions')) }}</span>
   </form>
   {% if answer %}<div class="answer">{{ answer }}</div>{% endif %}
   {% else %}
-  <p class="locked-note">Claude coaching is part of the Pro and Premium plans.
-    <a class="button small" href="{{ url_for('main.upgrade', plan_key='pro') }}">See plans</a></p>
+  <p class="locked-note">{{ _("Claude coaching is part of the Pro and Premium plans.") }}
+    <a class="button small" href="{{ url_for('main.upgrade', plan_key='pro') }}">{{ _("See plans") }}</a></p>
   {% endif %}
 </section>
 {% endblock %}

@@ -50,7 +50,9 @@ def create_app(test_config=None):
 
     from .auth import init_auth
     from .billing import init_billing
+    from .i18n import init_i18n
     from .routes import bp
+    init_i18n(app)
     init_auth(app)
     init_billing(app)
     app.register_blueprint(bp)
@@ -77,6 +79,7 @@ NEW_COLUMNS = [
     ("user", "plan_cancels", "BOOLEAN DEFAULT 0"),
     ("user", "stripe_customer_id", "VARCHAR(64)"),
     ("user", "stripe_subscription_id", "VARCHAR(64)"),
+    ("user", "locale", "VARCHAR(5)"),
 ] + [(table, "user_id", "INTEGER REFERENCES user(id)") for table in
      ("work_item", "baseline", "finance_settings", "cost_line", "owner_rate", "expense",
       "stakeholder", "register_item")]

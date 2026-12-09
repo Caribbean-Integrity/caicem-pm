@@ -1,21 +1,21 @@
 {% extends "base.html" %}
-{% block title %}Forgot password · Caicem PM{% endblock %}
+{% block title %}{{ _("Forgot password") }} · Caicem PM{% endblock %}
 {% block content %}
 <section class="auth-page">
   <div class="login-card">
-    <h2>Forgot your password?</h2>
+    <h2>{{ _("Forgot your password?") }}</h2>
     {% if sent %}
-    <p class="card-text">If there's a Caicem PM account for <strong>{{ email }}</strong>, we've emailed it a link to choose a new password.</p>
-    <p class="help">The link works once, for 1 hour. Nothing arrived after a few minutes? Check your spam folder, or try again below.</p>
+    <p class="card-text">{{ _("If there's a Caicem PM account for %(email)s, we've emailed it a link to choose a new password.", email=("<strong>%s</strong>"|format(email))|safe) }}</p>
+    <p class="help">{{ _("The link works once, for 1 hour. Nothing arrived after a few minutes? Check your spam folder, or try again below.") }}</p>
     {% else %}
-    <p class="card-text">Enter the email you signed up with and we'll send you a link to choose a new password.</p>
+    <p class="card-text">{{ _("Enter the email you signed up with and we'll send you a link to choose a new password.") }}</p>
     {% endif %}
     <form method="post">
-      <label for="forgot-email">Email</label>
-      <input id="forgot-email" type="email" name="email" autocomplete="email" required value="{{ email }}" placeholder="you@company.com">
-      <button class="wide">{{ "Send again" if sent else "Send reset link" }}</button>
+      <label for="forgot-email">{{ _("Email") }}</label>
+      <input id="forgot-email" type="email" name="email" autocomplete="email" required value="{{ email }}" placeholder="{{ _('you@company.com') }}">
+      <button class="wide">{{ _("Send again") if sent else _("Send reset link") }}</button>
     </form>
-    <p class="login-links">Remembered it? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+    <p class="login-links">{{ _("Remembered it?") }} <a href="{{ url_for('auth.login') }}">{{ _("Log in") }}</a></p>
   </div>
 </section>
 {% endblock %}

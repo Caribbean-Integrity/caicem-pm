@@ -17,8 +17,10 @@ from functools import wraps
 import stripe
 from flask import (Blueprint, current_app, flash, jsonify, redirect, render_template, request,
                    url_for)
+from flask_babel import gettext as _, lazy_gettext as _l
 from flask_login import current_user, login_required
 
+from .i18n import current_language, fdate
 from .models import UsageMonth, User, db
 
 bp = Blueprint("billing", __name__)
@@ -26,33 +28,33 @@ bp = Blueprint("billing", __name__)
 # Pricing lives here (also shown on the Home and upgrade pages) so it can be changed in one place.
 # "limits" = Claude uses per month. Free has none, so a free user never costs us anything.
 PLANS = {
-    "free": {"name": "Free", "price": "0", "period": "forever",
-             "blurb": "Organise your projects by hand, at no cost.",
+    "free": {"name": _l("Free"), "price": "0", "period": _l("forever"),
+             "blurb": _l("Organise your projects by hand, at no cost."),
              "limits": {"plans": 0, "questions": 0},
-             "includes": ["Project Plans with live progress bars", "Issue and Risk registers",
-                          "Stakeholder power / interest grid"]},
-    "pro": {"name": "Pro", "price": "4.99", "period": "per month",
-            "blurb": "Let Claude draft plans and coach you through people, issues and risks.",
+             "includes": [_l("Project Plans with live progress bars"), _l("Issue and Risk registers"),
+                          _l("Stakeholder power / interest grid")]},
+    "pro": {"name": "Pro", "price": "4.99", "period": _l("per month"),
+            "blurb": _l("Let Claude draft plans and coach you through people, issues and risks."),
             "limits": {"plans": 10, "questions": 200},
-            "includes": ["Everything in Free", "Generate Plan with Claude: 10 plans a month",
-                         "Claude coaches: 200 questions a month", "People, issue & risk guidance"]},
-    "premium": {"name": "Premium", "price": "9.99", "period": "per month",
-                "blurb": "See your project's value, keep every dollar in check and track the baseline.",
+            "includes": [_l("Everything in Free"), _l("Generate Plan with Claude: 10 plans a month"),
+                         _l("Claude coaches: 200 questions a month"), _l("People, issue & risk guidance")]},
+    "premium": {"name": "Premium", "price": "9.99", "period": _l("per month"),
+                "blurb": _l("See your project's value, keep every dollar in check and track the baseline."),
                 "limits": {"plans": 30, "questions": 300},
-                "includes": ["Everything in Pro, with higher limits:", "Generate Plan: 30 plans a month",
-                             "Claude coaches: 300 questions a month", "Finance: ROI, payback & valuation",
-                             "Cost per day by owner & expense log", "Budget burndown & earned value",
-                             "Baselines: planned vs actual variances", "PDF reports"]},
+                "includes": [_l("Everything in Pro, with higher limits:"), _l("Generate Plan: 30 plans a month"),
+                             _l("Claude coaches: 300 questions a month"), _l("Finance: ROI, payback & valuation"),
+                             _l("Cost per day by owner & expense log"), _l("Budget burndown & earned value"),
+                             _l("Baselines: planned vs actual variances"), _l("PDF reports")]},
 }
 
 # Which plans unlock each feature, and what to call it in messages.
 FEATURES = {
     "claude": (("pro", "premium"), "Claude"),
-    "finance": (("premium",), "Finance"),
-    "baselines": (("premium",), "Baselines"),
-    "pdf": (("premium",), "PDF reports"),
+    "finance": (("premium",), _l("Finance")),
+    "baselines": (("premium",), _l("Baselines")),
+    "pdf": (("premium",), _l("PDF reports")),
 }
-LIMIT_WORDS = {"plans": "Generate Plan uses", "questions": "Claude coach questions"}
+LIMIT_WORDS = {"plans": _l("Generate Plan uses"), "questions": _l("Claude coach questions")}
 # Stripe statuses that still count as paid. past_due = a payment failed and Stripe is retrying.
 PAID_STATUSES = {"active", "trialing", "past_due"}
 
@@ -120,14 +122,14 @@ def _next_month_start(today=None):
 def claude_blocked(user, kind):
     """Why this account can't use Claude right now, or None if it can. kind: plans | questions."""
     if not can(user, "claude"):
-        return "Claude is part of the Pro and Premium plans."
+        return _("Claude is part of the Pro and Premium plans.")
     if uses_left(user, kind) <= 0:
         key = plan_key(user)
         limit = PLANS[key]["limits"][kind]
-        msg = (f"You've used all {limit} {LIMIT_WORDS[kind]} for this month. "
-               f"They reset on {_next_month_start():%B} 1.")
+        msg = _("You've used all %(limit)d %(what)s for this month. They reset on %(date)s.",
+                limit=limit, what=LIMIT_WORDS[kind], date=fdate(_next_month_start(), "month_day"))
         if key == "pro":
-            msg += f" Premium gives you {PLANS['premium']['limits'][kind]} a month."
+            msg += " " + _("Premium gives you %(n)d a month.", n=PLANS["premium"]["limits"][kind])
         return msg
     return None
 
@@ -142,8 +144,9 @@ def requires(feature):
             if not can(current_user, feature):
                 target = url_for("main.upgrade", plan_key=plans[0])
                 if request.is_json or request.method not in ("GET", "POST"):
-                    return {"error": f"{label} is part of {PLANS[plans[0]]['name']}.", "upgrade": target}, 402
-                flash(f"{label} is part of the {PLANS[plans[0]]['name']} plan.")
+                    return {"error": _("%(feature)s is part of %(plan)s.", feature=label, plan=PLANS[plans[0]]["name"]),
+                            "upgrade": target}, 402
+                flash(_("%(feature)s is part of the %(plan)s plan.", feature=label, plan=PLANS[plans[0]]["name"]))
                 return redirect(target)
             return view(*args, **kwargs)
         return inner
@@ -163,6 +166,11 @@ def _stripe():
 
 def _plain(obj):
     return obj.to_dict() if hasattr(obj, "to_dict") else obj
+
+
+def _stripe_locale():
+    """Stripe's pages in the site's language: Latin American Spanish, or the browser's choice."""
+    return "es-419" if current_language() == "es" else "auto"
 
 
 def _plan_for_price(price_id):
@@ -220,7 +228,7 @@ def checkout(plan_key_):
     if plan_key_ not in ("pro", "premium"):
         return redirect(url_for("main.home", _anchor="plans"))
     if not stripe_ready():
-        flash("Payments aren't set up yet: add the Stripe keys to the .env file (see README.md).")
+        flash(_("Payments aren't set up yet: add the Stripe keys to the .env file (see README.md)."))
         return redirect(url_for("main.upgrade", plan_key=plan_key_))
     user = current_user
     # Already paying: switching plans or cancelling happens in Stripe's billing portal.
@@ -235,6 +243,7 @@ def checkout(plan_key_):
         metadata=meta,
         subscription_data={"metadata": meta},
         allow_promotion_codes=True,
+        locale=_stripe_locale(),
         success_url=_link("billing.success") + "?session_id={CHECKOUT_SESSION_ID}",
         cancel_url=_link("main.upgrade", plan_key=plan_key_),
     )
@@ -246,7 +255,7 @@ def checkout(plan_key_):
         session = _stripe().checkout.Session.create(**params)
     except stripe.StripeError:
         current_app.logger.exception("Stripe checkout failed")
-        flash("We couldn't open the secure payment page. Please try again in a minute.")
+        flash(_("We couldn't open the secure payment page. Please try again in a minute."))
         return redirect(url_for("main.upgrade", plan_key=plan_key_))
     return redirect(session.url, 303)
 
@@ -264,9 +273,9 @@ def success():
             apply_subscription(current_user, s["subscription"])
     key = plan_key(current_user)
     if key != "free":
-        flash(f"Welcome to {PLANS[key]['name']}! Thank you for subscribing.")
+        flash(_("Welcome to %(plan)s! Thank you for subscribing.", plan=PLANS[key]["name"]))
     else:
-        flash("Thanks! Your payment is being confirmed. This page will show your new plan in a moment.")
+        flash(_("Thanks! Your payment is being confirmed. This page will show your new plan in a moment."))
     return redirect(url_for("billing.account"))
 
 
@@ -274,14 +283,15 @@ def success():
 @login_required
 def portal():
     if not (stripe_ready() and current_user.stripe_customer_id):
-        flash("There's no billing to manage yet.")
+        flash(_("There's no billing to manage yet."))
         return redirect(url_for("billing.account"))
     try:
         session = _stripe().billing_portal.Session.create(customer=current_user.stripe_customer_id,
-                                                          return_url=_link("billing.account"))
+                                                          return_url=_link("billing.account"),
+                                                          locale=_stripe_locale())
     except stripe.StripeError:
         current_app.logger.exception("Stripe billing portal failed")
-        flash("We couldn't open the billing page. Please try again in a minute.")
+        flash(_("We couldn't open the billing page. Please try again in a minute."))
         return redirect(url_for("billing.account"))
     return redirect(session.url, 303)
 

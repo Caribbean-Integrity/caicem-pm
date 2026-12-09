@@ -1,3 +1,4 @@
+import os
 from datetime import date
 
 import pytest
@@ -793,7 +794,7 @@ def test_plan_report(client, monkeypatch):
     assert "/plans/report?baseline=none&amp;print=1" in page
     html = client.get("/plans/report").get_data(as_text=True)
     assert "Project status report" in html and "Prepared by Test PM" in html
-    assert "Draft scope" in html and 'class="tl-bar' in html and "Jan 04" in html
+    assert "Draft scope" in html and 'class="tl-bar' in html and "Jan 4" in html
     assert "Vendor late" in html and "Closed thing" not in html            # closed items are left out
     assert "window.print()" in client.get("/plans/report?print=1").get_data(as_text=True)
 
@@ -835,3 +836,118 @@ def test_claude_calls_print_their_cost(monkeypatch, capsys):
     monkeypatch.setattr(claude_client.anthropic, "Anthropic", lambda: fake)
     assert claude_client.ask_claude("people", "How do I handle a late reviewer?") == "Talk to them."
     assert "1,200 tokens in, 800 out, about $0.010" in capsys.readouterr().out
+
+
+# ---- Spanish (Puerto Rico) ----
+
+def test_every_spanish_line_is_translated():
+    """Each English line in the site has a Spanish version with the same %(placeholders)s."""
+    import re
+    from babel.messages.pofile import read_po
+    po = os.path.join(os.path.dirname(__file__), "..", "app", "translations", "es", "LC_MESSAGES", "messages.po")
+    catalog = read_po(open(po, "rb"))
+    holes = lambda s: sorted(set(re.findall(r"%\(\w+\)[sd]", s)))
+    problems = []
+    for m in catalog:
+        if not m.id:
+            continue
+        ids = m.id if isinstance(m.id, tuple) else (m.id,)
+        strings = m.string if isinstance(m.string, tuple) else (m.string,)
+        if not all(strings):
+            problems.append(f"missing: {ids[0]}")
+        elif any(holes(s) != holes(ids[-1]) for s in strings):
+            problems.append(f"placeholders differ: {ids[0]}")
+    assert not problems, problems
+
+
+def test_language_switch(client):
+    html = client.get("/plans").get_data(as_text=True)
+    assert '<html lang="en">' in html and "Project Plans" in html
+    r = client.get("/language/es?next=/plans")
+    assert r.status_code == 302 and r.headers["Location"].endswith("/plans")
+    html = client.get("/plans").get_data(as_text=True)
+    assert '<html lang="es">' in html and "Planes de proyecto" in html and "Guardar línea base" in html
+    client.get("/language/en?next=/plans")
+    assert "Project Plans" in client.get("/plans").get_data(as_text=True)
+
+
+def test_language_switch_only_goes_to_this_site(client):
+    assert client.get("/language/es?next=https://evil.example/").headers["Location"].endswith("/")
+    assert "evil" not in client.get("/language/es?next=//evil.example").headers["Location"]
+
+
+def test_language_is_remembered_on_the_account(tmp_path):
+    app = _make_app(tmp_path)
+    c = app.test_client()
+    _signup(c)
+    c.get("/language/es")
+    c2 = app.test_client()          # a new browser: logs in, gets Spanish without clicking
+    c2.post("/login", data={"email": "pm@example.com", "password": "correct horse"})
+    assert "Planes de proyecto" in c2.get("/plans").get_data(as_text=True)
+
+
+def test_browser_language_picks_spanish(anon):
+    html = anon.get("/", headers={"Accept-Language": "es-PR,es;q=0.9"}).get_data(as_text=True)
+    assert "Escoge tu plan" in html and "Iniciar sesión" in html
+
+
+def test_every_page_renders_in_spanish(client):
+    client.get("/language/es")
+    for path in ["/", "/plans", "/finance", "/resources", "/issues", "/risks", "/account/plan",
+                 "/upgrade/pro", "/plans/report", "/finance/report"]:
+        r = client.get(path)
+        assert r.status_code == 200, path
+        assert '<html lang="es">' in r.get_data(as_text=True), path
+    client.post("/logout")
+    for path in ["/login", "/signup", "/forgot-password"]:
+        assert client.get(path).status_code == 200, path
+
+
+def test_spanish_dates_and_statuses(client):
+    client.post("/plans/add")
+    with client.application.app_context():
+        from app.models import WorkItem, db
+        item = WorkItem.query.first()
+        item.start, item.finish, item.status = date(2027, 1, 4), date(2027, 3, 15), "In Progress"
+        db.session.commit()
+    client.get("/language/es")
+    html = client.get("/plans").get_data(as_text=True)
+    assert "15 mar 2027" in html and ">En progreso<" in html and 'value="In Progress"' in html
+
+
+def test_fdate_formats_by_language(client):
+    from app.i18n import fdate
+    with client.application.test_request_context():
+        assert fdate(date(2027, 3, 15), "long") == "March 15, 2027"
+    with client.application.test_request_context(headers={"Accept-Language": "es"}):
+        assert fdate(date(2027, 3, 15), "long") == "15 de marzo de 2027"
+        assert fdate("2027-03-15", "day") == "15 mar"
+
+
+def test_claude_answers_in_spanish(client, monkeypatch):
+    from app import claude_client
+    seen = []
+    monkeypatch.setattr(claude_client, "_send", lambda model, **kw: seen.append(kw["system"]) or "Habla con ellos.")
+    client.get("/language/es")
+    with client.application.test_request_context(headers={"Accept-Language": "es"}):
+        claude_client.ask_claude("people", "¿Cómo manejo a un revisor que llega tarde?")
+    assert "Puerto Rico" in str(seen[-1])
+    with client.application.test_request_context():
+        claude_client.ask_claude("people", "How do I handle a late reviewer?")
+    assert "Puerto Rico" not in str(seen[-1])
+
+
+def test_stripe_checkout_in_spanish(free, monkeypatch):
+    import stripe
+    seen = {}
+    monkeypatch.setattr(stripe.checkout.Session, "create",
+                        lambda **kw: seen.update(kw) or _Obj(url="https://checkout.stripe.com/c/pay/cs_test_1"))
+    free.get("/language/es")
+    free.post("/billing/checkout/pro")
+    assert seen["locale"] == "es-419"
+
+
+def test_flash_messages_in_spanish(anon):
+    anon.get("/language/es")
+    r = anon.post("/login", data={"email": "nobody@example.com", "password": "wrong"})
+    assert "El correo o la contraseña no son correctos" in r.get_data(as_text=True)

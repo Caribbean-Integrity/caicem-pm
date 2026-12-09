@@ -8,6 +8,7 @@ from types import SimpleNamespace
 
 from .finance import compute_finance
 from .models import Baseline, BaselineItem, CostLine, FinanceSettings, OwnerRate, WorkItem, db, leaf_items
+from .i18n import tr as _l
 
 
 def save_baseline(user, reason=""):
@@ -105,12 +106,12 @@ def finance_variance(base, now):
 
     b_roi, n_roi = base["roi"], now["roi"]
     return [
-        row("Total budget (BAC)", base["bac"], now["bac"], "money", "lower"),
-        row("Initial incurred costs", base["initial"], now["initial"], "money", "lower"),
-        row("Task costs (owner rate × days)", base["labour"], now["labour"], "money", "lower"),
-        row("Expected benefits", b_roi["benefits"], n_roi["benefits"], "money", "higher"),
-        row("Net benefit", b_roi["net"], n_roi["net"], "money", "higher"),
-        row("Return on investment", b_roi["roi_pct"], n_roi["roi_pct"], "pct", "higher"),
-        row("Value today (NPV)", b_roi["npv"], n_roi["npv"], "money", "higher"),
-        row("Payback period", b_roi["payback_months"], n_roi["payback_months"], "months", "lower"),
+        row(_l("Total budget (BAC)"), base["bac"], now["bac"], "money", "lower"),
+        row(_l("Initial incurred costs"), base["initial"], now["initial"], "money", "lower"),
+        row(_l("Task costs (owner rate × days)"), base["labour"], now["labour"], "money", "lower"),
+        row(_l("Expected benefits"), b_roi["benefits"], n_roi["benefits"], "money", "higher"),
+        row(_l("Net benefit"), b_roi["net"], n_roi["net"], "money", "higher"),
+        row(_l("Return on investment"), b_roi["roi_pct"], n_roi["roi_pct"], "pct", "higher"),
+        row(_l("Value today (NPV)"), b_roi["npv"], n_roi["npv"], "money", "higher"),
+        row(_l("Payback period"), b_roi["payback_months"], n_roi["payback_months"], "months", "lower"),
     ]

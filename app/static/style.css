@@ -351,3 +351,10 @@ main:has(.sheet.with-baseline) { max-width: 1400px; }
 .usage-bar { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; }
 .usage-bar span { display: block; height: 100%; background: var(--logo-gold, #efbf04); }
 @media (max-width: 720px) { .account-plan { grid-template-columns: 1fr; gap: 1.5rem; } }
+
+/* EN | ES language switch in the header */
+.lang-switch { display: flex; align-items: center; gap: 0.15rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; }
+.lang-switch > * { padding: 0.15rem 0.35rem; border-radius: 4px; }
+.lang-switch span[aria-current] { background: #efbf04; color: #1d1828; }
+.lang-switch a { color: var(--muted); }
+.lang-switch a:hover { color: var(--header-text); text-decoration: underline; }

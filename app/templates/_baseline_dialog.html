@@ -2,15 +2,15 @@
 <dialog id="baseline-dialog" class="dialog">
   <form method="post" action="{{ url_for('main.save_plan_baseline') }}">
     <input type="hidden" name="next" value="{{ baseline_page }}">
-    <h2>Save Baseline {{ baselines|length }}</h2>
-    <p>This freezes today's plan dates, budget, owner daily rates and expected benefits. From then on, Project Plans and Finance show how far things have moved from the baseline.</p>
-    <label for="baseline-reason">Reason or approval (optional)</label>
+    <h2>{{ _("Save Baseline %(n)d", n=baselines|length) }}</h2>
+    <p>{{ _("This freezes today's plan dates, budget, owner daily rates and expected benefits. From then on, Project Plans and Finance show how far things have moved from the baseline.") }}</p>
+    <label for="baseline-reason">{{ _("Reason or approval (optional)") }}</label>
     <input id="baseline-reason" name="reason" maxlength="300"
-      placeholder="{{ 'e.g. Plan approved by sponsor' if not baselines else 'e.g. Change request #4: client added phase 2' }}">
-    {% if baselines %}<p class="hint">Earlier baselines are kept. You can compare with any of them from the drop-down.</p>{% endif %}
+      placeholder="{{ _('e.g. Plan approved by sponsor') if not baselines else _('e.g. Change request #4: client added phase 2') }}">
+    {% if baselines %}<p class="hint">{{ _("Earlier baselines are kept. You can compare with any of them from the drop-down.") }}</p>{% endif %}
     <div class="dialog-actions">
-      <button type="button" class="secondary" id="baseline-cancel">Cancel</button>
-      <button>Save baseline</button>
+      <button type="button" class="secondary" id="baseline-cancel">{{ _("Cancel") }}</button>
+      <button>{{ _("Save baseline") }}</button>
     </div>
   </form>
 </dialog>

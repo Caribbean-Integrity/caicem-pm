@@ -1,17 +1,17 @@
 {# "Compare with" drop-down and "Save baseline" button, shared by Project Plans and Finance. #}
 {% if baselines %}
-<label class="compare-label" for="compare-baseline">Compare with</label>
+<label class="compare-label" for="compare-baseline">{{ _("Compare with") }}</label>
 <select id="compare-baseline" class="compare-select">
   {% for b in baselines %}
-  <option value="{{ b.id }}" {{ 'selected' if current_baseline and current_baseline.id == b.id }}>{{ b.label }} · {{ b.created_at.strftime("%b %d, %Y") }}</option>
+  <option value="{{ b.id }}" {{ 'selected' if current_baseline and current_baseline.id == b.id }}>{{ b.label }} · {{ b.created_at|fdate }}</option>
   {% endfor %}
-  <option value="none" {{ 'selected' if not current_baseline }}>No baseline</option>
+  <option value="none" {{ 'selected' if not current_baseline }}>{{ _("No baseline") }}</option>
 </select>
 {% endif %}
 {% if can('baselines') %}
-<button type="button" class="secondary" id="open-baseline" title="Freeze today's plan dates and budget to track variances">
-  Save baseline</button>
+<button type="button" class="secondary" id="open-baseline" title="{{ _("Freeze today's plan dates and budget to track variances") }}">
+  {{ _("Save baseline") }}</button>
 {% else %}
-<a class="button secondary" href="{{ url_for('main.upgrade', plan_key='premium') }}" title="Baselines are part of Premium">
-  Save baseline<span class="pro-tag">PREMIUM</span></a>
+<a class="button secondary" href="{{ url_for('main.upgrade', plan_key='premium') }}" title="{{ _('Baselines are part of Premium') }}">
+  {{ _("Save baseline") }}<span class="pro-tag">PREMIUM</span></a>
 {% endif %}

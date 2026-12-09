@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ plan.name }} · Caicem PM{% endblock %}
-{% set eyebrow = "Caicem PM · Upgrade" %}{% set page_title = "Get " ~ plan.name %}
+{% set eyebrow = "Caicem PM · " ~ _("Upgrade") %}{% set page_title = _("Get %(plan)s", plan=plan.name) %}
 {% block content %}
 <section class="block upgrade">
   <div class="upgrade-summary">
@@ -9,29 +9,28 @@
     <ul>{% for i in plan.includes %}<li>{{ i }}</li>{% endfor %}</ul>
   </div>
   <div class="upgrade-pay">
-    <h2>Payment</h2>
+    <h2>{{ _("Payment") }}</h2>
     {% if not current_user.is_authenticated %}
-    <p>Create your free account first, then subscribe in one step. Your projects stay with your account.</p>
-    <a class="button wide" href="{{ url_for('auth.signup', next=request.path) }}">Create account to continue</a>
-    <p class="help">Already have one? <a href="{{ url_for('auth.login', next=request.path) }}">Log in</a></p>
+    <p>{{ _("Create your free account first, then subscribe in one step. Your projects stay with your account.") }}</p>
+    <a class="button wide" href="{{ url_for('auth.signup', next=request.path) }}">{{ _("Create account to continue") }}</a>
+    <p class="help">{{ _("Already have one?") }} <a href="{{ url_for('auth.login', next=request.path) }}">{{ _("Log in") }}</a></p>
     {% elif my_plan == key %}
-    <p>You're on <strong>{{ plan.name }}</strong>. Thank you!</p>
-    <a class="button wide" href="{{ url_for('billing.account') }}">See your plan and usage</a>
+    <p>{{ _("You're on %(plan)s. Thank you!", plan=("<strong>%s</strong>"|format(plan.name))|safe) }}</p>
+    <a class="button wide" href="{{ url_for('billing.account') }}">{{ _("See your plan and usage") }}</a>
     {% elif my_plan != 'free' and current_user.stripe_customer_id %}
-    <p>You're on <strong>{{ my_plan|title }}</strong>. Switch plans in the billing page: Stripe works out the
-      difference for the days left in this month.</p>
-    <form method="post" action="{{ url_for('billing.portal') }}"><button class="wide">Switch to {{ plan.name }}</button></form>
+    <p>{{ _("You're on %(plan)s. Switch plans in the billing page: Stripe works out the difference for the days left in this month.", plan=("<strong>%s</strong>"|format(my_plan|title))|safe) }}</p>
+    <form method="post" action="{{ url_for('billing.portal') }}"><button class="wide">{{ _("Switch to %(plan)s", plan=plan.name) }}</button></form>
     {% elif stripe_ready %}
-    <p>You'll pay on Stripe's secure page: we never see your card number. Cancel any time from your plan page.</p>
+    <p>{{ _("You'll pay on Stripe's secure page: we never see your card number. Cancel any time from your plan page.") }}</p>
     <form method="post" action="{{ url_for('billing.checkout', plan_key_=key) }}">
-      <button class="wide">Continue to secure payment</button>
+      <button class="wide">{{ _("Continue to secure payment") }}</button>
     </form>
-    <p class="help secure">🔒 Payments by Stripe · ${{ plan.price }} {{ plan.period }}, renews automatically</p>
+    <p class="help secure">🔒 {{ _("Payments by Stripe · $%(price)s %(period)s, renews automatically", price=plan.price, period=plan.period) }}</p>
     {% else %}
-    <p>Secure card payment is being set up. You'll be able to subscribe here very soon, and cancel any time.</p>
-    <button type="button" class="wide locked" disabled>Continue to secure payment</button>
+    <p>{{ _("Secure card payment is being set up. You'll be able to subscribe here very soon, and cancel any time.") }}</p>
+    <button type="button" class="wide locked" disabled>{{ _("Continue to secure payment") }}</button>
     {% endif %}
-    <p class="help"><a href="{{ url_for('main.home', _anchor='plans') }}">← Back to plans</a></p>
+    <p class="help"><a href="{{ url_for('main.home', _anchor='plans') }}">← {{ _("Back to plans") }}</a></p>
   </div>
 </section>
 {% endblock %}

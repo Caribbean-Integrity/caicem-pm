@@ -22,8 +22,11 @@ caicem-pm/
 │   ├── routes.py           one function per page
 │   ├── finance.py          ROI, valuation, cost per owner, burndown and earned value maths
 │   ├── claude_client.py    every Claude call + the coach prompts for each page
+│   ├── i18n.py             languages: the EN | ES switch and date formats
+│   ├── translations/es/    the Spanish text (messages.po)
 │   ├── templates/          the HTML for each page (one file per page, blocks marked)
 │   └── static/style.css    colours and layout
+├── babel.cfg               tells pybabel where to find text to translate
 ├── tests/test_app.py       automatic checks
 └── docs/ROADMAP.md         what's built, what's next
 ```
@@ -159,3 +162,29 @@ for the latest state each time you open it.
 
 **Going live:** switch the dashboard out of test mode, create the two products again and put the
 live keys (`sk_live_...`) and live price IDs in the live site's `.env`.
+
+## Languages (English and Spanish)
+
+The site speaks English and Puerto Rico Spanish. Visitors switch with **EN | ES** in the
+header; the choice is saved on their account. First-time visitors get their browser's language.
+In Spanish, Claude answers in Spanish, Stripe's payment page opens in Spanish, and dates read
+"15 de marzo de 2027".
+
+**Fix or improve a Spanish sentence:** open `app/translations/es/LC_MESSAGES/messages.po`, find the
+English line (`msgid`), change the Spanish under it (`msgstr`), keep every `%(name)s` exactly as is,
+save and restart the site. The book quotes in that file are marked "Book quote: draft translation":
+please review those.
+
+**After adding or changing English text in a page**, wrap it like `{{ _("New text") }}` (in Python:
+`_("New text")`), then refresh the Spanish file:
+
+```bash
+pybabel extract -F babel.cfg -k _l -k N_ -k tr -k ngettext:1,2 --no-location --sort-output -o app/translations/messages.pot .
+```
+
+```bash
+pybabel update -i app/translations/messages.pot -d app/translations --no-location
+```
+
+New lines appear in `messages.po` with an empty `msgstr ""`: fill them in. The test
+`test_every_spanish_line_is_translated` fails until every line has its Spanish version.

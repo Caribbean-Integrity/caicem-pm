@@ -5,13 +5,18 @@ function drawBurndown(figure, series, opts) {
   const tip = figure.querySelector(".chart-tip");
   const PLANNED = "#5f4fa0", ACTUAL = "#b8860b", INK = "#1d1828", MUTED = "#6a6474", GRID = "#ebe7dc";
   const cur = opts.currency || "$";
-  const money = v => (v < 0 ? "-" : "") + cur + Math.abs(Math.round(v)).toLocaleString();
+  // Words and date style come from the page, so the chart follows the visitor's language.
+  const WORDS = Object.assign({today: "Today", planned: "Planned", actual: "Actual",
+    planned_remaining: "Planned remaining", actual_remaining: "Actual remaining",
+    work_remaining: "Work remaining", chart: "Planned versus actual budget remaining over time"}, opts.words || {});
+  const locale = opts.locale || undefined;
+  const money = v => (v < 0 ? "-" : "") + cur + Math.abs(Math.round(v)).toLocaleString("en-US");
   const short = v => {
     const a = Math.abs(v);
     const s = a >= 1e6 ? (a / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : a >= 1e3 ? Math.round(a / 1e3) + "k" : Math.round(a);
     return (v < 0 ? "-" : "") + cur + s;
   };
-  const fmtDate = iso => new Date(iso + "T00:00:00").toLocaleDateString(undefined, {month: "short", day: "numeric"});
+  const fmtDate = iso => new Date(iso + "T00:00:00").toLocaleDateString(locale, {month: "short", day: "numeric"});
   const NS = "http://www.w3.org/2000/svg";
   const el = (tag, attrs, parent) => {
     const n = document.createElementNS(NS, tag);
@@ -34,7 +39,7 @@ function drawBurndown(figure, series, opts) {
     const y = v => m.top + (1 - (v - lo) / (hi - lo)) * ih;
 
     const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img",
-      "aria-label": "Planned versus actual budget remaining over time"}, area);
+      "aria-label": WORDS.chart}, area);
 
     // Grid and y-axis labels (4 steps)
     for (let k = 0; k <= 4; k++) {
@@ -55,7 +60,7 @@ function drawBurndown(figure, series, opts) {
     if (todayIdx >= 0) {
       el("line", {x1: x(todayIdx), x2: x(todayIdx), y1: m.top, y2: m.top + ih, stroke: MUTED,
         "stroke-width": 1, "stroke-dasharray": "2 3"}, svg);
-      el("text", {x: x(todayIdx) + 4, y: m.top + 10, "font-size": 11, fill: MUTED}, svg).textContent = "Today";
+      el("text", {x: x(todayIdx) + 4, y: m.top + 10, "font-size": 11, fill: MUTED}, svg).textContent = WORDS.today;
     }
 
     const path = key => series.map((p, i) => p[key] === null ? null : `${x(i)},${y(p[key])}`)
@@ -67,10 +72,10 @@ function drawBurndown(figure, series, opts) {
     // Direct labels at the line ends (wide screens only; the legend covers narrow ones)
     const lastActual = series.map((p, i) => [p, i]).filter(([p]) => p.actual !== null).pop();
     if (m.right > 100) {
-      el("text", {x: x(n) + 8, y: y(series[n].planned) + 4, "font-size": 12, fill: INK}, svg).textContent = "Planned";
+      el("text", {x: x(n) + 8, y: y(series[n].planned) + 4, "font-size": 12, fill: INK}, svg).textContent = WORDS.planned;
       if (lastActual) {
         el("text", {x: x(lastActual[1]) + 8, y: y(lastActual[0].actual) + (lastActual[1] === n ? 18 : 4),
-          "font-size": 12, fill: INK}, svg).textContent = "Actual " + short(lastActual[0].actual);
+          "font-size": 12, fill: INK}, svg).textContent = WORDS.actual + " " + short(lastActual[0].actual);
       }
     }
 
@@ -97,9 +102,9 @@ function drawBurndown(figure, series, opts) {
       else dotA.setAttribute("opacity", 0);
       tip.hidden = false;
       tip.innerHTML = `<strong>${fmtDate(p.date)}</strong>` +
-        `<span><i style="background:${PLANNED}"></i>Planned remaining ${money(p.planned)}</span>` +
-        (p.actual !== null ? `<span><i style="background:${ACTUAL}"></i>Actual remaining ${money(p.actual)}</span>` : "") +
-        (i === todayIdx ? `<span><i style="background:${INK}"></i>Work remaining ${money(opts.workRemaining)}</span>` : "");
+        `<span><i style="background:${PLANNED}"></i>${WORDS.planned_remaining} ${money(p.planned)}</span>` +
+        (p.actual !== null ? `<span><i style="background:${ACTUAL}"></i>${WORDS.actual_remaining} ${money(p.actual)}</span>` : "") +
+        (i === todayIdx ? `<span><i style="background:${INK}"></i>${WORDS.work_remaining} ${money(opts.workRemaining)}</span>` : "");
       const left = (x(i) / W) * box.width;
       tip.style.left = Math.min(box.width - tip.offsetWidth - 4, Math.max(4, left + 12)) + "px";
     };

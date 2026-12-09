@@ -1,14 +1,14 @@
 {% extends "base.html" %}
-{% block title %}Project Plans · Caicem PM{% endblock %}
-{% set eyebrow = "Caicem PM · Master of Time" %}{% set page_title = "Project Plans" %}
+{% block title %}{{ _("Project Plans") }} · Caicem PM{% endblock %}
+{% set eyebrow = "Caicem PM · " ~ _("Master of Time") %}{% set page_title = _("Project Plans") %}
 {% block head_actions %}
 <span class="save-state" id="save-state"></span>
 {% include "_baseline_controls.html" %}
 {% if can('pdf') %}
-<a class="button secondary" href="{{ url_for('main.plans_report', baseline=current_baseline.id if current_baseline else 'none', print=1) }}" target="_blank" rel="noopener" title="A status report to save as PDF or print">Print PDF</a>
+<a class="button secondary" href="{{ url_for('main.plans_report', baseline=current_baseline.id if current_baseline else 'none', print=1) }}" target="_blank" rel="noopener" title="{{ _('A status report to save as PDF or print') }}">{{ _("Print PDF") }}</a>
 {% else %}
-<a class="button secondary" href="{{ url_for('main.upgrade', plan_key='premium') }}" title="PDF reports are part of Premium">
-  Print PDF<span class="pro-tag">PREMIUM</span></a>
+<a class="button secondary" href="{{ url_for('main.upgrade', plan_key='premium') }}" title="{{ _('PDF reports are part of Premium') }}">
+  {{ _("Print PDF") }}<span class="pro-tag">PREMIUM</span></a>
 {% endif %}
 {% endblock %}
 
@@ -19,41 +19,41 @@
 <tr class="level-{{ item.level }}" data-id="{{ item.id }}">
   <td class="name-cell" ><div class="flex-cell" style="padding-left: {{ 0.25 + depth * 1.4 }}rem">
     <span class="level-tag">{{ item.level[0]|upper }}</span>
-    <input class="cell" data-field="name" value="{{ item.name }}" aria-label="Name">
-    {% if bl and item.id in bl.new_ids %}<span class="new-tag" title="Added after {{ bl.baseline.label }}">NEW</span>{% endif %}</div>
+    <input class="cell" data-field="name" value="{{ item.name }}" aria-label="{{ _('Name') }}">
+    {% if bl and item.id in bl.new_ids %}<span class="new-tag" title="{{ _('Added after %(baseline)s', baseline=bl.baseline.label) }}">{{ _("NEW") }}</span>{% endif %}</div>
   </td>
-  <td><input class="cell" type="date" data-field="start" value="{{ item.start or '' }}" aria-label="Start"></td>
-  <td><input class="cell" type="date" data-field="finish" value="{{ item.finish or '' }}" aria-label="Finish"></td>
+  <td><input class="cell" type="date" data-field="start" value="{{ item.start or '' }}" aria-label="{{ _('Start') }}"></td>
+  <td><input class="cell" type="date" data-field="finish" value="{{ item.finish or '' }}" aria-label="{{ _('Finish') }}"></td>
   {% if bl %}{% set b = bl.rows.get(item.id) %}
   <td class="baseline-cell" {% if b and b.finish %}data-baseline-finish="{{ b.finish }}"{% endif %}
-      title="{{ 'Baseline: ' ~ (b.start.strftime('%b %d') if b.start else '—') ~ ' → ' ~ (b.finish.strftime('%b %d, %Y') if b.finish else '—') if b else 'Not in ' ~ bl.baseline.label }}">
-    {{ b.finish.strftime("%b %d") if b and b.finish else "—" }}</td>
-  <td class="variance-cell">{% if b %}{{ variance(b.finish_var) }}{% else %}<span class="var none">New</span>{% endif %}</td>
+      title="{{ _('Baseline: %(start)s → %(finish)s', start=b.start|fdate('day') or '—', finish=b.finish|fdate('medium') or '—') if b else _('Not in %(baseline)s', baseline=bl.baseline.label) }}">
+    {{ b.finish|fdate("day") if b and b.finish else "—" }}</td>
+  <td class="variance-cell">{% if b %}{{ variance(b.finish_var) }}{% else %}<span class="var none">{{ _("New") }}</span>{% endif %}</td>
   {% endif %}
-  <td class="owner-cell"><input class="cell" data-field="owner" value="{{ item.owner or '' }}" placeholder="—" aria-label="Owner"></td>
+  <td class="owner-cell"><input class="cell" data-field="owner" value="{{ item.owner or '' }}" placeholder="—" aria-label="{{ _('Owner') }}"></td>
   <td class="progress-cell"><div class="flex-cell">
-    <div class="bar health-{{ item.health() }}" title="{{ 'Should be ' ~ expected ~ '% by today' if expected is not none else 'Add start and finish dates' }}">
+    <div class="bar health-{{ item.health() }}" title="{{ _('Should be %(pct)s%% by today', pct=expected) if expected is not none else _('Add start and finish dates') }}">
       <div class="fill" style="width: {{ item.percent_complete or 0 }}%"></div>
       <div class="marker" style="left: {{ expected or 0 }}%; {{ '' if expected is not none else 'display:none' }}"></div>
     </div>
     <input class="cell pct" type="number" min="0" max="100" data-field="percent_complete"
-           value="{{ item.percent_complete or 0 }}" aria-label="Completion %">%</div>
+           value="{{ item.percent_complete or 0 }}" aria-label="{{ _('Completion %%') }}">%</div>
   </td>
   <td>
-    <select class="cell status" data-field="status" aria-label="Status">
-      {% for s in statuses %}<option {{ 'selected' if s == item.status }}>{{ s }}</option>{% endfor %}
+    <select class="cell status" data-field="status" aria-label="{{ _('Status') }}">
+      {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == item.status }}>{{ s|term }}</option>{% endfor %}
     </select>
   </td>
   <td class="row-actions"><div class="flex-cell">
     {% if item.level != "subtask" %}
     <form method="post" action="{{ url_for('main.add_plan_row') }}">
       <input type="hidden" name="parent_id" value="{{ item.id }}">
-      <button class="link" title="Add {{ 'task' if item.level == 'milestone' else 'subtask' }} under this row">＋</button>
+      <button class="link" title="{{ _('Add task under this row') if item.level == 'milestone' else _('Add subtask under this row') }}">＋</button>
     </form>
     {% endif %}
     <form method="post" action="{{ url_for('main.delete_plan_row', item_id=item.id) }}"
-          onsubmit="return confirm('Delete this row{{ ' and everything under it' if item.children }}?')">
-      <button class="link" title="Delete row">✕</button>
+          onsubmit="return confirm({{ (_('Delete this row and everything under it?') if item.children else _('Delete this row?'))|tojson|forceescape }})">
+      <button class="link" title="{{ _('Delete row') }}">✕</button>
     </form></div>
   </td>
 </tr>
@@ -62,40 +62,40 @@
 
 {% block content %}
 {% if summary["items"] %}
-<div class="tiles" aria-label="Plan summary">
+<div class="tiles" aria-label="{{ _('Plan summary') }}">
   <div class="tile">
-    <div class="label">Overall progress</div>
+    <div class="label">{{ _("Overall progress") }}</div>
     <div class="value">{{ summary.progress }}<small>%</small></div>
     <div class="meter"><span style="width: {{ summary.progress }}%"></span></div>
   </div>
   <div class="tile">
-    <div class="label"><span class="dot good"></span>On track or done</div>
-    <div class="value">{{ summary.on_track }}<small> of {{ summary["items"] }}</small></div>
+    <div class="label"><span class="dot good"></span>{{ _("On track or done") }}</div>
+    <div class="value">{{ summary.on_track }}<small> {{ _("of %(total)d", total=summary["items"]) }}</small></div>
   </div>
   <div class="tile">
-    <div class="label"><span class="dot warn"></span>Slightly behind</div>
+    <div class="label"><span class="dot warn"></span>{{ _("Slightly behind") }}</div>
     <div class="value">{{ summary.at_risk }}</div>
   </div>
   <div class="tile">
-    <div class="label"><span class="dot bad"></span>Behind / late</div>
+    <div class="label"><span class="dot bad"></span>{{ _("Behind / late") }}</div>
     <div class="value">{{ summary.behind }}</div>
   </div>
   <div class="tile">
-    <div class="label">Planned finish</div>
-    <div class="value small-date">{{ summary.finish.strftime("%b %d, %Y") if summary.finish else "—" }}</div>
+    <div class="label">{{ _("Planned finish") }}</div>
+    <div class="value small-date">{{ summary.finish|fdate if summary.finish else "—" }}</div>
     {% if bl and bl.summary.baseline_finish %}
-    <div class="tile-note">{{ bl.baseline.label }}: {{ bl.summary.baseline_finish.strftime("%b %d, %Y") }}</div>
+    <div class="tile-note">{{ bl.baseline.label }}: {{ bl.summary.baseline_finish|fdate }}</div>
     {% endif %}
   </div>
   {% if bl %}
   <div class="tile">
-    <div class="label">Finish vs {{ bl.baseline.label }}</div>
+    <div class="label">{{ _("Finish vs %(baseline)s", baseline=bl.baseline.label) }}</div>
     <div class="value">{{ variance(bl.summary.finish_var) }}</div>
   </div>
   <div class="tile">
-    <div class="label">Tasks slipped</div>
-    <div class="value">{{ bl.summary.slipped }}<small> of {{ bl.summary.compared }}</small></div>
-    {% if bl.summary.ahead %}<div class="tile-note">{{ bl.summary.ahead }} ahead of baseline</div>{% endif %}
+    <div class="label">{{ _("Tasks slipped") }}</div>
+    <div class="value">{{ bl.summary.slipped }}<small> {{ _("of %(total)d", total=bl.summary.compared) }}</small></div>
+    {% if bl.summary.ahead %}<div class="tile-note">{{ ngettext("%(num)d ahead of baseline", "%(num)d ahead of baseline", bl.summary.ahead) }}</div>{% endif %}
   </div>
   {% endif %}
 </div>
@@ -106,11 +106,11 @@
   <div class="sheet-wrap">
     <table class="sheet{{ ' with-baseline' if bl }}">
       <thead>
-        <tr><th>Name</th><th>Start</th><th>Finish</th>{% if bl %}<th>Baseline</th><th>Variance</th>{% endif %}<th>Owner</th><th>Completion %</th><th>Status</th><th></th></tr>
+        <tr><th>{{ _("Name") }}</th><th>{{ _("Start") }}</th><th>{{ _("Finish") }}</th>{% if bl %}<th>{{ _("Baseline") }}</th><th>{{ _("Variance") }}</th>{% endif %}<th>{{ _("Owner") }}</th><th>{{ _("Completion %%") }}</th><th>{{ _("Status") }}</th><th></th></tr>
       </thead>
       <tbody>
         {% for m in milestones %}{{ row(m, 0) }}{% else %}
-        <tr><td colspan="{{ 9 if bl else 7 }}" class="empty">No plan yet. Click “Generate Plan” to have Claude draft one, or “Add milestone” to start from scratch.</td></tr>
+        <tr><td colspan="{{ 9 if bl else 7 }}" class="empty">{{ _("No plan yet. Click “Generate Plan” to have Claude draft one, or “Add milestone” to start from scratch.") }}</td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -119,66 +119,73 @@
   <div class="sheet-footer">
     <div class="footer-buttons">
       {% if can('claude') %}
-      <button type="button" id="open-generate">✨ Generate Plan</button>
+      <button type="button" id="open-generate">✨ {{ _("Generate Plan") }}</button>
       {% else %}
-      <a class="button" href="{{ url_for('main.upgrade', plan_key='pro') }}" title="Generate Plan is part of Pro and Premium">✨ Generate Plan<span class="pro-tag">PRO</span></a>
+      <a class="button" href="{{ url_for('main.upgrade', plan_key='pro') }}" title="{{ _('Generate Plan is part of Pro and Premium') }}">✨ {{ _("Generate Plan") }}<span class="pro-tag">PRO</span></a>
       {% endif %}
       <form method="post" action="{{ url_for('main.add_plan_row') }}">
-        <button class="secondary">＋ Add milestone</button>
+        <button class="secondary">＋ {{ _("Add milestone") }}</button>
       </form>
     </div>
     <span class="legend">
-      <span class="legend-item"><span class="key health-on-track"></span>On track</span>
-      <span class="legend-item"><span class="key health-at-risk"></span>Slightly behind</span>
-      <span class="legend-item"><span class="key health-behind"></span>Behind / late</span>
-      <span class="legend-item"><span class="key health-future"></span>Not due yet</span>
-      <span class="legend-item"><span class="key-marker"></span>Where it should be today</span>
+      <span class="legend-item"><span class="key health-on-track"></span>{{ _("On track") }}</span>
+      <span class="legend-item"><span class="key health-at-risk"></span>{{ _("Slightly behind") }}</span>
+      <span class="legend-item"><span class="key health-behind"></span>{{ _("Behind / late") }}</span>
+      <span class="legend-item"><span class="key health-future"></span>{{ _("Not due yet") }}</span>
+      <span class="legend-item"><span class="key-marker"></span>{{ _("Where it should be today") }}</span>
     </span>
   </div>
   {% if bl and bl.removed %}
-  <p class="removed-note"><strong>Removed since {{ bl.baseline.label }}:</strong>
-    {% for r in bl.removed %}{{ r.name }} <span class="muted">({{ r.level }})</span>{{ ", " if not loop.last }}{% endfor %}</p>
+  <p class="removed-note"><strong>{{ _("Removed since %(baseline)s:", baseline=bl.baseline.label) }}</strong>
+    {% for r in bl.removed %}{{ r.name }} <span class="muted">({{ r.level|term }})</span>{{ ", " if not loop.last }}{% endfor %}</p>
   {% endif %}
   {% if baselines %}
   <details class="baseline-history">
-    <summary>Baseline history ({{ baselines|length }})</summary>
+    <summary>{{ _("Baseline history (%(n)d)", n=baselines|length) }}</summary>
     <table>
-      <thead><tr><th>Baseline</th><th>Saved</th><th>Reason / approval</th><th>Planned finish</th></tr></thead>
+      <thead><tr><th>{{ _("Baseline") }}</th><th>{{ _("Saved") }}</th><th>{{ _("Reason / approval") }}</th><th>{{ _("Planned finish") }}</th></tr></thead>
       <tbody>
       {% for b in baselines %}
-        <tr><td>{{ b.label }}</td><td>{{ b.created_at.strftime("%b %d, %Y %H:%M") }}</td>
+        <tr><td>{{ b.label }}</td><td>{{ b.created_at|fdate("datetime") }}</td>
             <td>{{ b.reason or "—" }}</td>
-            <td>{% set f = b.items|selectattr("finish")|map(attribute="finish")|max %}{{ f.strftime("%b %d, %Y") if f else "—" }}</td></tr>
+            <td>{% set f = b.items|selectattr("finish")|map(attribute="finish")|max %}{{ f|fdate if f else "—" }}</td></tr>
       {% endfor %}
       </tbody>
     </table>
   </details>
   {% endif %}
-  <p class="hint">Click any cell to edit. Changes save automatically. Use ＋ on a row to add a task or subtask under it.</p>
+  <p class="hint">{{ _("Click any cell to edit. Changes save automatically. Use ＋ on a row to add a task or subtask under it.") }}</p>
 </section>
 
 {% include "_baseline_dialog.html" %}
 
 <dialog id="generate-dialog" class="dialog">
   <form id="generate-form" method="dialog">
-    <h2>Generate Plan</h2>
-    <label for="gen-description">Provide a Description of your Project</label>
+    <h2>{{ _("Generate Plan") }}</h2>
+    <label for="gen-description">{{ _("Provide a Description of your Project") }}</label>
     <textarea id="gen-description" rows="7" maxlength="4000" required
-      placeholder="e.g. Open a second coffee shop in San Juan by June. Budget $150k. We need to find a location, renovate, hire 6 staff, get permits and run a launch campaign."></textarea>
-    <label for="gen-start">Project start date</label>
+      placeholder="{{ _('e.g. Open a second coffee shop in San Juan by June. Budget $150k. We need to find a location, renovate, hire 6 staff, get permits and run a launch campaign.') }}"></textarea>
+    <label for="gen-start">{{ _("Project start date") }}</label>
     <input type="date" id="gen-start" value="{{ today }}">
-    <p class="hint">Claude adds the plan below your current rows. You can edit everything afterwards.
-      <strong>{{ uses_left('plans') }}</strong> generated plan{{ '' if uses_left('plans') == 1 else 's' }} left this month.</p>
+    <p class="hint">{{ _("Claude adds the plan below your current rows. You can edit everything afterwards.") }}
+      {{ ngettext("%(num)s generated plan left this month.", "%(num)s generated plans left this month.", uses_left('plans'), num=("<strong>%d</strong>"|format(uses_left('plans')))|safe) }}</p>
     <p class="dialog-error" id="gen-error" role="alert"></p>
     <div class="dialog-actions">
-      <button type="button" class="secondary" id="gen-cancel">Cancel</button>
-      <button type="submit" id="gen-submit">Generate</button>
+      <button type="button" class="secondary" id="gen-cancel">{{ _("Cancel") }}</button>
+      <button type="submit" id="gen-submit">{{ _("Generate") }}</button>
     </div>
   </form>
 </dialog>
 
 <script src="{{ url_for('static', filename='confetti.js') }}"></script>
 <script>
+// Words the script shows, in the visitor's language.
+const T = {{ {
+  "saving": _("Saving…"), "not_saved": _("Not saved — check the value"), "all_saved": _("All changes saved"),
+  "add_dates": _("Add start and finish dates"), "should_be": _("Should be %(pct)s%% by today", pct="{pct}"),
+  "day": _("day"), "days": _("days"), "on_baseline": _("On baseline"),
+  "planning": _("Claude is planning…"), "generate": _("Generate"), "went_wrong": _("Something went wrong. Please try again."),
+}|tojson }};
 // Remember each row's status so we can tell when it changes to Completed.
 document.querySelectorAll(".sheet tr[data-id]").forEach(row => {
   row.dataset.status = row.querySelector("[data-field=status]").value;
@@ -188,13 +195,13 @@ const saveState = document.getElementById("save-state");
 
 async function save(cell) {
   const row = cell.closest("tr");
-  saveState.textContent = "Saving…";
+  saveState.textContent = T.saving;
   const res = await fetch(`/plans/${row.dataset.id}`, {
     method: "PATCH",
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify({field: cell.dataset.field, value: cell.value}),
   });
-  if (!res.ok) { saveState.textContent = "Not saved — check the value"; return; }
+  if (!res.ok) { saveState.textContent = T.not_saved; return; }
   const data = await res.json();
 
   // Celebrate only when a row has just become Completed (not when it already was).
@@ -210,18 +217,18 @@ async function save(cell) {
   const marker = bar.querySelector(".marker");
   marker.style.display = data.expected === null ? "none" : "";
   marker.style.left = `${data.expected || 0}%`;
-  bar.title = data.expected === null ? "Add start and finish dates" : `Should be ${data.expected}% by today`;
+  bar.title = data.expected === null ? T.add_dates : T.should_be.replace("{pct}", data.expected);
   if (cell.dataset.field === "finish") updateVariance(row, cell.value);
-  saveState.textContent = "All changes saved";
+  saveState.textContent = T.all_saved;
 }
 
 // ---- Baselines ----
 function varianceHtml(days) {
   if (days === null) return '<span class="var none">—</span>';
-  const unit = Math.abs(days) === 1 ? "day" : "days";
+  const unit = Math.abs(days) === 1 ? T.day : T.days;
   if (days > 0) return `<span class="var late">+${days} ${unit}</span>`;
   if (days < 0) return `<span class="var early">−${-days} ${unit}</span>`;
-  return '<span class="var same">On baseline</span>';
+  return `<span class="var same">${T.on_baseline}</span>`;
 }
 function updateVariance(row, finish) {
   const base = row.querySelector(".baseline-cell");
@@ -262,7 +269,7 @@ genForm.addEventListener("submit", async e => {
   e.preventDefault();
   genError.textContent = "";
   genSubmit.disabled = true;
-  genSubmit.innerHTML = '<span class="spinner"></span> Claude is planning…';
+  genSubmit.innerHTML = `<span class="spinner"></span> ${T.planning}`;
   try {
     const res = await fetch("/plans/generate", {
       method: "POST",
@@ -273,12 +280,12 @@ genForm.addEventListener("submit", async e => {
       }),
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+    if (!res.ok) throw new Error(data.error || T.went_wrong);
     window.location.reload();
   } catch (err) {
     genError.textContent = err.message;
     genSubmit.disabled = false;
-    genSubmit.textContent = "Generate";
+    genSubmit.textContent = T.generate;
   }
 });
 </script>

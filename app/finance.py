@@ -24,6 +24,8 @@ from collections import defaultdict
 from datetime import date, timedelta
 from math import ceil
 
+from .i18n import tr as _
+
 
 def _days(item):
     return (item.finish - item.start).days + 1
@@ -76,8 +78,8 @@ def compute_finance(settings, cost_lines, rates, leaves, expenses, today=None, b
         initial = breakdown_total  # only the breakdown was filled in
     warnings = []
     if cost_lines and initial and abs(initial - breakdown_total) > 0.005:
-        warnings.append(f"The cost breakdown adds up to {breakdown_total:,.2f}, "
-                        f"but initial costs are {initial:,.2f}.")
+        warnings.append(_("The cost breakdown adds up to %(total)s, but initial costs are %(initial)s.",
+                          total=f"{breakdown_total:,.2f}", initial=f"{initial:,.2f}"))
 
     # ---- Task costs, grouped by owner --------------------------------------
     owners = defaultdict(lambda: {"tasks": 0, "days": 0, "planned": 0.0, "earned": 0.0})
@@ -102,9 +104,9 @@ def compute_finance(settings, cost_lines, rates, leaves, expenses, today=None, b
         costed.append((t, rate))
         task_cost[_key(t)] = planned
     if missing_rate:
-        warnings.append("No daily rate yet for: " + ", ".join(sorted(missing_rate)) + ".")
+        warnings.append(_("No daily rate yet for: %(owners)s.", owners=", ".join(sorted(missing_rate))))
     if missing_dates:
-        warnings.append(f"{missing_dates} plan row(s) have no start/finish dates, so they aren't costed.")
+        warnings.append(_("%(n)d plan row(s) have no start/finish dates, so they aren't costed.", n=missing_dates))
 
     labour = round(sum(o["planned"] for o in owners.values()), 2)
     bac = round(initial + labour, 2)

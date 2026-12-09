@@ -1,44 +1,44 @@
 {% extends "base.html" %}
-{% block title %}Resources · Caicem PM{% endblock %}
-{% set eyebrow = "Caicem PM · People are the Engine, Psychology is the Fuel" %}{% set page_title = "Resources & Stakeholders" %}
+{% block title %}{{ _("Resources") }} · Caicem PM{% endblock %}
+{% set eyebrow = "Caicem PM · " ~ _("People are the Engine, Psychology is the Fuel") %}{% set page_title = _("Resources & Stakeholders") %}
 {% block content %}
 <!-- Block 1: Claude people coach -->
 <section class="block">
-  <h2>Ask the people coach{% if not can('claude') %} <span class="pro-tag">PRO</span>{% endif %}</h2>
+  <h2>{{ _("Ask the people coach") }}{% if not can('claude') %} <span class="pro-tag">PRO</span>{% endif %}</h2>
   {% if can('claude') %}
   <form method="post">
     <input type="hidden" name="form" value="ask">
-    <textarea name="context" rows="2" placeholder="Project context (optional): team size, phase, the person's role..."></textarea>
-    <textarea name="question" rows="3" placeholder="e.g. My lead engineer keeps missing stand-ups and dismisses feedback. How do I handle it?" required>{{ question or "" }}</textarea>
-    <button>Ask Claude</button>
-    <span class="uses-left">{{ uses_left('questions') }} question{{ '' if uses_left('questions') == 1 else 's' }} left this month</span>
+    <textarea name="context" rows="2" placeholder="{{ _("Project context (optional): team size, phase, the person's role...") }}"></textarea>
+    <textarea name="question" rows="3" placeholder="{{ _('e.g. My lead engineer keeps missing stand-ups and dismisses feedback. How do I handle it?') }}" required>{{ question or "" }}</textarea>
+    <button>{{ _("Ask Claude") }}</button>
+    <span class="uses-left">{{ ngettext("%(num)d question left this month", "%(num)d questions left this month", uses_left('questions')) }}</span>
   </form>
   {% if answer %}<div class="answer">{{ answer }}</div>{% endif %}
   {% else %}
-  <p class="locked-note">Claude coaching is part of the Pro and Premium plans.
-    <a class="button small" href="{{ url_for('main.upgrade', plan_key='pro') }}">See plans</a></p>
+  <p class="locked-note">{{ _("Claude coaching is part of the Pro and Premium plans.") }}
+    <a class="button small" href="{{ url_for('main.upgrade', plan_key='pro') }}">{{ _("See plans") }}</a></p>
   {% endif %}
 </section>
 
 <!-- Block 2: power/interest grid -->
 <section class="block">
-  <h2>Stakeholder grid</h2>
+  <h2>{{ _("Stakeholder grid") }}</h2>
   <div class="grid">
     {% for quadrant, people in grid.items() %}
     <div class="quadrant">
-      <h3>{{ quadrant }}</h3>
+      <h3>{{ quadrant|term }}</h3>
       {% for s in people %}<div class="chip">{{ s.name }}{% if s.role %} · {{ s.role }}{% endif %}</div>{% endfor %}
     </div>
     {% endfor %}
   </div>
-  <p class="hint">Top row = high power. Right column = high interest.</p>
+  <p class="hint">{{ _("Top row = high power. Right column = high interest.") }}</p>
   <form method="post" class="inline-form">
     <input type="hidden" name="form" value="stakeholder">
-    <input name="name" placeholder="Name" required>
-    <input name="role" placeholder="Role">
-    <label>Power 1-10 <input type="number" name="power" min="1" max="10" required></label>
-    <label>Interest 1-10 <input type="number" name="interest" min="1" max="10" required></label>
-    <button>Add stakeholder</button>
+    <input name="name" placeholder="{{ _('Name') }}" required>
+    <input name="role" placeholder="{{ _('Role') }}">
+    <label>{{ _("Power 1-10") }} <input type="number" name="power" min="1" max="10" required></label>
+    <label>{{ _("Interest 1-10") }} <input type="number" name="interest" min="1" max="10" required></label>
+    <button>{{ _("Add stakeholder") }}</button>
   </form>
 </section>
 {% endblock %}

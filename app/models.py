@@ -27,6 +27,7 @@ class User(UserMixin, db.Model):
     plan_cancels = db.Column(db.Boolean, default=False)  # cancelled, but runs to plan_renews_at
     stripe_customer_id = db.Column(db.String(64), unique=True)
     stripe_subscription_id = db.Column(db.String(64))
+    locale = db.Column(db.String(5))  # "en" or "es": the language picked with the EN | ES switch
 
     def get_id(self):
         if not self.session_token:
@@ -143,7 +144,8 @@ class Baseline(Owned, db.Model):
 
     @property
     def label(self):
-        return f"Baseline {self.number}"
+        from .i18n import tr
+        return tr("Baseline %(n)d", n=self.number)
 
 
 class BaselineItem(db.Model):

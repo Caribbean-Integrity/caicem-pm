@@ -1,0 +1,1546 @@
+# Translations template for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-09 18:32+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#, python-format
+msgid "%(amount)s of work earned"
+msgstr ""
+
+#, python-format
+msgid "%(amount)s over budget"
+msgstr ""
+
+#, python-format
+msgid "%(amount)s under budget"
+msgstr ""
+
+#, python-format
+msgid "%(baseline)s vs now"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(baseline)s was saved before finance baselines existed, so it only "
+"tracks dates. Save a new baseline to start tracking budget and ROI "
+"against it."
+msgstr ""
+
+#, python-format
+msgid "%(email)s: your plan and billing"
+msgstr ""
+
+#, python-format
+msgid "%(feature)s is part of %(plan)s."
+msgstr ""
+
+#, python-format
+msgid "%(feature)s is part of the %(plan)s plan."
+msgstr ""
+
+#, python-format
+msgid "%(label)s saved. Dates and finance are now compared against it."
+msgstr ""
+
+#, python-format
+msgid "%(n)d plan row(s) have no start/finish dates, so they aren't costed."
+msgstr ""
+
+#, python-format
+msgid "%(n)s months"
+msgstr ""
+
+#, python-format
+msgid "%(n)s pts"
+msgstr ""
+
+#, python-format
+msgid "%(num)d ahead of baseline"
+msgid_plural "%(num)d ahead of baseline"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)d question left this month"
+msgid_plural "%(num)d questions left this month"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s generated plan left this month."
+msgid_plural "%(num)s generated plans left this month."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(used)d of %(limit)d"
+msgstr ""
+
+msgid "(general question)"
+msgstr ""
+
+msgid "(optional)"
+msgstr ""
+
+#, python-format
+msgid "+%(num)d day"
+msgid_plural "+%(num)d days"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "1 · ROI inputs"
+msgstr ""
+
+msgid "2 · ROI calculations"
+msgstr ""
+
+msgid "3 · Project progress inputs"
+msgstr ""
+
+msgid "4 · Project progress calculations"
+msgstr ""
+
+msgid "A finance report to save as PDF or print"
+msgstr ""
+
+msgid ""
+"A leader guided by Agape corrects without hatred, monitors without "
+"oppression, and closes projects without bitterness."
+msgstr ""
+
+msgid ""
+"A plan without hope feels like a prison; a plan infused with hope feels "
+"like a path."
+msgstr ""
+
+msgid "A status report to save as PDF or print"
+msgstr ""
+
+msgid "AI powered"
+msgstr ""
+
+msgid "Account"
+msgstr ""
+
+msgid "Actual"
+msgstr ""
+
+msgid "Actual budget remaining"
+msgstr ""
+
+msgid "Actual cost (AC): money spent"
+msgstr ""
+
+msgid "Actual remaining"
+msgstr ""
+
+msgid "Actual spend per day"
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "Add cost line"
+msgstr ""
+
+msgid "Add costs and rates to see ROI"
+msgstr ""
+
+msgid "Add milestone"
+msgstr ""
+
+#, python-format
+msgid "Add owners to tasks in %(link)s to give them daily rates."
+msgstr ""
+
+msgid "Add some rows to your plan before saving a baseline."
+msgstr ""
+
+msgid "Add stakeholder"
+msgstr ""
+
+msgid "Add start and finish dates"
+msgstr ""
+
+msgid "Add subtask under this row"
+msgstr ""
+
+msgid "Add task under this row"
+msgstr ""
+
+#, python-format
+msgid "Added after %(baseline)s"
+msgstr ""
+
+msgid "All changes saved"
+msgstr ""
+
+msgid "All owners"
+msgstr ""
+
+msgid "Already have an account?"
+msgstr ""
+
+msgid "Already have one?"
+msgstr ""
+
+msgid "Amount"
+msgstr ""
+
+#, python-format
+msgid "And %(n)d more in Caicem PM."
+msgstr ""
+
+msgid "Ask Claude"
+msgstr ""
+
+msgid "Ask the people coach"
+msgstr ""
+
+msgid "At least 8 characters."
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "Back to Finance"
+msgstr ""
+
+msgid "Back to Project Plans"
+msgstr ""
+
+msgid "Back to plans"
+msgstr ""
+
+msgid "Baseline"
+msgstr ""
+
+#, python-format
+msgid "Baseline %(n)d"
+msgstr ""
+
+#, python-format
+msgid "Baseline history (%(n)d)"
+msgstr ""
+
+#, python-format
+msgid "Baseline reason: %(reason)s"
+msgstr ""
+
+#, python-format
+msgid "Baseline: %(start)s → %(finish)s"
+msgstr ""
+
+msgid "Baselines"
+msgstr ""
+
+msgid "Baselines are part of Premium"
+msgstr ""
+
+msgid "Baselines: planned vs actual variances"
+msgstr ""
+
+msgid "Behind / late"
+msgstr ""
+
+#, python-format
+msgid "Benefit for every %(one)s"
+msgstr ""
+
+msgid "Benefits arrive over (months)"
+msgstr ""
+
+msgid "Budget and earned value"
+msgstr ""
+
+msgid "Budget burndown"
+msgstr ""
+
+msgid "Budget burndown & earned value"
+msgstr ""
+
+msgid "Budget burndown chart"
+msgstr ""
+
+msgid "Budget left"
+msgstr ""
+
+msgid "Business with Values"
+msgstr ""
+
+msgid "Caicem PM home"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+#, python-format
+msgid ""
+"Cancelled: %(plan)s stays on until %(date)s, then you move to Free. Your "
+"projects are kept."
+msgstr ""
+
+msgid "Choose a new password"
+msgstr ""
+
+msgid "Choose your plan"
+msgstr ""
+
+msgid ""
+"Claude adds the plan below your current rows. You can edit everything "
+"afterwards."
+msgstr ""
+
+msgid "Claude coach questions"
+msgstr ""
+
+msgid "Claude coaches: 200 questions a month"
+msgstr ""
+
+msgid "Claude coaches: 300 questions a month"
+msgstr ""
+
+msgid "Claude coaching is part of the Pro and Premium plans."
+msgstr ""
+
+msgid "Claude couldn't help with that request. Try rephrasing it."
+msgstr ""
+
+msgid "Claude didn't return any milestones. Try adding more detail."
+msgstr ""
+
+msgid "Claude guided issue resolution"
+msgstr ""
+
+msgid "Claude guided risk management"
+msgstr ""
+
+msgid "Claude is busy right now. Please try again in a minute."
+msgstr ""
+
+msgid "Claude is not set up yet: add ANTHROPIC_API_KEY to your .env file."
+msgstr ""
+
+msgid "Claude is part of Pro and Premium."
+msgstr ""
+
+msgid "Claude is part of the Pro and Premium plans."
+msgstr ""
+
+msgid "Claude is planning…"
+msgstr ""
+
+msgid "Claude rejected the API key. Check ANTHROPIC_API_KEY in your .env file."
+msgstr ""
+
+#, python-format
+msgid "Claude returned an error (%(code)s). Please try again."
+msgstr ""
+
+msgid "Claude this month"
+msgstr ""
+
+msgid "Claude's answer was too long and got cut off. Try a shorter description."
+msgstr ""
+
+msgid "Claude's plan came back in an unexpected format. Please try again."
+msgstr ""
+
+msgid ""
+"Click any cell to edit. Changes save automatically. Use ＋ on a row to add"
+" a task or subtask under it."
+msgstr ""
+
+msgid "Closed"
+msgstr ""
+
+msgid "Coach questions"
+msgstr ""
+
+msgid "Compare with"
+msgstr ""
+
+#, python-format
+msgid "Compared with %(baseline)s (saved %(date)s)"
+msgstr ""
+
+msgid "Completed"
+msgstr ""
+
+#, python-format
+msgid "Completion %%"
+msgstr ""
+
+msgid "Continue to secure payment"
+msgstr ""
+
+msgid "Continue with Google"
+msgstr ""
+
+msgid "Cost amount"
+msgstr ""
+
+msgid "Cost breakdown"
+msgstr ""
+
+msgid "Cost breakdown:"
+msgstr ""
+
+msgid "Cost by owner"
+msgstr ""
+
+msgid "Cost description"
+msgstr ""
+
+msgid "Cost efficiency (CPI)"
+msgstr ""
+
+msgid "Cost per day"
+msgstr ""
+
+msgid "Cost per day by owner"
+msgstr ""
+
+msgid "Cost per day by owner & expense log"
+msgstr ""
+
+msgid "Cost variance (EV − AC)"
+msgstr ""
+
+msgid "Could not reach Claude. Check your internet connection."
+msgstr ""
+
+msgid "Create a free account"
+msgstr ""
+
+msgid "Create account"
+msgstr ""
+
+msgid "Create account to continue"
+msgstr ""
+
+msgid "Create your account"
+msgstr ""
+
+msgid "Create your free account"
+msgstr ""
+
+msgid ""
+"Create your free account first, then subscribe in one step. Your projects"
+" stay with your account."
+msgstr ""
+
+msgid "Creating Wealth"
+msgstr ""
+
+msgid "Darker part of a bar = work completed"
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "Days"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Delete expense"
+msgstr ""
+
+msgid "Delete row"
+msgstr ""
+
+msgid "Delete this expense?"
+msgstr ""
+
+msgid "Delete this row and everything under it?"
+msgstr ""
+
+msgid "Delete this row?"
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+#, python-format
+msgid "Discount rate (%% per year, optional)"
+msgstr ""
+
+msgid "Done"
+msgstr ""
+
+msgid ""
+"Earlier baselines are kept. You can compare with any of them from the "
+"drop-down."
+msgstr ""
+
+msgid "Earned"
+msgstr ""
+
+msgid "Earned value"
+msgstr ""
+
+msgid "Earned value (EV): work actually done"
+msgstr ""
+
+msgid "Earned value details"
+msgstr ""
+
+msgid "Earned value per day"
+msgstr ""
+
+msgid "Efficiency needed to finish on budget (TCPI)"
+msgstr ""
+
+msgid "Email"
+msgstr ""
+
+msgid ""
+"Email or password is incorrect. If you signed up with Google, use "
+"“Continue with Google”."
+msgstr ""
+
+msgid ""
+"Enter the email you signed up with and we'll send you a link to choose a "
+"new password."
+msgstr ""
+
+msgid "Estimate to complete (ETC)"
+msgstr ""
+
+msgid "Ethical leadership transforms power into stewardship."
+msgstr ""
+
+msgid "Everything in Free"
+msgstr ""
+
+msgid "Everything in Pro, with higher limits:"
+msgstr ""
+
+msgid "Expected benefits"
+msgstr ""
+
+#, python-format
+msgid "Expected benefits over %(n)d months"
+msgstr ""
+
+msgid "Expenses logged"
+msgstr ""
+
+msgid "Finance"
+msgstr ""
+
+msgid "Finance report"
+msgstr ""
+
+msgid "Finance: ROI, payback & valuation"
+msgstr ""
+
+msgid "Finish"
+msgstr ""
+
+#, python-format
+msgid "Finish compared with %(baseline)s"
+msgstr ""
+
+#, python-format
+msgid "Finish vs %(baseline)s"
+msgstr ""
+
+msgid "For businesses"
+msgstr ""
+
+msgid "Forecast final cost (EAC)"
+msgstr ""
+
+msgid "Forgot password"
+msgstr ""
+
+msgid "Forgot password?"
+msgstr ""
+
+msgid "Forgot your password?"
+msgstr ""
+
+msgid "Free"
+msgstr ""
+
+msgid "Freeze today's plan dates and budget to track variances"
+msgstr ""
+
+msgid "From"
+msgstr ""
+
+msgid "Generate"
+msgstr ""
+
+msgid "Generate Plan"
+msgstr ""
+
+msgid "Generate Plan is part of Pro and Premium"
+msgstr ""
+
+msgid "Generate Plan uses"
+msgstr ""
+
+msgid "Generate Plan with Claude: 10 plans a month"
+msgstr ""
+
+msgid "Generate Plan: 30 plans a month"
+msgstr ""
+
+#, python-format
+msgid "Generated %(when)s"
+msgstr ""
+
+msgid "Generated plans"
+msgstr ""
+
+#, python-format
+msgid "Get %(plan)s"
+msgstr ""
+
+msgid ""
+"Google didn't confirm an email address for that account, so we can't sign"
+" you in with it."
+msgstr ""
+
+msgid ""
+"Google sign-in isn't set up yet: add GOOGLE_CLIENT_ID and "
+"GOOGLE_CLIENT_SECRET to the .env file."
+msgstr ""
+
+msgid "Google sign-in was cancelled or didn't complete. Please try again."
+msgstr ""
+
+msgid "Green is good news, red is bad."
+msgstr ""
+
+msgid ""
+"Green is good news, red is bad: a higher budget or longer payback is red,"
+" a higher ROI or NPV is green."
+msgstr ""
+
+#, python-format
+msgid ""
+"Hi %(name)s,\n"
+"\n"
+"Someone (hopefully you) asked to reset the password for your Caicem PM "
+"account.\n"
+"Open this link to choose a new password. It works once, for 1 hour:\n"
+"\n"
+"%(link)s\n"
+"\n"
+"If you didn't ask for this, you can ignore this email: your password "
+"stays the same.\n"
+"\n"
+"Caicem PM"
+msgstr ""
+
+msgid "Hope transforms tasks from obligations into contributions."
+msgstr ""
+
+#, python-format
+msgid ""
+"If there's a Caicem PM account for %(email)s, we've emailed it a link to "
+"choose a new password."
+msgstr ""
+
+msgid ""
+"If you leave \"Initial incurred costs\" empty, the breakdown total is "
+"used."
+msgstr ""
+
+msgid "Impact"
+msgstr ""
+
+msgid "Impact 1-5"
+msgstr ""
+
+msgid "In Progress"
+msgstr ""
+
+msgid "In progress"
+msgstr ""
+
+msgid "In the print window, choose <strong>Save as PDF</strong> as the printer."
+msgstr ""
+
+msgid "Initial incurred costs"
+msgstr ""
+
+msgid "Interest 1-10"
+msgstr ""
+
+msgid "Invalid date"
+msgstr ""
+
+msgid "Invalid start date."
+msgstr ""
+
+msgid "Issue Register"
+msgstr ""
+
+msgid "Issue and Risk registers"
+msgstr ""
+
+msgid "Issues"
+msgstr ""
+
+msgid ""
+"Just as music requires rhythm to allow melody, and language requires "
+"grammar to allow expression, life requires structure to allow meaning to "
+"emerge."
+msgstr ""
+
+msgid "Keep informed"
+msgstr ""
+
+msgid "Keep me logged in"
+msgstr ""
+
+msgid "Keep satisfied"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Let Claude draft plans and coach you through people, issues and risks."
+msgstr ""
+
+msgid "Log a risk"
+msgstr ""
+
+msgid "Log an issue"
+msgstr ""
+
+msgid "Log expense"
+msgstr ""
+
+msgid "Log in"
+msgstr ""
+
+#, python-format
+msgid ""
+"Log money as it is spent. Task progress comes from the Completion %% in "
+"%(link)s. Initial costs are counted automatically, so don't log them "
+"again here."
+msgstr ""
+
+msgid "Log out"
+msgstr ""
+
+msgid "Logged issues"
+msgstr ""
+
+msgid "Logged risks"
+msgstr ""
+
+msgid "Manage billing"
+msgstr ""
+
+msgid ""
+"Manage billing opens Stripe's secure page: change card, switch or cancel "
+"your plan, download invoices."
+msgstr ""
+
+msgid "Manage closely"
+msgstr ""
+
+msgid "Master of Time"
+msgstr ""
+
+#, python-format
+msgid ""
+"Measured against %(baseline)s: its budget, its planned spend and each "
+"task's baseline cost. Moving dates in the plan won't move these targets. "
+"Tasks added after the baseline don't earn value until you save a new one."
+msgstr ""
+
+#, python-format
+msgid "Measured against %(baseline)s: its budget, planned spend and task costs."
+msgstr ""
+
+msgid "Money already spent or committed up front: equipment, licences, permits."
+msgstr ""
+
+msgid "Monitor"
+msgstr ""
+
+msgid ""
+"Motivation, both intrinsic and extrinsic, provides fuel, but only the "
+"structure ensures that fuel is used wisely."
+msgstr ""
+
+msgid "NEW"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Net benefit"
+msgstr ""
+
+#, python-format
+msgid "Net gain %(amount)s"
+msgstr ""
+
+msgid "New"
+msgstr ""
+
+msgid "New here?"
+msgstr ""
+
+msgid "New password"
+msgstr ""
+
+msgid "No baseline"
+msgstr ""
+
+msgid "No change"
+msgstr ""
+
+msgid "No costed tasks yet. Add tasks with dates and owners in Project Plans."
+msgstr ""
+
+#, python-format
+msgid "No daily rate yet for: %(owners)s."
+msgstr ""
+
+msgid "No expenses logged yet."
+msgstr ""
+
+msgid "No issues logged yet."
+msgstr ""
+
+msgid "No plan yet."
+msgstr ""
+
+msgid ""
+"No plan yet. Click “Generate Plan” to have Claude draft one, or “Add "
+"milestone” to start from scratch."
+msgstr ""
+
+msgid ""
+"No result is easily maintained if achieved through harm, coercion, or "
+"disregard for human agency."
+msgstr ""
+
+msgid "No risks logged yet."
+msgstr ""
+
+msgid "None open."
+msgstr ""
+
+msgid "Not due yet"
+msgstr ""
+
+#, python-format
+msgid "Not in %(baseline)s"
+msgstr ""
+
+msgid "Not saved — check the value"
+msgstr ""
+
+msgid "Not started"
+msgstr ""
+
+msgid "Now"
+msgstr ""
+
+msgid "On baseline"
+msgstr ""
+
+msgid "On track"
+msgstr ""
+
+msgid "On track or done"
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "Open issues"
+msgstr ""
+
+msgid "Open my Project Plans"
+msgstr ""
+
+msgid "Organise your projects by hand, at no cost."
+msgstr ""
+
+msgid "Overall progress"
+msgstr ""
+
+msgid "Owner"
+msgstr ""
+
+msgid ""
+"Owners come from your Project Plan. Each task costs its owner's daily "
+"rate × the task's days."
+msgstr ""
+
+msgid "PDF reports"
+msgstr ""
+
+msgid "PDF reports are part of Premium"
+msgstr ""
+
+msgid "Password"
+msgstr ""
+
+msgid "Payback period"
+msgstr ""
+
+msgid "Payment"
+msgstr ""
+
+msgid ""
+"Payments aren't set up yet: add the Stripe keys to the .env file (see "
+"README.md)."
+msgstr ""
+
+#, python-format
+msgid "Payments by Stripe · $%(price)s %(period)s, renews automatically"
+msgstr ""
+
+msgid "People are the Engine, Psychology is the Fuel"
+msgstr ""
+
+msgid "People, issue & risk guidance"
+msgstr ""
+
+msgid "Per day"
+msgstr ""
+
+msgid "Pick up where you left off."
+msgstr ""
+
+msgid "Plan and timeline"
+msgstr ""
+
+msgid "Plan summary"
+msgstr ""
+
+msgid ""
+"Plan your project, see its value, and keep risks, issues and people on "
+"track, Ai powered."
+msgstr ""
+
+msgid "Planned"
+msgstr ""
+
+msgid "Planned budget remaining"
+msgstr ""
+
+msgid "Planned cost"
+msgstr ""
+
+msgid "Planned finish"
+msgstr ""
+
+msgid "Planned per day (average)"
+msgstr ""
+
+msgid "Planned remaining"
+msgstr ""
+
+msgid "Planned spend today"
+msgstr ""
+
+msgid "Planned value (PV): work that should be done by today"
+msgstr ""
+
+msgid "Planned versus actual budget remaining over time"
+msgstr ""
+
+msgid "Planning is how commitment becomes sustainable rather than emotional."
+msgstr ""
+
+#, python-format
+msgid "Please choose a password of at least %(n)d characters."
+msgstr ""
+
+msgid "Please describe your project in at least a sentence or two."
+msgstr ""
+
+msgid "Please enter a valid email address."
+msgstr ""
+
+msgid "Please keep the description under 4,000 characters."
+msgstr ""
+
+msgid "Please log in again."
+msgstr ""
+
+msgid "Please log in to see that page."
+msgstr ""
+
+msgid "Power 1-10"
+msgstr ""
+
+#, python-format
+msgid "Premium gives you %(n)d a month."
+msgstr ""
+
+#, python-format
+msgid "Prepared by %(name)s"
+msgstr ""
+
+msgid "Print PDF"
+msgstr ""
+
+msgid "Print report"
+msgstr ""
+
+msgid "Prob."
+msgstr ""
+
+msgid "Probability 1-5"
+msgstr ""
+
+msgid "Problems are meant to be Solved"
+msgstr ""
+
+msgid "Project Plans"
+msgstr ""
+
+msgid "Project Plans with live progress bars"
+msgstr ""
+
+msgid "Project context (optional): team size, phase, the person's role..."
+msgstr ""
+
+msgid "Project management, done with integrity."
+msgstr ""
+
+msgid "Project start date"
+msgstr ""
+
+msgid "Project status report"
+msgstr ""
+
+msgid "Provide a Description of your Project"
+msgstr ""
+
+msgid "Reason / approval"
+msgstr ""
+
+#, python-format
+msgid "Reason for the baseline: %(reason)s."
+msgstr ""
+
+msgid "Reason or approval (optional)"
+msgstr ""
+
+msgid ""
+"Recognizing life as a temporary endeavor introduces urgency without panic"
+" and structure without rigidity."
+msgstr ""
+
+msgid "Remembered it?"
+msgstr ""
+
+msgid "Remove line"
+msgstr ""
+
+#, python-format
+msgid "Removed since %(baseline)s:"
+msgstr ""
+
+#, python-format
+msgid "Renews on %(date)s."
+msgstr ""
+
+msgid "Report"
+msgstr ""
+
+msgid ""
+"Reset links work once, for 1 hour. This one has expired or was already "
+"used."
+msgstr ""
+
+msgid "Reset your Caicem PM password"
+msgstr ""
+
+#, python-format
+msgid "Resets on %(date)s."
+msgstr ""
+
+msgid "Resources"
+msgstr ""
+
+msgid "Resources & Stakeholders"
+msgstr ""
+
+msgid "Response"
+msgstr ""
+
+msgid "Response / action"
+msgstr ""
+
+msgid "Return on investment"
+msgstr ""
+
+msgid "Risk Register"
+msgstr ""
+
+msgid "Risks"
+msgstr ""
+
+msgid "Role"
+msgstr ""
+
+msgid "Save & calculate"
+msgstr ""
+
+#, python-format
+msgid "Save Baseline %(n)d"
+msgstr ""
+
+msgid "Save as PDF"
+msgstr ""
+
+msgid "Save baseline"
+msgstr ""
+
+msgid "Save new password"
+msgstr ""
+
+msgid "Saved"
+msgstr ""
+
+msgid "Saving logs you in here and logs out your account everywhere else."
+msgstr ""
+
+msgid "Saving…"
+msgstr ""
+
+msgid "Schedule efficiency (SPI)"
+msgstr ""
+
+msgid "Schedule variance (EV − PV)"
+msgstr ""
+
+msgid "Score"
+msgstr ""
+
+msgid ""
+"Secure card payment is being set up. You'll be able to subscribe here "
+"very soon, and cancel any time."
+msgstr ""
+
+msgid "See plans"
+msgstr ""
+
+msgid "See your plan and usage"
+msgstr ""
+
+msgid ""
+"See your project's value, keep every dollar in check and track the "
+"baseline."
+msgstr ""
+
+msgid "Send again"
+msgstr ""
+
+msgid "Send me a new link"
+msgstr ""
+
+msgid "Send reset link"
+msgstr ""
+
+#, python-format
+msgid "Should be %(pct)s%% by today"
+msgstr ""
+
+msgid "Show as a table"
+msgstr ""
+
+msgid "Sign up"
+msgstr ""
+
+#, python-format
+msgid ""
+"Since %(baseline)s: %(slipped)d of %(compared)d tasks finish later, "
+"%(ahead)d earlier, %(added)d added and %(removed)d removed."
+msgstr ""
+
+msgid "Skip intro"
+msgstr ""
+
+msgid "Slightly behind"
+msgstr ""
+
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+msgid "Stakeholder grid"
+msgstr ""
+
+msgid "Stakeholder power / interest grid"
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "Start free"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid ""
+"Structure is not control for control’s sake. Properly designed structure "
+"protects human energy, dignity, and meaning."
+msgstr ""
+
+msgid ""
+"Structure without reflection becomes rigidity; reflection without "
+"structure becomes stagnation."
+msgstr ""
+
+#, python-format
+msgid "Switch to %(plan)s"
+msgstr ""
+
+msgid "Task costs (owner rate × days)"
+msgstr ""
+
+msgid "Task costs from the Project Plan (owner rate × days)"
+msgstr ""
+
+msgid "Task days"
+msgstr ""
+
+msgid "Tasks"
+msgstr ""
+
+msgid "Tasks slipped"
+msgstr ""
+
+msgid "Team daily rates"
+msgstr ""
+
+msgid ""
+"Thanks! Your payment is being confirmed. This page will show your new "
+"plan in a moment."
+msgstr ""
+
+msgid "The Caicem PM methodology"
+msgstr ""
+
+msgid ""
+"The burndown appears once your plan has dated tasks and the budget is "
+"above zero."
+msgstr ""
+
+#, python-format
+msgid ""
+"The cost breakdown adds up to %(total)s, but initial costs are "
+"%(initial)s."
+msgstr ""
+
+msgid ""
+"The link works once, for 1 hour. Nothing arrived after a few minutes? "
+"Check your spam folder, or try again below."
+msgstr ""
+
+msgid "The two passwords don't match."
+msgstr ""
+
+msgid "There's already an account with that email. Log in instead."
+msgstr ""
+
+msgid "There's no billing to manage yet."
+msgstr ""
+
+msgid ""
+"This freezes today's plan dates, budget, owner daily rates and expected "
+"benefits. From then on, Project Plans and Finance show how far things "
+"have moved from the baseline."
+msgstr ""
+
+msgid "This link doesn't work"
+msgstr ""
+
+#, python-format
+msgid "Thought for %(month)s"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Today"
+msgstr ""
+
+msgid "Today's numbers"
+msgstr ""
+
+msgid "Top risks"
+msgstr ""
+
+msgid "Top row = high power. Right column = high interest."
+msgstr ""
+
+msgid "Total budget (BAC)"
+msgstr ""
+
+msgid "Total investment (budget)"
+msgstr ""
+
+msgid "Total logged"
+msgstr ""
+
+msgid "Total value the project returns: new revenue, savings, avoided costs."
+msgstr ""
+
+msgid "Type it again"
+msgstr ""
+
+msgid "Upgrade"
+msgstr ""
+
+msgid "Used for payback and valuation."
+msgstr ""
+
+msgid "Validate fears and pessimism with Risk Management"
+msgstr ""
+
+msgid "Value today (NPV)"
+msgstr ""
+
+msgid "Variance"
+msgstr ""
+
+msgid "We couldn't open the billing page. Please try again in a minute."
+msgstr ""
+
+msgid "We couldn't open the secure payment page. Please try again in a minute."
+msgstr ""
+
+msgid "Week starting"
+msgstr ""
+
+#, python-format
+msgid "Welcome back, %(name)s"
+msgstr ""
+
+#, python-format
+msgid "Welcome to %(plan)s! Thank you for subscribing."
+msgstr ""
+
+#, python-format
+msgid "Welcome to Caicem PM, %(name)s!"
+msgstr ""
+
+msgid "What do you need help with?"
+msgstr ""
+
+msgid "What it was for"
+msgstr ""
+
+msgid ""
+"When the gold line sits <strong>below</strong> the dashed line, money is "
+"going out faster than planned. The ◆ shows the value of work still to do."
+" If it sits <strong>above</strong> the gold line, you have less money "
+"left than work left."
+msgstr ""
+
+msgid "Where it should be today"
+msgstr ""
+
+msgid "Work left (value)"
+msgstr ""
+
+msgid "Work remaining"
+msgstr ""
+
+msgid "Work remaining today"
+msgstr ""
+
+msgid "Work remaining today (earned value)"
+msgstr ""
+
+msgid ""
+"You'll pay on Stripe's secure page: we never see your card number. Cancel"
+" any time from your plan page."
+msgstr ""
+
+msgid "You're logged out."
+msgstr ""
+
+#, python-format
+msgid ""
+"You're on %(plan)s. Switch plans in the billing page: Stripe works out "
+"the difference for the days left in this month."
+msgstr ""
+
+#, python-format
+msgid "You're on %(plan)s. Thank you!"
+msgstr ""
+
+#, python-format
+msgid "You've used all %(limit)d %(what)s for this month. They reset on %(date)s."
+msgstr ""
+
+#, python-format
+msgid "Your account has Premium at no cost (it's listed in %(setting)s)."
+msgstr ""
+
+msgid "Your cost of money. Fill it in to see today's value (NPV)."
+msgstr ""
+
+msgid ""
+"Your last payment didn't go through. Stripe will try again: please update"
+" your card in Manage billing."
+msgstr ""
+
+msgid ""
+"Your life is a finite project, and it can now have a blueprint to be led "
+"with structure, ethics, and human responsibility from beginning to "
+"completion."
+msgstr ""
+
+msgid "Your name"
+msgstr ""
+
+msgid ""
+"Your password is changed and you're logged in. Other devices were logged "
+"out."
+msgstr ""
+
+msgid "Your plan"
+msgstr ""
+
+msgid "add a discount rate"
+msgstr ""
+
+msgid "after the project finishes"
+msgstr ""
+
+#, python-format
+msgid "at %(rate)s%% per year"
+msgstr ""
+
+msgid "benefit-cost ratio"
+msgstr ""
+
+msgid "day"
+msgstr ""
+
+msgid "days"
+msgstr ""
+
+msgid "e.g. Change request #4: client added phase 2"
+msgstr ""
+
+msgid "e.g. Contractor invoice #12"
+msgstr ""
+
+msgid ""
+"e.g. My lead engineer keeps missing stand-ups and dismisses feedback. How"
+" do I handle it?"
+msgstr ""
+
+msgid ""
+"e.g. Open a second coffee shop in San Juan by June. Budget $150k. We need"
+" to find a location, renovate, hire 6 staff, get permits and run a launch"
+" campaign."
+msgstr ""
+
+msgid "e.g. Plan approved by sponsor"
+msgstr ""
+
+#, python-format
+msgid "each %(one)s spent earns %(amount)s"
+msgstr ""
+
+msgid "forever"
+msgstr ""
+
+msgid "log expenses to see this"
+msgstr ""
+
+msgid "logged expenses ÷ days so far"
+msgstr ""
+
+msgid "milestone"
+msgstr ""
+
+msgid "months"
+msgstr ""
+
+msgid "no discount rate set"
+msgstr ""
+
+msgid "no rate"
+msgstr ""
+
+#, python-format
+msgid "of %(budget)s baseline · %(spent)s spent"
+msgstr ""
+
+#, python-format
+msgid "of %(budget)s · %(spent)s spent"
+msgstr ""
+
+#, python-format
+msgid "of %(total)d"
+msgstr ""
+
+msgid "or"
+msgstr ""
+
+msgid "owners working today"
+msgstr ""
+
+msgid "per month"
+msgstr ""
+
+#, python-format
+msgid "saved %(date)s"
+msgstr ""
+
+msgid "subtask"
+msgstr ""
+
+msgid "task"
+msgstr ""
+
+msgid "task costs ÷ project days"
+msgstr ""
+
+msgid "work completed ÷ days so far"
+msgstr ""
+
+msgid "work is ahead of plan"
+msgstr ""
+
+msgid "work is behind plan"
+msgstr ""
+
+msgid "you@company.com"
+msgstr ""
+
+#, python-format
+msgid "−%(num)d day"
+msgid_plural "−%(num)d days"
+msgstr[0] ""
+msgstr[1] ""
+

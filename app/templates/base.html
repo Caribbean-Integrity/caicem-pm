@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,7 +12,7 @@
 </head>
 <body>
   <header>
-    <a class="brand" href="{{ url_for('main.home') }}" aria-label="Caicem PM home">
+    <a class="brand" href="{{ url_for('main.home') }}" aria-label="{{ _('Caicem PM home') }}">
       <!-- Mark based on the Caribbean Integrity Management logo: three overlapping diamonds -->
       <svg class="logo-mark" viewBox="0 0 66 40" aria-hidden="true">
         <polygon class="d1" points="15,0 30,20 15,40 0,20"/>
@@ -23,19 +23,25 @@
     </a>
     <nav>
       {% set ep = request.endpoint %}
-      <a href="{{ url_for('main.plans') }}" {{ 'aria-current=page' if ep == 'main.plans' }}>Project Plans</a>
-      <a href="{{ url_for('main.finance') }}" {{ 'aria-current=page' if ep == 'main.finance' }}>Finance</a>
-      <a href="{{ url_for('main.resources') }}" {{ 'aria-current=page' if ep == 'main.resources' }}>Resources</a>
-      <a href="{{ url_for('main.issues') }}" {{ 'aria-current=page' if ep == 'main.issues' }}>Issues</a>
-      <a href="{{ url_for('main.risks') }}" {{ 'aria-current=page' if ep == 'main.risks' }}>Risks</a>
+      <a href="{{ url_for('main.plans') }}" {{ 'aria-current=page' if ep == 'main.plans' }}>{{ _('Project Plans') }}</a>
+      <a href="{{ url_for('main.finance') }}" {{ 'aria-current=page' if ep == 'main.finance' }}>{{ _('Finance') }}</a>
+      <a href="{{ url_for('main.resources') }}" {{ 'aria-current=page' if ep == 'main.resources' }}>{{ _('Resources') }}</a>
+      <a href="{{ url_for('main.issues') }}" {{ 'aria-current=page' if ep == 'main.issues' }}>{{ _('Issues') }}</a>
+      <a href="{{ url_for('main.risks') }}" {{ 'aria-current=page' if ep == 'main.risks' }}>{{ _('Risks') }}</a>
     </nav>
     <div class="account">
+      <div class="lang-switch" aria-label="{{ _('Language') }}">
+        {% for code, (name, _loc) in languages.items() %}
+        {% if code == lang %}<span aria-current="true" title="{{ name }}">{{ code|upper }}</span>
+        {% else %}<a href="{{ url_for('i18n.switch', code=code, next=request.full_path) }}" hreflang="{{ code }}" lang="{{ code }}" title="{{ name }}">{{ code|upper }}</a>{% endif %}
+        {% endfor %}
+      </div>
       {% if current_user.is_authenticated %}
-      <a class="account-name" href="{{ url_for('billing.account') }}" title="{{ current_user.email }}: your plan and billing">{{ current_user.display_name }}{% if my_plan != 'free' %} <span class="plan-chip">{{ my_plan|upper }}</span>{% endif %}</a>
-      <form method="post" action="{{ url_for('auth.logout') }}"><button class="link">Log out</button></form>
+      <a class="account-name" href="{{ url_for('billing.account') }}" title="{{ _('%(email)s: your plan and billing', email=current_user.email) }}">{{ current_user.display_name }}{% if my_plan != 'free' %} <span class="plan-chip">{{ my_plan|upper }}</span>{% endif %}</a>
+      <form method="post" action="{{ url_for('auth.logout') }}"><button class="link">{{ _('Log out') }}</button></form>
       {% else %}
-      <a href="{{ url_for('auth.login') }}">Log in</a>
-      <a class="button small" href="{{ url_for('auth.signup') }}">Sign up</a>
+      <a href="{{ url_for('auth.login') }}">{{ _('Log in') }}</a>
+      <a class="button small" href="{{ url_for('auth.signup') }}">{{ _('Sign up') }}</a>
       {% endif %}
     </div>
   </header>

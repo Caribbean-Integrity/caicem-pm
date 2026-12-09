@@ -9,15 +9,17 @@ from datetime import datetime, timedelta
 from authlib.integrations.flask_client import OAuth, OAuthError
 from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
 from flask_login import LoginManager, current_user, login_user, logout_user
+from flask_babel import gettext as _, lazy_gettext as _l
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
+from .i18n import current_language
 from .mailer import send_email
 from .models import User, claim_unowned_data, db
 
 bp = Blueprint("auth", __name__)
 login_manager = LoginManager()
 login_manager.login_view = "auth.login"
-login_manager.login_message = "Please log in to see that page."
+login_manager.login_message = _l("Please log in to see that page.")
 oauth = OAuth()
 
 MIN_PASSWORD = 8
@@ -77,20 +79,20 @@ def signup():
         password = form.get("password", "")
         error = None
         if "@" not in email or "." not in email.split("@")[-1] or len(email) > 254:
-            error = "Please enter a valid email address."
+            error = _("Please enter a valid email address.")
         elif len(password) < MIN_PASSWORD:
-            error = f"Please choose a password of at least {MIN_PASSWORD} characters."
+            error = _("Please choose a password of at least %(n)d characters.", n=MIN_PASSWORD)
         elif User.query.filter_by(email=email).first():
-            error = "There's already an account with that email. Log in instead."
+            error = _("There's already an account with that email. Log in instead.")
         if error:
             flash(error)
             return render_template("auth/signup.html", form=form), 400
-        user = User(email=email, name=name or None)
+        user = User(email=email, name=name or None, locale=current_language())
         user.set_password(password)
         db.session.add(user)
         db.session.commit()
         _start_session(user)
-        flash(f"Welcome to Caicem PM, {user.display_name}!")
+        flash(_("Welcome to Caicem PM, %(name)s!", name=user.display_name))
         return redirect(_safe_next(request.args.get("next")))
     return render_template("auth/signup.html", form=form)
 
@@ -107,7 +109,7 @@ def login():
             _start_session(user, remember=bool(form.get("remember")))
             return redirect(_safe_next(request.args.get("next")))
         # Same message whether the email exists or not, so nobody can probe for accounts.
-        flash("Email or password is incorrect. If you signed up with Google, use “Continue with Google”.")
+        flash(_("Email or password is incorrect. If you signed up with Google, use “Continue with Google”."))
         return render_template("auth/login.html", form=form), 401
     return render_template("auth/login.html", form=form)
 
@@ -115,7 +117,7 @@ def login():
 @bp.post("/logout")
 def logout():
     logout_user()
-    flash("You're logged out.")
+    flash(_("You're logged out."))
     return redirect(url_for("main.home"))
 
 
@@ -153,14 +155,13 @@ def _site_link(endpoint, **values):
 
 def _send_reset_email(user):
     link = _site_link("auth.reset_password", token=make_reset_token(user))
-    send_email(user.email, "Reset your Caicem PM password", (
-        f"Hi {user.display_name},\n\n"
+    send_email(user.email, _("Reset your Caicem PM password"), _(
+        "Hi %(name)s,\n\n"
         "Someone (hopefully you) asked to reset the password for your Caicem PM account.\n"
         "Open this link to choose a new password. It works once, for 1 hour:\n\n"
-        f"{link}\n\n"
+        "%(link)s\n\n"
         "If you didn't ask for this, you can ignore this email: your password stays the same.\n\n"
-        "Caicem PM"
-    ))
+        "Caicem PM", name=user.display_name, link=link))
 
 
 @bp.route("/forgot-password", methods=["GET", "POST"])
@@ -190,9 +191,9 @@ def reset_password(token):
         password = request.form.get("password", "")
         error = None
         if len(password) < MIN_PASSWORD:
-            error = f"Please choose a password of at least {MIN_PASSWORD} characters."
+            error = _("Please choose a password of at least %(n)d characters.", n=MIN_PASSWORD)
         elif password != request.form.get("confirm", ""):
-            error = "The two passwords don't match."
+            error = _("The two passwords don't match.")
         if error:
             flash(error)
             return render_template("auth/reset.html", invalid=False), 400
@@ -201,7 +202,7 @@ def reset_password(token):
         db.session.commit()
         logout_user()
         _start_session(user, remember=False)
-        flash("Your password is changed and you're logged in. Other devices were logged out.")
+        flash(_("Your password is changed and you're logged in. Other devices were logged out."))
         return redirect(url_for("main.plans"))
     return render_template("auth/reset.html", invalid=False)
 
@@ -214,10 +215,12 @@ def _google_ready():
 @bp.get("/login/google")
 def google_login():
     if not _google_ready():
-        flash("Google sign-in isn't set up yet: add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to the .env file.")
+        flash(_("Google sign-in isn't set up yet: add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to the .env file."))
         return redirect(url_for("auth.login"))
     session["after_login"] = _safe_next(request.args.get("next"))
-    return oauth.google.authorize_redirect(url_for("auth.google_callback", _external=True))
+    # hl= shows Google's sign-in screen in the same language as the site.
+    return oauth.google.authorize_redirect(url_for("auth.google_callback", _external=True),
+                                           hl=current_language())
 
 
 @bp.get("/login/google/callback")
@@ -227,12 +230,12 @@ def google_callback():
     try:
         token = oauth.google.authorize_access_token()
     except OAuthError:
-        flash("Google sign-in was cancelled or didn't complete. Please try again.")
+        flash(_("Google sign-in was cancelled or didn't complete. Please try again."))
         return redirect(url_for("auth.login"))
     info = token.get("userinfo") or {}
     email = (info.get("email") or "").strip().lower()
     if not info.get("sub") or not email or not info.get("email_verified"):
-        flash("Google didn't confirm an email address for that account, so we can't sign you in with it.")
+        flash(_("Google didn't confirm an email address for that account, so we can't sign you in with it."))
         return redirect(url_for("auth.login"))
 
     user = User.query.filter_by(google_sub=info["sub"]).first()
@@ -240,7 +243,7 @@ def google_callback():
         # Same verified email as an existing account: link Google to it.
         user = User.query.filter_by(email=email).first()
         if user is None:
-            user = User(email=email, name=(info.get("name") or "")[:100] or None)
+            user = User(email=email, name=(info.get("name") or "")[:100] or None, locale=current_language())
             db.session.add(user)
         user.google_sub = info["sub"]
         db.session.commit()

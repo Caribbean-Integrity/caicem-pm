@@ -2,6 +2,7 @@
 from datetime import date, datetime, timedelta
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask_babel import gettext as _
 from flask_login import current_user
 
 from .baselines import baseline_finance, compare, finance_variance, save_baseline
@@ -23,7 +24,7 @@ def require_login():
     if request.endpoint in PUBLIC_PAGES or current_user.is_authenticated:
         return None
     if request.method != "GET" or request.is_json:
-        return {"error": "Please log in again."}, 401
+        return {"error": _("Please log in again.")}, 401
     return redirect(url_for("auth.login", next=request.full_path.rstrip("?")))
 
 
@@ -132,10 +133,10 @@ def _baselines():
 @requires("baselines")
 def save_plan_baseline():
     if not mine(WorkItem).first():
-        flash("Add some rows to your plan before saving a baseline.")
+        flash(_("Add some rows to your plan before saving a baseline."))
         return redirect(url_for("main.plans"))
     baseline = save_baseline(current_user, request.form.get("reason"))
-    flash(f"{baseline.label} saved. Dates and finance are now compared against it.")
+    flash(_("%(label)s saved. Dates and finance are now compared against it.", label=baseline.label))
     page = "main.finance" if request.form.get("next") == "finance" else "main.plans"
     return redirect(url_for(page, baseline=baseline.id))
 
@@ -177,13 +178,13 @@ def generate_plan_rows():
     data = request.get_json(force=True)
     description = (data.get("description") or "").strip()
     if len(description) < 20:
-        return {"error": "Please describe your project in at least a sentence or two."}, 400
+        return {"error": _("Please describe your project in at least a sentence or two.")}, 400
     if len(description) > 4000:
-        return {"error": "Please keep the description under 4,000 characters."}, 400
+        return {"error": _("Please keep the description under 4,000 characters.")}, 400
     try:
         project_start = _date(data.get("start")) or date.today()
     except ValueError:
-        return {"error": "Invalid start date."}, 400
+        return {"error": _("Invalid start date.")}, 400
 
     blocked = claude_blocked(current_user, "plans")
     if blocked:
@@ -215,7 +216,7 @@ def update_plan_row(item_id):
         try:
             setattr(item, field, _date(value))
         except ValueError:
-            return {"error": "Invalid date"}, 400
+            return {"error": _("Invalid date")}, 400
     elif field == "percent_complete":
         item.percent_complete = max(0, min(100, _int(value, 0)))
         if item.percent_complete == 100:

@@ -4,3 +4,4 @@ __pycache__/
 instance/
 .venv/
 .pytest_cache/
+app/translations/*/LC_MESSAGES/*.mo

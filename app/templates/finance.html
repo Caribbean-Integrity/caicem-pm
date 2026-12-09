@@ -1,17 +1,16 @@
 {% extends "base.html" %}
-{% block title %}Finance · Caicem PM{% endblock %}
-{% set eyebrow = "Caicem PM · Creating Wealth" %}{% set page_title = "Finance" %}
+{% block title %}{{ _("Finance") }} · Caicem PM{% endblock %}
+{% set eyebrow = "Caicem PM · " ~ _("Creating Wealth") %}{% set page_title = _("Finance") %}
 {% block head_actions %}
 {% include "_baseline_controls.html" %}
-<a class="button secondary" href="{{ url_for('main.finance_report', baseline=current_baseline.id if current_baseline else 'none', print=1) }}" target="_blank" rel="noopener" title="A finance report to save as PDF or print">Print report</a>
+<a class="button secondary" href="{{ url_for('main.finance_report', baseline=current_baseline.id if current_baseline else 'none', print=1) }}" target="_blank" rel="noopener" title="{{ _('A finance report to save as PDF or print') }}">{{ _("Print report") }}</a>
 {% endblock %}
 
 {% from "_macros.html" import diff_cell, show with context %}
 
 {% block content %}
 {% if current_baseline and not base %}
-<div class="notice" role="status"><p>{{ current_baseline.label }} was saved before finance baselines existed, so it only tracks dates.
-  Save a new baseline to start tracking budget and ROI against it.</p></div>
+<div class="notice" role="status"><p>{{ _("%(baseline)s was saved before finance baselines existed, so it only tracks dates. Save a new baseline to start tracking budget and ROI against it.", baseline=current_baseline.label) }}</p></div>
 {% endif %}
 {% if r.warnings %}
 <div class="notice" role="status">
@@ -21,53 +20,53 @@
 
 <!-- Box 1: ROI inputs -->
 <section class="block" id="roi-inputs">
-  <h2>1 · ROI inputs</h2>
+  <h2>{{ _("1 · ROI inputs") }}</h2>
   <form method="post" action="{{ url_for('main.save_roi_inputs') }}" class="finance-form">
     <div class="field-row">
-      <label>Initial incurred costs ({{ cur }})
+      <label>{{ _("Initial incurred costs") }} ({{ cur }})
         <input name="initial_costs" inputmode="decimal" value="{{ '{:,.2f}'.format(settings.initial_costs) if settings and settings.initial_costs else '' }}" placeholder="e.g. 45,000">
-        <span class="help">Money already spent or committed up front: equipment, licences, permits.</span>
+        <span class="help">{{ _("Money already spent or committed up front: equipment, licences, permits.") }}</span>
       </label>
-      <label>Expected benefits ({{ cur }})
+      <label>{{ _("Expected benefits") }} ({{ cur }})
         <input name="expected_benefits" inputmode="decimal" value="{{ '{:,.2f}'.format(settings.expected_benefits) if settings and settings.expected_benefits else '' }}" placeholder="e.g. 320,000">
-        <span class="help">Total value the project returns: new revenue, savings, avoided costs.</span>
+        <span class="help">{{ _("Total value the project returns: new revenue, savings, avoided costs.") }}</span>
       </label>
-      <label>Benefits arrive over (months)
+      <label>{{ _("Benefits arrive over (months)") }}
         <input name="benefit_months" type="number" min="1" max="600" value="{{ settings.benefit_months if settings else 12 }}">
-        <span class="help">Used for payback and valuation.</span>
+        <span class="help">{{ _("Used for payback and valuation.") }}</span>
       </label>
-      <label>Discount rate (% per year, optional)
+      <label>{{ _("Discount rate (%% per year, optional)") }}
         <input name="discount_rate" inputmode="decimal" value="{{ settings.discount_rate if settings and settings.discount_rate is not none else '' }}" placeholder="e.g. 8">
-        <span class="help">Your cost of money. Fill it in to see today's value (NPV).</span>
+        <span class="help">{{ _("Your cost of money. Fill it in to see today's value (NPV).") }}</span>
       </label>
     </div>
 
     <details class="breakdown" {{ 'open' if cost_lines }}>
-      <summary>Cost breakdown <span class="muted">(optional)</span>
+      <summary>{{ _("Cost breakdown") }} <span class="muted">{{ _("(optional)") }}</span>
         {% if cost_lines %}<span class="muted">· {{ r.breakdown_total|money(cur, 2) }}</span>{% endif %}</summary>
       <div id="cost-lines">
         {% for c in cost_lines %}
         <div class="line-row">
-          <input name="line_description" value="{{ c.description }}" placeholder="What it was for" aria-label="Cost description">
-          <input name="line_amount" inputmode="decimal" value="{{ '{:,.2f}'.format(c.amount) }}" placeholder="Amount" aria-label="Cost amount">
-          <button type="button" class="link remove-line" title="Remove line">✕</button>
+          <input name="line_description" value="{{ c.description }}" placeholder="{{ _('What it was for') }}" aria-label="{{ _('Cost description') }}">
+          <input name="line_amount" inputmode="decimal" value="{{ '{:,.2f}'.format(c.amount) }}" placeholder="{{ _('Amount') }}" aria-label="{{ _('Cost amount') }}">
+          <button type="button" class="link remove-line" title="{{ _('Remove line') }}">✕</button>
         </div>
         {% endfor %}
       </div>
       <template id="line-template">
         <div class="line-row">
-          <input name="line_description" placeholder="What it was for" aria-label="Cost description">
-          <input name="line_amount" inputmode="decimal" placeholder="Amount" aria-label="Cost amount">
-          <button type="button" class="link remove-line" title="Remove line">✕</button>
+          <input name="line_description" placeholder="{{ _('What it was for') }}" aria-label="{{ _('Cost description') }}">
+          <input name="line_amount" inputmode="decimal" placeholder="{{ _('Amount') }}" aria-label="{{ _('Cost amount') }}">
+          <button type="button" class="link remove-line" title="{{ _('Remove line') }}">✕</button>
         </div>
       </template>
-      <button type="button" class="secondary small" id="add-line">＋ Add cost line</button>
-      <p class="help">If you leave "Initial incurred costs" empty, the breakdown total is used.</p>
+      <button type="button" class="secondary small" id="add-line">＋ {{ _("Add cost line") }}</button>
+      <p class="help">{{ _("If you leave \"Initial incurred costs\" empty, the breakdown total is used.") }}</p>
     </details>
 
-    <h3>Team daily rates</h3>
+    <h3>{{ _("Team daily rates") }}</h3>
     {% if owners %}
-    <p class="help">Owners come from your Project Plan. Each task costs its owner's daily rate × the task's days.</p>
+    <p class="help">{{ _("Owners come from your Project Plan. Each task costs its owner's daily rate × the task's days.") }}</p>
     <div class="rates">
       {% for o in owners %}
       <label>{{ o }}
@@ -77,126 +76,125 @@
       {% endfor %}
     </div>
     {% else %}
-    <p class="help">Add owners to tasks in <a href="{{ url_for('main.plans') }}">Project Plans</a> to give them daily rates.</p>
+    <p class="help">{{ _("Add owners to tasks in %(link)s to give them daily rates.", link=('<a href="%s">%s</a>'|format(url_for('main.plans'), _("Project Plans")))|safe) }}</p>
     {% endif %}
 
-    <button>Save & calculate</button>
+    <button>{{ _("Save & calculate") }}</button>
   </form>
 </section>
 
 <!-- Box 2: ROI calculations -->
 <section class="block" id="roi-results">
-  <h2>2 · ROI calculations</h2>
+  <h2>{{ _("2 · ROI calculations") }}</h2>
   {% set roi = r.roi %}
   {% if variance %}
-  <h3 class="first">{{ current_baseline.label }} vs now <span class="muted small">· saved {{ current_baseline.created_at.strftime("%b %d, %Y") }}{{ " · " ~ current_baseline.reason if current_baseline.reason }}</span></h3>
+  <h3 class="first">{{ _("%(baseline)s vs now", baseline=current_baseline.label) }} <span class="muted small">· {{ _("saved %(date)s", date=current_baseline.created_at|fdate) }}{{ " · " ~ current_baseline.reason if current_baseline.reason }}</span></h3>
   <div class="table-scroll">
   <table class="money-table baseline-compare">
-    <thead><tr><th></th><th class="num">{{ current_baseline.label }}</th><th class="num">Now</th><th class="num">Variance</th></tr></thead>
+    <thead><tr><th></th><th class="num">{{ current_baseline.label }}</th><th class="num">{{ _("Now") }}</th><th class="num">{{ _("Variance") }}</th></tr></thead>
     <tbody>
     {% for v in variance %}
       <tr{{ ' class=total' if loop.first }}><td>{{ v.label }}</td><td class="num">{{ show(v.base, v.kind) }}</td>
         <td class="num">{{ show(v.now, v.kind) }}</td><td class="num">{{ diff_cell(v) }}</td></tr>
     {% endfor %}
       {% set fd = (r.finish - base.finish).days %}
-      <tr><td>Planned finish</td><td class="num">{{ base.finish.strftime("%b %d, %Y") }}</td><td class="num">{{ r.finish.strftime("%b %d, %Y") }}</td>
-        <td class="num"><span class="var {{ 'late' if fd > 0 else ('early' if fd < 0 else 'same') }}">{{ ("+" ~ fd ~ " days") if fd > 0 else ((fd ~ " days")|replace("-", "−") if fd < 0 else "No change") }}</span></td></tr>
+      <tr><td>{{ _("Planned finish") }}</td><td class="num">{{ base.finish|fdate }}</td><td class="num">{{ r.finish|fdate }}</td>
+        <td class="num"><span class="var {{ 'late' if fd > 0 else ('early' if fd < 0 else 'same') }}">{{ ngettext("+%(num)d day", "+%(num)d days", fd) if fd > 0 else (ngettext("−%(num)d day", "−%(num)d days", -fd) if fd < 0 else _("No change")) }}</span></td></tr>
     </tbody>
   </table>
   </div>
-  <p class="help">Green is good news, red is bad: a higher budget or longer payback is red, a higher ROI or NPV is green.</p>
-  <h3>Today's numbers</h3>
+  <p class="help">{{ _("Green is good news, red is bad: a higher budget or longer payback is red, a higher ROI or NPV is green.") }}</p>
+  <h3>{{ _("Today's numbers") }}</h3>
   {% endif %}
   <div class="tiles">
     <div class="tile">
-      <div class="label">Return on investment</div>
+      <div class="label">{{ _("Return on investment") }}</div>
       <div class="value">{{ roi.roi_pct if roi.roi_pct is not none else "—" }}<small>{{ "%" if roi.roi_pct is not none }}</small></div>
-      <div class="sub">{{ "Net gain " ~ (roi.net|money(cur)) if roi.investment else "Add costs and rates to see ROI" }}</div>
+      <div class="sub">{{ _("Net gain %(amount)s", amount=roi.net|money(cur)) if roi.investment else _("Add costs and rates to see ROI") }}</div>
     </div>
     <div class="tile">
-      <div class="label">Payback period</div>
-      <div class="value">{{ roi.payback_months if roi.payback_months is not none else "—" }}<small>{{ " months" if roi.payback_months is not none }}</small></div>
-      <div class="sub">after the project finishes</div>
+      <div class="label">{{ _("Payback period") }}</div>
+      <div class="value">{{ roi.payback_months if roi.payback_months is not none else "—" }}<small>{{ " " ~ _("months") if roi.payback_months is not none }}</small></div>
+      <div class="sub">{{ _("after the project finishes") }}</div>
     </div>
     <div class="tile">
-      <div class="label">Value today (NPV)</div>
+      <div class="label">{{ _("Value today (NPV)") }}</div>
       <div class="value">{{ roi.npv|money(cur) }}</div>
-      <div class="sub">{{ "at " ~ settings.discount_rate ~ "% per year" if settings and settings.discount_rate is not none else "add a discount rate" }}</div>
+      <div class="sub">{{ _("at %(rate)s%% per year", rate=settings.discount_rate) if settings and settings.discount_rate is not none else _("add a discount rate") }}</div>
     </div>
     <div class="tile">
-      <div class="label">Benefit for every {{ cur }}1</div>
+      <div class="label">{{ _("Benefit for every %(one)s", one=cur ~ "1") }}</div>
       <div class="value">{{ roi.bcr|money(cur, 2) }}</div>
-      <div class="sub">benefit-cost ratio</div>
+      <div class="sub">{{ _("benefit-cost ratio") }}</div>
     </div>
   </div>
 
   <table class="money-table investment">
-    <tr><td>Initial incurred costs</td><td class="num">{{ r.initial|money(cur) }}</td></tr>
-    <tr><td>Task costs from the Project Plan (owner rate × days)</td><td class="num">{{ r.labour|money(cur) }}</td></tr>
-    <tr class="total"><td>Total investment (budget)</td><td class="num">{{ r.bac|money(cur) }}</td></tr>
-    <tr><td>Expected benefits</td><td class="num">{{ roi.benefits|money(cur) }}</td></tr>
-    <tr class="total"><td>Net benefit</td><td class="num {{ 'neg' if roi.net < 0 }}">{{ roi.net|money(cur) }}</td></tr>
+    <tr><td>{{ _("Initial incurred costs") }}</td><td class="num">{{ r.initial|money(cur) }}</td></tr>
+    <tr><td>{{ _("Task costs from the Project Plan (owner rate × days)") }}</td><td class="num">{{ r.labour|money(cur) }}</td></tr>
+    <tr class="total"><td>{{ _("Total investment (budget)") }}</td><td class="num">{{ r.bac|money(cur) }}</td></tr>
+    <tr><td>{{ _("Expected benefits") }}</td><td class="num">{{ roi.benefits|money(cur) }}</td></tr>
+    <tr class="total"><td>{{ _("Net benefit") }}</td><td class="num {{ 'neg' if roi.net < 0 }}">{{ roi.net|money(cur) }}</td></tr>
   </table>
 
-  <h3>Cost per day by owner</h3>
+  <h3>{{ _("Cost per day by owner") }}</h3>
   {% if r.owners %}
   <div class="table-scroll">
   <table class="money-table">
-    <thead><tr><th>Owner</th><th class="num">Cost per day</th><th class="num">Tasks</th><th class="num">Task days</th>
-      <th class="num">Planned cost</th><th class="num">Earned value</th><th class="num">Earned</th></tr></thead>
+    <thead><tr><th>{{ _("Owner") }}</th><th class="num">{{ _("Cost per day") }}</th><th class="num">{{ _("Tasks") }}</th><th class="num">{{ _("Task days") }}</th>
+      <th class="num">{{ _("Planned cost") }}</th><th class="num">{{ _("Earned value") }}</th><th class="num">{{ _("Earned") }}</th></tr></thead>
     <tbody>
     {% for o in r.owners %}
       <tr><td>{{ o.owner }}</td>
-        <td class="num">{{ o.rate|money(cur) if o.rate is not none else "no rate" }}</td>
+        <td class="num">{{ o.rate|money(cur) if o.rate is not none else _("no rate") }}</td>
         <td class="num">{{ o.tasks }}</td><td class="num">{{ o.days }}</td>
         <td class="num">{{ o.planned|money(cur) }}</td><td class="num">{{ o.earned|money(cur) }}</td>
         <td class="num">{{ (o.earned_pct|int ~ "%") if o.earned_pct is not none else "—" }}</td></tr>
     {% endfor %}
     </tbody>
-    <tfoot><tr class="total"><td>All owners</td><td></td><td class="num">{{ r.owners|sum(attribute="tasks") }}</td>
+    <tfoot><tr class="total"><td>{{ _("All owners") }}</td><td></td><td class="num">{{ r.owners|sum(attribute="tasks") }}</td>
       <td class="num">{{ r.owners|sum(attribute="days") }}</td><td class="num">{{ r.labour|money(cur) }}</td>
       <td class="num">{{ (r.evm.ev - r.initial)|money(cur) }}</td><td></td></tr></tfoot>
   </table>
   </div>
   {% else %}
-  <p class="help">No costed tasks yet. Add tasks with dates and owners in Project Plans.</p>
+  <p class="help">{{ _("No costed tasks yet. Add tasks with dates and owners in Project Plans.") }}</p>
   {% endif %}
 
   {% set pd = r.per_day %}
   <div class="tiles compact">
-    <div class="tile"><div class="label">Planned spend today</div><div class="value">{{ pd.planned_today|money(cur) }}</div><div class="sub">owners working today</div></div>
-    <div class="tile"><div class="label">Planned per day (average)</div><div class="value">{{ pd.planned_avg|money(cur) }}</div><div class="sub">task costs ÷ project days</div></div>
-    <div class="tile"><div class="label">Actual spend per day</div><div class="value">{{ pd.actual_avg|money(cur) }}</div><div class="sub">logged expenses ÷ days so far</div></div>
-    <div class="tile"><div class="label">Earned value per day</div><div class="value">{{ pd.earned_avg|money(cur) }}</div><div class="sub">work completed ÷ days so far</div></div>
+    <div class="tile"><div class="label">{{ _("Planned spend today") }}</div><div class="value">{{ pd.planned_today|money(cur) }}</div><div class="sub">{{ _("owners working today") }}</div></div>
+    <div class="tile"><div class="label">{{ _("Planned per day (average)") }}</div><div class="value">{{ pd.planned_avg|money(cur) }}</div><div class="sub">{{ _("task costs ÷ project days") }}</div></div>
+    <div class="tile"><div class="label">{{ _("Actual spend per day") }}</div><div class="value">{{ pd.actual_avg|money(cur) }}</div><div class="sub">{{ _("logged expenses ÷ days so far") }}</div></div>
+    <div class="tile"><div class="label">{{ _("Earned value per day") }}</div><div class="value">{{ pd.earned_avg|money(cur) }}</div><div class="sub">{{ _("work completed ÷ days so far") }}</div></div>
   </div>
 </section>
 
 <!-- Box 3: Project progress inputs -->
 <section class="block" id="expenses">
-  <h2>3 · Project progress inputs</h2>
-  <p class="help">Log money as it is spent. Task progress comes from the Completion % in
-    <a href="{{ url_for('main.plans') }}">Project Plans</a>. Initial costs are counted automatically, so don't log them again here.</p>
+  <h2>{{ _("3 · Project progress inputs") }}</h2>
+  <p class="help">{{ _("Log money as it is spent. Task progress comes from the Completion %% in %(link)s. Initial costs are counted automatically, so don't log them again here.", link=('<a href="%s">%s</a>'|format(url_for('main.plans'), _("Project Plans")))|safe) }}</p>
   <form method="post" action="{{ url_for('main.add_expense') }}" class="inline-form">
-    <label>Date <input type="date" name="spent_on" value="{{ today }}"></label>
-    <label class="grow">Description <input name="description" required placeholder="e.g. Contractor invoice #12"></label>
-    <label>Owner
+    <label>{{ _("Date") }} <input type="date" name="spent_on" value="{{ today }}"></label>
+    <label class="grow">{{ _("Description") }} <input name="description" required placeholder="{{ _('e.g. Contractor invoice #12') }}"></label>
+    <label>{{ _("Owner") }}
       <select name="owner"><option value="">—</option>{% for o in owners %}<option>{{ o }}</option>{% endfor %}</select></label>
-    <label>Amount ({{ cur }}) <input name="amount" inputmode="decimal" required placeholder="0.00"></label>
-    <button>Log expense</button>
+    <label>{{ _("Amount") }} ({{ cur }}) <input name="amount" inputmode="decimal" required placeholder="0.00"></label>
+    <button>{{ _("Log expense") }}</button>
   </form>
   {% if expenses %}
   <div class="table-scroll">
   <table class="money-table">
-    <thead><tr><th>Date</th><th>Description</th><th>Owner</th><th class="num">Amount</th><th></th></tr></thead>
+    <thead><tr><th>{{ _("Date") }}</th><th>{{ _("Description") }}</th><th>{{ _("Owner") }}</th><th class="num">{{ _("Amount") }}</th><th></th></tr></thead>
     <tbody>
     {% for e in expenses %}
-      <tr><td>{{ e.spent_on.strftime("%b %d, %Y") }}</td><td>{{ e.description }}</td><td>{{ e.owner or "" }}</td>
+      <tr><td>{{ e.spent_on|fdate }}</td><td>{{ e.description }}</td><td>{{ e.owner or "" }}</td>
         <td class="num">{{ e.amount|money(cur, 2) }}</td>
-        <td><form method="post" action="{{ url_for('main.delete_expense', expense_id=e.id) }}" onsubmit="return confirm('Delete this expense?')">
-          <button class="link" title="Delete expense">✕</button></form></td></tr>
+        <td><form method="post" action="{{ url_for('main.delete_expense', expense_id=e.id) }}" onsubmit="return confirm({{ _('Delete this expense?')|tojson|forceescape }})">
+          <button class="link" title="{{ _('Delete expense') }}">✕</button></form></td></tr>
     {% endfor %}
     </tbody>
-    <tfoot><tr class="total"><td colspan="3">Total logged</td><td class="num">{{ expenses|sum(attribute="amount")|money(cur, 2) }}</td><td></td></tr></tfoot>
+    <tfoot><tr class="total"><td colspan="3">{{ _("Total logged") }}</td><td class="num">{{ expenses|sum(attribute="amount")|money(cur, 2) }}</td><td></td></tr></tfoot>
   </table>
   </div>
   {% endif %}
@@ -204,62 +202,60 @@
 
 <!-- Box 4: Project progress calculations -->
 <section class="block" id="progress">
-  <h2>4 · Project progress calculations</h2>
-  {% if base %}<p class="help baseline-note">Measured against <strong>{{ current_baseline.label }}</strong>: its budget, its planned spend and each task's baseline cost.
-    Moving dates in the plan won't move these targets. Tasks added after the baseline don't earn value until you save a new one.</p>{% endif %}
+  <h2>{{ _("4 · Project progress calculations") }}</h2>
+  {% if base %}<p class="help baseline-note">{{ _("Measured against %(baseline)s: its budget, its planned spend and each task's baseline cost. Moving dates in the plan won't move these targets. Tasks added after the baseline don't earn value until you save a new one.", baseline=("<strong>%s</strong>"|format(current_baseline.label))|safe) }}</p>{% endif %}
   {% set e = r.evm %}
   <div class="tiles">
-    <div class="tile"><div class="label">Budget left</div><div class="value">{{ r.remaining.budget|money(cur) }}</div>
-      <div class="sub">of {{ r.plan_bac|money(cur) }}{{ " baseline" if base }} · {{ e.ac|money(cur) }} spent</div></div>
-    <div class="tile"><div class="label">Work left (value)</div><div class="value">{{ r.remaining.work|money(cur) }}</div>
-      <div class="sub">{{ e.ev|money(cur) }} of work earned</div></div>
-    <div class="tile"><div class="label"><span class="dot {{ 'good' if e.cpi and e.cpi >= 1 else ('warn' if e.cpi and e.cpi >= 0.9 else 'bad') }}"></span>Cost efficiency (CPI)</div>
+    <div class="tile"><div class="label">{{ _("Budget left") }}</div><div class="value">{{ r.remaining.budget|money(cur) }}</div>
+      <div class="sub">{{ _("of %(budget)s baseline · %(spent)s spent", budget=r.plan_bac|money(cur), spent=e.ac|money(cur)) if base else _("of %(budget)s · %(spent)s spent", budget=r.plan_bac|money(cur), spent=e.ac|money(cur)) }}</div></div>
+    <div class="tile"><div class="label">{{ _("Work left (value)") }}</div><div class="value">{{ r.remaining.work|money(cur) }}</div>
+      <div class="sub">{{ _("%(amount)s of work earned", amount=e.ev|money(cur)) }}</div></div>
+    <div class="tile"><div class="label"><span class="dot {{ 'good' if e.cpi and e.cpi >= 1 else ('warn' if e.cpi and e.cpi >= 0.9 else 'bad') }}"></span>{{ _("Cost efficiency (CPI)") }}</div>
       <div class="value">{{ e.cpi if e.cpi is not none else "—" }}</div>
-      <div class="sub">{{ ("each " ~ cur ~ "1 spent earns " ~ (e.cpi|money(cur, 2))) if e.cpi is not none else "log expenses to see this" }}</div></div>
-    <div class="tile"><div class="label"><span class="dot {{ 'good' if e.spi and e.spi >= 1 else ('warn' if e.spi and e.spi >= 0.9 else 'bad') }}"></span>Schedule efficiency (SPI)</div>
+      <div class="sub">{{ _("each %(one)s spent earns %(amount)s", one=cur ~ "1", amount=e.cpi|money(cur, 2)) if e.cpi is not none else _("log expenses to see this") }}</div></div>
+    <div class="tile"><div class="label"><span class="dot {{ 'good' if e.spi and e.spi >= 1 else ('warn' if e.spi and e.spi >= 0.9 else 'bad') }}"></span>{{ _("Schedule efficiency (SPI)") }}</div>
       <div class="value">{{ e.spi if e.spi is not none else "—" }}</div>
-      <div class="sub">{{ ("work is " ~ ("ahead of" if e.spi >= 1 else "behind") ~ " plan") if e.spi is not none else "—" }}</div></div>
-    <div class="tile"><div class="label">Forecast final cost (EAC)</div><div class="value">{{ e.eac|money(cur) }}</div>
-      <div class="sub {{ 'neg' if e.vac is not none and e.vac < 0 }}">{{ ((e.vac|abs)|money(cur) ~ (" over" if e.vac < 0 else " under") ~ " budget") if e.vac is not none else "—" }}</div></div>
+      <div class="sub">{{ (_("work is ahead of plan") if e.spi >= 1 else _("work is behind plan")) if e.spi is not none else "—" }}</div></div>
+    <div class="tile"><div class="label">{{ _("Forecast final cost (EAC)") }}</div><div class="value">{{ e.eac|money(cur) }}</div>
+      <div class="sub {{ 'neg' if e.vac is not none and e.vac < 0 }}">{{ (_("%(amount)s over budget", amount=(e.vac|abs)|money(cur)) if e.vac < 0 else _("%(amount)s under budget", amount=(e.vac|abs)|money(cur))) if e.vac is not none else "—" }}</div></div>
   </div>
 
-  <h3>Budget burndown</h3>
+  <h3>{{ _("Budget burndown") }}</h3>
   {% if r.series|length > 1 and r.bac %}
-  <figure class="chart" id="burndown" aria-label="Budget burndown chart">
+  <figure class="chart" id="burndown" aria-label="{{ _('Budget burndown chart') }}">
     <div class="chart-legend">
-      <span class="legend-item"><svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="#5f4fa0" stroke-width="2" stroke-dasharray="5 3"/></svg>Planned budget remaining{{ " (" ~ current_baseline.label ~ ")" if base }}</span>
-      <span class="legend-item"><svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="#b8860b" stroke-width="2"/></svg>Actual budget remaining</span>
-      <span class="legend-item"><svg width="12" height="12" aria-hidden="true"><polygon points="6,0 12,6 6,12 0,6" fill="#1d1828"/></svg>Work remaining today (earned value)</span>
+      <span class="legend-item"><svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="#5f4fa0" stroke-width="2" stroke-dasharray="5 3"/></svg>{{ _("Planned budget remaining") }}{{ " (" ~ current_baseline.label ~ ")" if base }}</span>
+      <span class="legend-item"><svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="#b8860b" stroke-width="2"/></svg>{{ _("Actual budget remaining") }}</span>
+      <span class="legend-item"><svg width="12" height="12" aria-hidden="true"><polygon points="6,0 12,6 6,12 0,6" fill="#1d1828"/></svg>{{ _("Work remaining today (earned value)") }}</span>
     </div>
     <div class="chart-area"></div>
     <div class="chart-tip" role="status" hidden></div>
   </figure>
   <details class="table-view">
-    <summary>Show as a table</summary>
+    <summary>{{ _("Show as a table") }}</summary>
     <div class="table-scroll">
     <table class="money-table">
-      <thead><tr><th>Week starting</th><th class="num">Planned remaining</th><th class="num">Actual remaining</th></tr></thead>
-      <tbody>{% for p in r.series[::7] %}<tr><td>{{ p.date }}</td><td class="num">{{ p.planned|money(cur) }}</td>
+      <thead><tr><th>{{ _("Week starting") }}</th><th class="num">{{ _("Planned remaining") }}</th><th class="num">{{ _("Actual remaining") }}</th></tr></thead>
+      <tbody>{% for p in r.series[::7] %}<tr><td>{{ p.date|fdate }}</td><td class="num">{{ p.planned|money(cur) }}</td>
         <td class="num">{{ p.actual|money(cur) }}</td></tr>{% endfor %}</tbody>
     </table>
     </div>
   </details>
-  <p class="help">When the gold line sits <strong>below</strong> the dashed line, money is going out faster than planned.
-    The ◆ shows the value of work still to do. If it sits <strong>above</strong> the gold line, you have less money left than work left.</p>
+  <p class="help">{{ _("When the gold line sits <strong>below</strong> the dashed line, money is going out faster than planned. The ◆ shows the value of work still to do. If it sits <strong>above</strong> the gold line, you have less money left than work left.") }}</p>
   {% else %}
-  <p class="help">The burndown appears once your plan has dated tasks and the budget is above zero.</p>
+  <p class="help">{{ _("The burndown appears once your plan has dated tasks and the budget is above zero.") }}</p>
   {% endif %}
 
   <details class="table-view">
-    <summary>Earned value details</summary>
+    <summary>{{ _("Earned value details") }}</summary>
     <table class="money-table">
-      <tr><td>Planned value (PV): work that should be done by today</td><td class="num">{{ e.pv|money(cur) }}</td></tr>
-      <tr><td>Earned value (EV): work actually done</td><td class="num">{{ e.ev|money(cur) }}</td></tr>
-      <tr><td>Actual cost (AC): money spent</td><td class="num">{{ e.ac|money(cur) }}</td></tr>
-      <tr><td>Cost variance (EV − AC)</td><td class="num">{{ e.cv|money(cur) }}</td></tr>
-      <tr><td>Schedule variance (EV − PV)</td><td class="num">{{ e.sv|money(cur) }}</td></tr>
-      <tr><td>Estimate to complete (ETC)</td><td class="num">{{ e.etc|money(cur) }}</td></tr>
-      <tr><td>Efficiency needed to finish on budget (TCPI)</td><td class="num">{{ e.tcpi if e.tcpi is not none else "—" }}</td></tr>
+      <tr><td>{{ _("Planned value (PV): work that should be done by today") }}</td><td class="num">{{ e.pv|money(cur) }}</td></tr>
+      <tr><td>{{ _("Earned value (EV): work actually done") }}</td><td class="num">{{ e.ev|money(cur) }}</td></tr>
+      <tr><td>{{ _("Actual cost (AC): money spent") }}</td><td class="num">{{ e.ac|money(cur) }}</td></tr>
+      <tr><td>{{ _("Cost variance (EV − AC)") }}</td><td class="num">{{ e.cv|money(cur) }}</td></tr>
+      <tr><td>{{ _("Schedule variance (EV − PV)") }}</td><td class="num">{{ e.sv|money(cur) }}</td></tr>
+      <tr><td>{{ _("Estimate to complete (ETC)") }}</td><td class="num">{{ e.etc|money(cur) }}</td></tr>
+      <tr><td>{{ _("Efficiency needed to finish on budget (TCPI)") }}</td><td class="num">{{ e.tcpi if e.tcpi is not none else "—" }}</td></tr>
     </table>
   </details>
 </section>
@@ -279,6 +275,10 @@ document.getElementById("cost-lines").addEventListener("click", e => {
 {% if r.series|length > 1 and r.bac %}
 drawBurndown(document.getElementById("burndown"), {{ r.series|tojson }}, {
   today: {{ r.today|tojson }}, workRemaining: {{ r.remaining.work|tojson }}, currency: {{ cur|tojson }},
+  locale: {{ lang|tojson }},
+  words: {{ {"today": _("Today"), "planned": _("Planned"), "actual": _("Actual"),
+    "planned_remaining": _("Planned remaining"), "actual_remaining": _("Actual remaining"),
+    "work_remaining": _("Work remaining"), "chart": _("Planned versus actual budget remaining over time")}|tojson }},
 });
 {% endif %}
 </script>

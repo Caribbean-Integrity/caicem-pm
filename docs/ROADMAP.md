@@ -16,6 +16,7 @@ Work one item at a time. Tick it off when it's done and tested.
 ## Phase 2: Your content (needs you, not code)
 - [x] Home: blog block removed; methodology shows a monthly sentence from the Life Projects book (`app/quotes.py`)
 - [ ] Home block 3: write the Caicem PM methodology (phases, principles)
+- [ ] Review the Spanish book quotes (draft translations in `app/translations/es/LC_MESSAGES/messages.po`)
 - [ ] Review the 3 coach prompts in `app/claude_client.py` so Claude speaks your methodology
 - [x] Pick brand colours / logo (Ivory design: Caribbean Integrity charcoal + gold)
 
@@ -31,6 +32,7 @@ Work one item at a time. Tick it off when it's done and tested.
 - [x] PDF reports (Premium): project status report and finance report, saved from the print window
 - [x] Timeline baselines (Premium): Save baseline, compare drop-down, finish variance per row, slipped/new/removed rows, baseline history
 - [x] Finance baseline (Premium): budget, ROI, NPV and payback variance; burndown, PV, EV, CPI/SPI measured against the baseline
+- [x] Spanish (Puerto Rico): EN | ES switch, every page, emails, dates, chart, PDF reports; Claude answers and Stripe checkout in Spanish
 
 ## Phase 4: Go live
 - [ ] Move from SQLite to PostgreSQL

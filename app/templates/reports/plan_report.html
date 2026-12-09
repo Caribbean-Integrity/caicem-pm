@@ -1,10 +1,10 @@
 {% extends "reports/_report_base.html" %}
 {% from "_macros.html" import variance with context %}
-{% block title %}Project status report{% endblock %}
+{% block title %}{{ _("Project status report") }}{% endblock %}
 {% block back_url %}{{ url_for('main.plans', baseline=current_baseline.id if current_baseline else 'none') }}{% endblock %}
-{% block back_label %}Back to Project Plans{% endblock %}
-{% block eyebrow %}Master of Time{% endblock %}
-{% block heading %}Project status report{% endblock %}
+{% block back_label %}{{ _("Back to Project Plans") }}{% endblock %}
+{% block eyebrow %}{{ _("Master of Time") }}{% endblock %}
+{% block heading %}{{ _("Project status report") }}{% endblock %}
 
 {% macro timeline(item) -%}
 {%- if item.start and item.finish and span_days -%}
@@ -17,11 +17,11 @@
 
 {% macro row(item, depth) %}
 <tr class="level-{{ item.level }}">
-  <td class="name" style="padding-left: {{ 0.3 + depth * 0.9 }}rem">{{ item.name }}{% if bl and item.id in bl.new_ids %} <span class="new-tag">NEW</span>{% endif %}</td>
+  <td class="name" style="padding-left: {{ 0.3 + depth * 0.9 }}rem">{{ item.name }}{% if bl and item.id in bl.new_ids %} <span class="new-tag">{{ _("NEW") }}</span>{% endif %}</td>
   <td>{{ item.owner or "" }}</td>
-  <td class="date">{{ item.start.strftime("%b %d") if item.start else "—" }}</td>
-  <td class="date">{{ item.finish.strftime("%b %d, %y") if item.finish else "—" }}</td>
-  {% if bl %}{% set b = bl.rows.get(item.id) %}<td class="num">{% if b %}{{ variance(b.finish_var) }}{% else %}<span class="var none">New</span>{% endif %}</td>{% endif %}
+  <td class="date">{{ item.start|fdate("day") if item.start else "—" }}</td>
+  <td class="date">{{ item.finish|fdate("short") if item.finish else "—" }}</td>
+  {% if bl %}{% set b = bl.rows.get(item.id) %}<td class="num">{% if b %}{{ variance(b.finish_var) }}{% else %}<span class="var none">{{ _("New") }}</span>{% endif %}</td>{% endif %}
   <td class="num">{{ item.percent_complete or 0 }}%</td>
   <td class="tl-cell">{{ timeline(item) }}</td>
 </tr>
@@ -32,61 +32,60 @@
 {% if summary["items"] %}
 <section class="report-section">
   <div class="kpis">
-    <div class="kpi"><span class="label">Overall progress</span><span class="value">{{ summary.progress }}%</span>
+    <div class="kpi"><span class="label">{{ _("Overall progress") }}</span><span class="value">{{ summary.progress }}%</span>
       <span class="meter"><span style="width: {{ summary.progress }}%"></span></span></div>
-    <div class="kpi"><span class="label"><span class="dot good"></span>On track or done</span><span class="value">{{ summary.on_track }}<small> of {{ summary["items"] }}</small></span></div>
-    <div class="kpi"><span class="label"><span class="dot warn"></span>Slightly behind</span><span class="value">{{ summary.at_risk }}</span></div>
-    <div class="kpi"><span class="label"><span class="dot bad"></span>Behind / late</span><span class="value">{{ summary.behind }}</span></div>
-    <div class="kpi"><span class="label">Planned finish</span><span class="value date">{{ summary.finish.strftime("%b %d, %Y") if summary.finish else "—" }}</span>
-      {% if bl and bl.summary.baseline_finish %}<span class="note">{{ bl.baseline.label }}: {{ bl.summary.baseline_finish.strftime("%b %d, %Y") }} · {{ variance(bl.summary.finish_var) }}</span>{% endif %}</div>
+    <div class="kpi"><span class="label"><span class="dot good"></span>{{ _("On track or done") }}</span><span class="value">{{ summary.on_track }}<small> {{ _("of %(total)d", total=summary["items"]) }}</small></span></div>
+    <div class="kpi"><span class="label"><span class="dot warn"></span>{{ _("Slightly behind") }}</span><span class="value">{{ summary.at_risk }}</span></div>
+    <div class="kpi"><span class="label"><span class="dot bad"></span>{{ _("Behind / late") }}</span><span class="value">{{ summary.behind }}</span></div>
+    <div class="kpi"><span class="label">{{ _("Planned finish") }}</span><span class="value date">{{ summary.finish|fdate if summary.finish else "—" }}</span>
+      {% if bl and bl.summary.baseline_finish %}<span class="note">{{ bl.baseline.label }}: {{ bl.summary.baseline_finish|fdate }} · {{ variance(bl.summary.finish_var) }}</span>{% endif %}</div>
   </div>
   {% if bl %}
-  <p class="report-note">Since {{ bl.baseline.label }}: {{ bl.summary.slipped }} of {{ bl.summary.compared }} tasks finish later, {{ bl.summary.ahead }} earlier,
-    {{ bl.summary.added }} added and {{ bl.summary.removed }} removed{% if bl.baseline.reason %} · Baseline reason: {{ bl.baseline.reason }}{% endif %}.</p>
+  <p class="report-note">{{ _("Since %(baseline)s: %(slipped)d of %(compared)d tasks finish later, %(ahead)d earlier, %(added)d added and %(removed)d removed.", baseline=bl.baseline.label, slipped=bl.summary.slipped, compared=bl.summary.compared, ahead=bl.summary.ahead, added=bl.summary.added, removed=bl.summary.removed) }}{% if bl.baseline.reason %} {{ _("Baseline reason: %(reason)s", reason=bl.baseline.reason) }}{% endif %}</p>
   {% endif %}
 </section>
 {% endif %}
 
 <section class="report-section">
-  <h2>Plan and timeline</h2>
+  <h2>{{ _("Plan and timeline") }}</h2>
   {% if milestones %}
   <table class="report-table plan-table">
-    <thead><tr><th>Name</th><th>Owner</th><th>Start</th><th>Finish</th>{% if bl %}<th class="num" title="Finish compared with {{ bl.baseline.label }}">Variance</th>{% endif %}<th class="num">Done</th>
-      <th class="tl-head">{% if span_days %}<span>{{ span_start.strftime("%b %d") }}</span><span>{{ span_end.strftime("%b %d, %Y") }}</span>{% endif %}</th></tr></thead>
+    <thead><tr><th>{{ _("Name") }}</th><th>{{ _("Owner") }}</th><th>{{ _("Start") }}</th><th>{{ _("Finish") }}</th>{% if bl %}<th class="num" title="{{ _('Finish compared with %(baseline)s', baseline=bl.baseline.label) }}">{{ _("Variance") }}</th>{% endif %}<th class="num">{{ _("Done") }}</th>
+      <th class="tl-head">{% if span_days %}<span>{{ span_start|fdate("day") }}</span><span>{{ span_end|fdate }}</span>{% endif %}</th></tr></thead>
     <tbody>{% for m in milestones %}{{ row(m, 0) }}{% endfor %}</tbody>
   </table>
   <p class="legend report-legend">
-    <span class="legend-item"><span class="key health-on-track"></span>On track</span>
-    <span class="legend-item"><span class="key health-at-risk"></span>Slightly behind</span>
-    <span class="legend-item"><span class="key health-behind"></span>Behind / late</span>
-    <span class="legend-item"><span class="key health-future"></span>Not due yet</span>
-    <span class="legend-item"><span class="key-today"></span>Today</span>
-    <span class="legend-item">Darker part of a bar = work completed</span>
+    <span class="legend-item"><span class="key health-on-track"></span>{{ _("On track") }}</span>
+    <span class="legend-item"><span class="key health-at-risk"></span>{{ _("Slightly behind") }}</span>
+    <span class="legend-item"><span class="key health-behind"></span>{{ _("Behind / late") }}</span>
+    <span class="legend-item"><span class="key health-future"></span>{{ _("Not due yet") }}</span>
+    <span class="legend-item"><span class="key-today"></span>{{ _("Today") }}</span>
+    <span class="legend-item">{{ _("Darker part of a bar = work completed") }}</span>
   </p>
   {% if bl and bl.removed %}
-  <p class="report-note"><strong>Removed since {{ bl.baseline.label }}:</strong>
-    {% for r in bl.removed %}{{ r.name }} ({{ r.level }}){{ ", " if not loop.last }}{% endfor %}</p>
+  <p class="report-note"><strong>{{ _("Removed since %(baseline)s:", baseline=bl.baseline.label) }}</strong>
+    {% for r in bl.removed %}{{ r.name }} ({{ r.level|term }}){{ ", " if not loop.last }}{% endfor %}</p>
   {% endif %}
   {% else %}
-  <p class="report-note">No plan yet.</p>
+  <p class="report-note">{{ _("No plan yet.") }}</p>
   {% endif %}
 </section>
 
 <section class="report-section two-col">
-  {% for title, rows, more in [("Open issues", issues, more_issues), ("Top risks", risks, more_risks)] %}
+  {% for title, rows, more in [(_("Open issues"), issues, more_issues), (_("Top risks"), risks, more_risks)] %}
   <div>
     <h2>{{ title }}</h2>
     {% if rows %}
     <table class="report-table">
-      <thead><tr><th>Title</th><th>Owner</th><th class="num">Score</th><th>Status</th></tr></thead>
+      <thead><tr><th>{{ _("Title") }}</th><th>{{ _("Owner") }}</th><th class="num">{{ _("Score") }}</th><th>{{ _("Status") }}</th></tr></thead>
       <tbody>{% for i in rows %}
         <tr><td>{{ i.title }}{% if i.response %}<div class="sub">{{ i.response }}</div>{% endif %}</td><td>{{ i.owner or "" }}</td>
-          <td class="num">{{ i.score or "—" }}</td><td>{{ i.status }}</td></tr>
+          <td class="num">{{ i.score or "—" }}</td><td>{{ i.status|term }}</td></tr>
       {% endfor %}</tbody>
     </table>
-    {% if more %}<p class="report-note">And {{ more }} more in Caicem PM.</p>{% endif %}
+    {% if more %}<p class="report-note">{{ _("And %(n)d more in Caicem PM.", n=more) }}</p>{% endif %}
     {% else %}
-    <p class="report-note">None open.</p>
+    <p class="report-note">{{ _("None open.") }}</p>
     {% endif %}
   </div>
   {% endfor %}

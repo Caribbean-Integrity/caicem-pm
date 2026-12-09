@@ -7,6 +7,7 @@ import json
 import os
 
 import anthropic
+from flask_babel import gettext as _
 
 # Generate Plan uses the strongest model; the coaches use Sonnet, which costs about half
 # as much per answer and keeps Pro and Premium profitable even at their monthly limits.
@@ -39,13 +40,38 @@ COACHES = {
 PRICES = {"claude-opus-5-5": (4.00, 20.00), "claude-sonnet-5-5": (2.00, 10.00)}
 
 
+# Added to the instructions so Claude answers in the language the customer uses the site in.
+LANGUAGE_NOTE = {
+    "es": "Write your whole answer in Spanish as spoken in Puerto Rico, using standard project "
+          "management terms in Spanish (e.g. hito, tarea, línea base, valor ganado).",
+}
+PLAN_LANGUAGE_NOTE = {
+    "es": "Write every name and every owner role in Spanish as used in Puerto Rico "
+          "(e.g. Gerente de Proyecto, Desarrollador, Patrocinador).",
+}
+
+
+def _language():
+    """The site language of the current visitor ("en" outside a web request)."""
+    try:
+        from .i18n import current_language
+        return current_language()
+    except RuntimeError:  # not inside a web request (e.g. a script)
+        return "en"
+
+
+def _with_language(system, notes):
+    note = notes.get(_language())
+    return f"{system}\n\n{note}" if note else system
+
+
 class ClaudeError(Exception):
     """A problem talking to Claude, with a message that's safe to show the user."""
 
 
 def _client():
     if not os.environ.get("ANTHROPIC_API_KEY"):
-        raise ClaudeError("Claude is not set up yet: add ANTHROPIC_API_KEY to your .env file.")
+        raise ClaudeError(_("Claude is not set up yet: add ANTHROPIC_API_KEY to your .env file."))
     return anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
 
 
@@ -60,21 +86,21 @@ def _send(model, **request):
             **request,
         )
     except anthropic.AuthenticationError:
-        raise ClaudeError("Claude rejected the API key. Check ANTHROPIC_API_KEY in your .env file.")
+        raise ClaudeError(_("Claude rejected the API key. Check ANTHROPIC_API_KEY in your .env file."))
     except anthropic.RateLimitError:
-        raise ClaudeError("Claude is busy right now. Please try again in a minute.")
+        raise ClaudeError(_("Claude is busy right now. Please try again in a minute."))
     except anthropic.APIStatusError as e:
         # The full reason (e.g. "credit balance is too low") goes to your terminal, not to customers.
         print(f"[Claude] error {e.status_code} from {model}: {e.message}", flush=True)
-        raise ClaudeError(f"Claude returned an error ({e.status_code}). Please try again.")
+        raise ClaudeError(_("Claude returned an error (%(code)s). Please try again.", code=e.status_code))
     except anthropic.APIConnectionError:
-        raise ClaudeError("Could not reach Claude. Check your internet connection.")
+        raise ClaudeError(_("Could not reach Claude. Check your internet connection."))
 
     _log_cost(model, response)
     if response.stop_reason == "refusal":
-        raise ClaudeError("Claude couldn't help with that request. Try rephrasing it.")
+        raise ClaudeError(_("Claude couldn't help with that request. Try rephrasing it."))
     if response.stop_reason == "max_tokens":
-        raise ClaudeError("Claude's answer was too long and got cut off. Try a shorter description.")
+        raise ClaudeError(_("Claude's answer was too long and got cut off. Try a shorter description."))
     return "".join(b.text for b in response.content if b.type == "text")
 
 
@@ -92,7 +118,7 @@ def ask_claude(coach: str, question: str, context: str = "") -> str:
     content = f"Project context:\n{context}\n\nQuestion:\n{question}" if context else question
     return _send(
         COACH_MODEL,
-        system=COACHES[coach],
+        system=_with_language(COACHES[coach], LANGUAGE_NOTE),
         output_config={"effort": "low"},
         messages=[{"role": "user", "content": content}],
     )
@@ -146,7 +172,7 @@ def generate_plan(description: str) -> list[dict]:
     """Ask Claude for a project plan. Returns the list of milestones (with tasks and subtasks)."""
     text = _send(
         PLAN_MODEL,
-        system=PLANNER_PROMPT,
+        system=_with_language(PLANNER_PROMPT, PLAN_LANGUAGE_NOTE),
         output_config={"effort": "medium",
                        "format": {"type": "json_schema", "schema": PLAN_SCHEMA}},
         messages=[{"role": "user", "content": f"Project description:\n{description}"}],
@@ -154,7 +180,7 @@ def generate_plan(description: str) -> list[dict]:
     try:
         milestones = json.loads(text)["milestones"]
     except (ValueError, KeyError):
-        raise ClaudeError("Claude's plan came back in an unexpected format. Please try again.")
+        raise ClaudeError(_("Claude's plan came back in an unexpected format. Please try again."))
     if not milestones:
-        raise ClaudeError("Claude didn't return any milestones. Try adding more detail.")
+        raise ClaudeError(_("Claude didn't return any milestones. Try adding more detail."))
     return milestones

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Caicem PM · Business with Values{% endblock %}
+{% block title %}Caicem PM · {{ _("Business with Values") }}{% endblock %}
 
 {% block before_main %}
 <!-- Intro: "Caicem PM" written in gold script over a starfield. Plays once per visit. -->
@@ -14,8 +14,8 @@
     </defs>
     <text x="500" y="205" text-anchor="middle">Caicem PM</text>
   </svg>
-  <p class="intro-tagline">Business with Values</p>
-  <button type="button" class="intro-skip">Skip intro</button>
+  <p class="intro-tagline">{{ _("Business with Values") }}</p>
+  <button type="button" class="intro-skip">{{ _("Skip intro") }}</button>
 </div>
 <script>
   // Remove the intro straight away if it was already seen this visit, or the device asks for less motion.
@@ -33,48 +33,48 @@
 <section class="hero">
   <div class="hero-text">
     <p class="eyebrow">Caribbean Integrity Management</p>
-    <h1><span class="script">Caicem PM</span>Project management, done with integrity.</h1>
-    <p class="lead">Plan your project, see its value, and keep risks, issues and people on track, Ai powered.</p>
+    <h1><span class="script">Caicem PM</span>{{ _("Project management, done with integrity.") }}</h1>
+    <p class="lead">{{ _("Plan your project, see its value, and keep risks, issues and people on track, Ai powered.") }}</p>
   </div>
 
   <div class="login-card" id="login">
     {% if current_user.is_authenticated %}
-    <h2>Welcome back, {{ current_user.display_name }}</h2>
-    <p class="login-links">Pick up where you left off.</p>
-    <a class="button wide" href="{{ url_for('main.plans') }}">Open my Project Plans</a>
+    <h2>{{ _("Welcome back, %(name)s", name=current_user.display_name) }}</h2>
+    <p class="login-links">{{ _("Pick up where you left off.") }}</p>
+    <a class="button wide" href="{{ url_for('main.plans') }}">{{ _("Open my Project Plans") }}</a>
     {% else %}
-    <h2>Log in</h2>
+    <h2>{{ _("Log in") }}</h2>
     {% include "auth/_google.html" %}
     <form method="post" action="{{ url_for('auth.login') }}">
-      <label for="login-email">Email</label>
-      <input id="login-email" type="email" name="email" autocomplete="email" required placeholder="you@company.com">
-      <label for="login-password">Password</label>
+      <label for="login-email">{{ _("Email") }}</label>
+      <input id="login-email" type="email" name="email" autocomplete="email" required placeholder="{{ _('you@company.com') }}">
+      <label for="login-password">{{ _("Password") }}</label>
       <input id="login-password" type="password" name="password" autocomplete="current-password" required>
       <input type="hidden" name="remember" value="1">
-      <button class="wide">Log in</button>
+      <button class="wide">{{ _("Log in") }}</button>
     </form>
-    <p class="login-links"><a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a> · New here? <a href="{{ url_for('auth.signup') }}">Create a free account</a></p>
+    <p class="login-links"><a href="{{ url_for('auth.forgot_password') }}">{{ _("Forgot password?") }}</a> · {{ _("New here?") }} <a href="{{ url_for('auth.signup') }}">{{ _("Create a free account") }}</a></p>
     {% endif %}
   </div>
 </section>
 
 <!-- Plans -->
 <section class="pricing" id="plans" aria-labelledby="plans-title">
-  <h2 id="plans-title">Choose your plan</h2>
+  <h2 id="plans-title">{{ _("Choose your plan") }}</h2>
   <div class="plan-cards">
     {% for key, plan in plans.items() %}
     <article class="plan{{ ' featured' if key == 'premium' }}">
-      {% if key == 'premium' %}<span class="plan-badge">For businesses</span>{% elif key == 'pro' %}<span class="plan-badge plan-badge-soft">AI powered</span>{% endif %}
+      {% if key == 'premium' %}<span class="plan-badge">{{ _("For businesses") }}</span>{% elif key == 'pro' %}<span class="plan-badge plan-badge-soft">{{ _("AI powered") }}</span>{% endif %}
       <h3>{{ plan.name }}</h3>
       <p class="price"><span class="amount">${{ plan.price }}</span> <span class="period">{{ plan.period }}</span></p>
       <p class="plan-for">{{ plan.blurb }}</p>
       <ul>{% for i in plan.includes %}<li>{{ i }}</li>{% endfor %}</ul>
       {% if current_user.is_authenticated and key == my_plan %}
-      <a class="button secondary wide" href="{{ url_for('billing.account') }}">Your plan</a>
+      <a class="button secondary wide" href="{{ url_for('billing.account') }}">{{ _("Your plan") }}</a>
       {% elif key == 'free' %}
-      <a class="button secondary wide" href="{{ url_for('main.plans') if current_user.is_authenticated else url_for('auth.signup') }}">Start free</a>
+      <a class="button secondary wide" href="{{ url_for('main.plans') if current_user.is_authenticated else url_for('auth.signup') }}">{{ _("Start free") }}</a>
       {% else %}
-      <a class="button wide{{ ' secondary' if key != 'premium' }}" href="{{ url_for('main.upgrade', plan_key=key) }}">Get {{ plan.name }}</a>
+      <a class="button wide{{ ' secondary' if key != 'premium' }}" href="{{ url_for('main.upgrade', plan_key=key) }}">{{ _("Get %(plan)s", plan=plan.name) }}</a>
       {% endif %}
     </article>
     {% endfor %}
@@ -83,10 +83,10 @@
 
 <!-- Caicem PM methodology: a sentence from the book, changes automatically every month (app/quotes.py) -->
 <section class="block methodology">
-  <h2>The Caicem PM methodology</h2>
+  <h2>{{ _("The Caicem PM methodology") }}</h2>
   <figure class="month-quote">
     <blockquote><p>{{ quote.text }}</p></blockquote>
-    <figcaption>From <cite>{{ quote.book }}</cite> · Thought for {{ quote.month }}</figcaption>
+    <figcaption>{{ _("From") }} <cite>{{ quote.book }}</cite> · {{ _("Thought for %(month)s", month=quote.month) }}</figcaption>
   </figure>
 </section>
 

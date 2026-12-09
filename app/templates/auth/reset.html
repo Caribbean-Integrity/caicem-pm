@@ -1,23 +1,23 @@
 {% extends "base.html" %}
-{% block title %}Choose a new password · Caicem PM{% endblock %}
+{% block title %}{{ _("Choose a new password") }} · Caicem PM{% endblock %}
 {% block content %}
 <section class="auth-page">
   <div class="login-card">
     {% if invalid %}
-    <h2>This link doesn't work</h2>
-    <p class="card-text">Reset links work once, for 1 hour. This one has expired or was already used.</p>
-    <a class="button wide" href="{{ url_for('auth.forgot_password') }}">Send me a new link</a>
+    <h2>{{ _("This link doesn't work") }}</h2>
+    <p class="card-text">{{ _("Reset links work once, for 1 hour. This one has expired or was already used.") }}</p>
+    <a class="button wide" href="{{ url_for('auth.forgot_password') }}">{{ _("Send me a new link") }}</a>
     {% else %}
-    <h2>Choose a new password</h2>
+    <h2>{{ _("Choose a new password") }}</h2>
     <form method="post">
-      <label for="reset-password">New password</label>
+      <label for="reset-password">{{ _("New password") }}</label>
       <input id="reset-password" type="password" name="password" autocomplete="new-password" required minlength="8">
-      <span class="help">At least 8 characters.</span>
-      <label for="reset-confirm">Type it again</label>
+      <span class="help">{{ _("At least 8 characters.") }}</span>
+      <label for="reset-confirm">{{ _("Type it again") }}</label>
       <input id="reset-confirm" type="password" name="confirm" autocomplete="new-password" required minlength="8">
-      <button class="wide">Save new password</button>
+      <button class="wide">{{ _("Save new password") }}</button>
     </form>
-    <p class="help">Saving logs you in here and logs out your account everywhere else.</p>
+    <p class="help">{{ _("Saving logs you in here and logs out your account everywhere else.") }}</p>
     {% endif %}
   </div>
 </section>

@@ -1,80 +1,80 @@
 {% extends "reports/_report_base.html" %}
 {% from "_macros.html" import diff_cell, show with context %}
-{% block title %}Finance report{% endblock %}
+{% block title %}{{ _("Finance report") }}{% endblock %}
 {% block back_url %}{{ url_for('main.finance', baseline=current_baseline.id if current_baseline else 'none') }}{% endblock %}
-{% block back_label %}Back to Finance{% endblock %}
-{% block eyebrow %}Creating Wealth{% endblock %}
-{% block heading %}Finance report{% endblock %}
+{% block back_label %}{{ _("Back to Finance") }}{% endblock %}
+{% block eyebrow %}{{ _("Creating Wealth") }}{% endblock %}
+{% block heading %}{{ _("Finance report") }}{% endblock %}
 
 {% block report %}
 {% set roi = r.roi %}{% set e = r.evm %}
 <section class="report-section">
-  <h2>Return on investment</h2>
+  <h2>{{ _("Return on investment") }}</h2>
   <div class="kpis">
-    <div class="kpi"><span class="label">Return on investment</span><span class="value">{{ (roi.roi_pct ~ "%") if roi.roi_pct is not none else "—" }}</span>
-      <span class="note">Net gain {{ roi.net|money(cur) }}</span></div>
-    <div class="kpi"><span class="label">Payback period</span><span class="value">{{ roi.payback_months if roi.payback_months is not none else "—" }}<small>{{ " months" if roi.payback_months is not none }}</small></span>
-      <span class="note">after the project finishes</span></div>
-    <div class="kpi"><span class="label">Value today (NPV)</span><span class="value">{{ roi.npv|money(cur) }}</span>
-      <span class="note">{{ "at " ~ settings.discount_rate ~ "% per year" if settings and settings.discount_rate is not none else "no discount rate set" }}</span></div>
-    <div class="kpi"><span class="label">Benefit per {{ cur }}1</span><span class="value">{{ roi.bcr|money(cur, 2) }}</span>
-      <span class="note">benefit-cost ratio</span></div>
+    <div class="kpi"><span class="label">{{ _("Return on investment") }}</span><span class="value">{{ (roi.roi_pct ~ "%") if roi.roi_pct is not none else "—" }}</span>
+      <span class="note">{{ _("Net gain %(amount)s", amount=roi.net|money(cur)) }}</span></div>
+    <div class="kpi"><span class="label">{{ _("Payback period") }}</span><span class="value">{{ roi.payback_months if roi.payback_months is not none else "—" }}<small>{{ " " ~ _("months") if roi.payback_months is not none }}</small></span>
+      <span class="note">{{ _("after the project finishes") }}</span></div>
+    <div class="kpi"><span class="label">{{ _("Value today (NPV)") }}</span><span class="value">{{ roi.npv|money(cur) }}</span>
+      <span class="note">{{ _("at %(rate)s%% per year", rate=settings.discount_rate) if settings and settings.discount_rate is not none else _("no discount rate set") }}</span></div>
+    <div class="kpi"><span class="label">{{ _("Benefit for every %(one)s", one=cur ~ "1") }}</span><span class="value">{{ roi.bcr|money(cur, 2) }}</span>
+      <span class="note">{{ _("benefit-cost ratio") }}</span></div>
   </div>
   <table class="report-table money">
-    <tr><td>Initial incurred costs</td><td class="num">{{ r.initial|money(cur) }}</td></tr>
-    <tr><td>Task costs from the Project Plan (owner rate × days)</td><td class="num">{{ r.labour|money(cur) }}</td></tr>
-    <tr class="total"><td>Total investment (budget)</td><td class="num">{{ r.bac|money(cur) }}</td></tr>
-    <tr><td>Expected benefits{% if settings %} over {{ settings.benefit_months }} months{% endif %}</td><td class="num">{{ roi.benefits|money(cur) }}</td></tr>
-    <tr class="total"><td>Net benefit</td><td class="num {{ 'neg' if roi.net < 0 }}">{{ roi.net|money(cur) }}</td></tr>
+    <tr><td>{{ _("Initial incurred costs") }}</td><td class="num">{{ r.initial|money(cur) }}</td></tr>
+    <tr><td>{{ _("Task costs from the Project Plan (owner rate × days)") }}</td><td class="num">{{ r.labour|money(cur) }}</td></tr>
+    <tr class="total"><td>{{ _("Total investment (budget)") }}</td><td class="num">{{ r.bac|money(cur) }}</td></tr>
+    <tr><td>{{ _("Expected benefits over %(n)d months", n=settings.benefit_months) if settings else _("Expected benefits") }}</td><td class="num">{{ roi.benefits|money(cur) }}</td></tr>
+    <tr class="total"><td>{{ _("Net benefit") }}</td><td class="num {{ 'neg' if roi.net < 0 }}">{{ roi.net|money(cur) }}</td></tr>
   </table>
   {% if cost_lines %}
-  <p class="report-note"><strong>Cost breakdown:</strong>
+  <p class="report-note"><strong>{{ _("Cost breakdown:") }}</strong>
     {% for c in cost_lines %}{{ c.description }} {{ c.amount|money(cur) }}{{ " · " if not loop.last }}{% endfor %}</p>
   {% endif %}
 </section>
 
 {% if variance %}
 <section class="report-section">
-  <h2>{{ current_baseline.label }} vs now</h2>
+  <h2>{{ _("%(baseline)s vs now", baseline=current_baseline.label) }}</h2>
   <table class="report-table money">
-    <thead><tr><th></th><th class="num">{{ current_baseline.label }}</th><th class="num">Now</th><th class="num">Variance</th></tr></thead>
+    <thead><tr><th></th><th class="num">{{ current_baseline.label }}</th><th class="num">{{ _("Now") }}</th><th class="num">{{ _("Variance") }}</th></tr></thead>
     <tbody>
     {% for v in variance %}
       <tr{{ ' class=total' if loop.first }}><td>{{ v.label }}</td><td class="num">{{ show(v.base, v.kind) }}</td>
         <td class="num">{{ show(v.now, v.kind) }}</td><td class="num">{{ diff_cell(v) }}</td></tr>
     {% endfor %}
       {% set fd = (r.finish - base.finish).days %}
-      <tr><td>Planned finish</td><td class="num">{{ base.finish.strftime("%b %d, %Y") }}</td><td class="num">{{ r.finish.strftime("%b %d, %Y") }}</td>
-        <td class="num"><span class="var {{ 'late' if fd > 0 else ('early' if fd < 0 else 'same') }}">{{ ("+" ~ fd ~ " days") if fd > 0 else ((fd ~ " days")|replace("-", "−") if fd < 0 else "No change") }}</span></td></tr>
+      <tr><td>{{ _("Planned finish") }}</td><td class="num">{{ base.finish|fdate }}</td><td class="num">{{ r.finish|fdate }}</td>
+        <td class="num"><span class="var {{ 'late' if fd > 0 else ('early' if fd < 0 else 'same') }}">{{ ngettext("+%(num)d day", "+%(num)d days", fd) if fd > 0 else (ngettext("−%(num)d day", "−%(num)d days", -fd) if fd < 0 else _("No change")) }}</span></td></tr>
     </tbody>
   </table>
-  <p class="report-note">Green is good news, red is bad.{{ " Reason for the baseline: " ~ current_baseline.reason ~ "." if current_baseline.reason }}</p>
+  <p class="report-note">{{ _("Green is good news, red is bad.") }}{% if current_baseline.reason %} {{ _("Reason for the baseline: %(reason)s.", reason=current_baseline.reason) }}{% endif %}</p>
 </section>
 {% endif %}
 
 <section class="report-section">
   <div class="keep">
-  <h2>Budget and earned value</h2>
-  {% if base %}<p class="report-note">Measured against {{ current_baseline.label }}: its budget, planned spend and task costs.</p>{% endif %}
+  <h2>{{ _("Budget and earned value") }}</h2>
+  {% if base %}<p class="report-note">{{ _("Measured against %(baseline)s: its budget, planned spend and task costs.", baseline=current_baseline.label) }}</p>{% endif %}
   <div class="kpis">
-    <div class="kpi"><span class="label">Budget left</span><span class="value">{{ r.remaining.budget|money(cur) }}</span>
-      <span class="note">of {{ r.plan_bac|money(cur) }} · {{ e.ac|money(cur) }} spent</span></div>
-    <div class="kpi"><span class="label"><span class="dot {{ 'good' if e.cpi and e.cpi >= 1 else ('warn' if e.cpi and e.cpi >= 0.9 else 'bad') }}"></span>Cost efficiency (CPI)</span>
+    <div class="kpi"><span class="label">{{ _("Budget left") }}</span><span class="value">{{ r.remaining.budget|money(cur) }}</span>
+      <span class="note">{{ _("of %(budget)s · %(spent)s spent", budget=r.plan_bac|money(cur), spent=e.ac|money(cur)) }}</span></div>
+    <div class="kpi"><span class="label"><span class="dot {{ 'good' if e.cpi and e.cpi >= 1 else ('warn' if e.cpi and e.cpi >= 0.9 else 'bad') }}"></span>{{ _("Cost efficiency (CPI)") }}</span>
       <span class="value">{{ e.cpi if e.cpi is not none else "—" }}</span></div>
-    <div class="kpi"><span class="label"><span class="dot {{ 'good' if e.spi and e.spi >= 1 else ('warn' if e.spi and e.spi >= 0.9 else 'bad') }}"></span>Schedule efficiency (SPI)</span>
+    <div class="kpi"><span class="label"><span class="dot {{ 'good' if e.spi and e.spi >= 1 else ('warn' if e.spi and e.spi >= 0.9 else 'bad') }}"></span>{{ _("Schedule efficiency (SPI)") }}</span>
       <span class="value">{{ e.spi if e.spi is not none else "—" }}</span></div>
-    <div class="kpi"><span class="label">Forecast final cost (EAC)</span><span class="value">{{ e.eac|money(cur) }}</span>
-      <span class="note {{ 'neg' if e.vac is not none and e.vac < 0 }}">{{ ((e.vac|abs)|money(cur) ~ (" over" if e.vac < 0 else " under") ~ " budget") if e.vac is not none else "—" }}</span></div>
+    <div class="kpi"><span class="label">{{ _("Forecast final cost (EAC)") }}</span><span class="value">{{ e.eac|money(cur) }}</span>
+      <span class="note {{ 'neg' if e.vac is not none and e.vac < 0 }}">{{ (_("%(amount)s over budget", amount=(e.vac|abs)|money(cur)) if e.vac < 0 else _("%(amount)s under budget", amount=(e.vac|abs)|money(cur))) if e.vac is not none else "—" }}</span></div>
   </div>
   </div>
 
   {% if r.series|length > 1 and r.bac %}
-  <figure class="chart report-chart" id="burndown" aria-label="Budget burndown chart">
-    <figcaption>Budget burndown</figcaption>
+  <figure class="chart report-chart" id="burndown" aria-label="{{ _('Budget burndown chart') }}">
+    <figcaption>{{ _("Budget burndown") }}</figcaption>
     <div class="chart-legend">
-      <span class="legend-item"><svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="#5f4fa0" stroke-width="2" stroke-dasharray="5 3"/></svg>Planned budget remaining</span>
-      <span class="legend-item"><svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="#b8860b" stroke-width="2"/></svg>Actual budget remaining</span>
-      <span class="legend-item"><svg width="12" height="12" aria-hidden="true"><polygon points="6,0 12,6 6,12 0,6" fill="#1d1828"/></svg>Work remaining today</span>
+      <span class="legend-item"><svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="#5f4fa0" stroke-width="2" stroke-dasharray="5 3"/></svg>{{ _("Planned budget remaining") }}</span>
+      <span class="legend-item"><svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="#b8860b" stroke-width="2"/></svg>{{ _("Actual budget remaining") }}</span>
+      <span class="legend-item"><svg width="12" height="12" aria-hidden="true"><polygon points="6,0 12,6 6,12 0,6" fill="#1d1828"/></svg>{{ _("Work remaining today") }}</span>
     </div>
     <div class="chart-area"></div>
     <div class="chart-tip" hidden></div>
@@ -82,30 +82,30 @@
   {% endif %}
 
   <table class="report-table money evm">
-    <tr><td>Planned value (PV): work that should be done by today</td><td class="num">{{ e.pv|money(cur) }}</td></tr>
-    <tr><td>Earned value (EV): work actually done</td><td class="num">{{ e.ev|money(cur) }}</td></tr>
-    <tr><td>Actual cost (AC): money spent</td><td class="num">{{ e.ac|money(cur) }}</td></tr>
-    <tr><td>Cost variance (EV − AC)</td><td class="num">{{ e.cv|money(cur) }}</td></tr>
-    <tr><td>Schedule variance (EV − PV)</td><td class="num">{{ e.sv|money(cur) }}</td></tr>
-    <tr><td>Estimate to complete (ETC)</td><td class="num">{{ e.etc|money(cur) }}</td></tr>
-    <tr><td>Efficiency needed to finish on budget (TCPI)</td><td class="num">{{ e.tcpi if e.tcpi is not none else "—" }}</td></tr>
+    <tr><td>{{ _("Planned value (PV): work that should be done by today") }}</td><td class="num">{{ e.pv|money(cur) }}</td></tr>
+    <tr><td>{{ _("Earned value (EV): work actually done") }}</td><td class="num">{{ e.ev|money(cur) }}</td></tr>
+    <tr><td>{{ _("Actual cost (AC): money spent") }}</td><td class="num">{{ e.ac|money(cur) }}</td></tr>
+    <tr><td>{{ _("Cost variance (EV − AC)") }}</td><td class="num">{{ e.cv|money(cur) }}</td></tr>
+    <tr><td>{{ _("Schedule variance (EV − PV)") }}</td><td class="num">{{ e.sv|money(cur) }}</td></tr>
+    <tr><td>{{ _("Estimate to complete (ETC)") }}</td><td class="num">{{ e.etc|money(cur) }}</td></tr>
+    <tr><td>{{ _("Efficiency needed to finish on budget (TCPI)") }}</td><td class="num">{{ e.tcpi if e.tcpi is not none else "—" }}</td></tr>
   </table>
 </section>
 
 {% if r.owners %}
 <section class="report-section">
-  <h2>Cost by owner</h2>
+  <h2>{{ _("Cost by owner") }}</h2>
   <table class="report-table money">
-    <thead><tr><th>Owner</th><th class="num">Per day</th><th class="num">Tasks</th><th class="num">Days</th>
-      <th class="num">Planned cost</th><th class="num">Earned value</th><th class="num">Earned</th></tr></thead>
+    <thead><tr><th>{{ _("Owner") }}</th><th class="num">{{ _("Per day") }}</th><th class="num">{{ _("Tasks") }}</th><th class="num">{{ _("Days") }}</th>
+      <th class="num">{{ _("Planned cost") }}</th><th class="num">{{ _("Earned value") }}</th><th class="num">{{ _("Earned") }}</th></tr></thead>
     <tbody>
     {% for o in r.owners %}
-      <tr><td>{{ o.owner }}</td><td class="num">{{ o.rate|money(cur) if o.rate is not none else "no rate" }}</td>
+      <tr><td>{{ o.owner }}</td><td class="num">{{ o.rate|money(cur) if o.rate is not none else _("no rate") }}</td>
         <td class="num">{{ o.tasks }}</td><td class="num">{{ o.days }}</td><td class="num">{{ o.planned|money(cur) }}</td>
         <td class="num">{{ o.earned|money(cur) }}</td><td class="num">{{ (o.earned_pct|int ~ "%") if o.earned_pct is not none else "—" }}</td></tr>
     {% endfor %}
     </tbody>
-    <tfoot><tr class="total"><td>All owners</td><td></td><td class="num">{{ r.owners|sum(attribute="tasks") }}</td>
+    <tfoot><tr class="total"><td>{{ _("All owners") }}</td><td></td><td class="num">{{ r.owners|sum(attribute="tasks") }}</td>
       <td class="num">{{ r.owners|sum(attribute="days") }}</td><td class="num">{{ r.labour|money(cur) }}</td>
       <td class="num">{{ (e.ev - r.initial)|money(cur) }}</td><td></td></tr></tfoot>
   </table>
@@ -113,17 +113,17 @@
 {% endif %}
 
 <section class="report-section">
-  <h2>Expenses logged</h2>
+  <h2>{{ _("Expenses logged") }}</h2>
   {% if expenses %}
   <table class="report-table money">
-    <thead><tr><th>Date</th><th>Description</th><th>Owner</th><th class="num">Amount</th></tr></thead>
+    <thead><tr><th>{{ _("Date") }}</th><th>{{ _("Description") }}</th><th>{{ _("Owner") }}</th><th class="num">{{ _("Amount") }}</th></tr></thead>
     <tbody>{% for x in expenses %}
-      <tr><td class="date">{{ x.spent_on.strftime("%b %d, %Y") }}</td><td>{{ x.description }}</td><td>{{ x.owner or "" }}</td><td class="num">{{ x.amount|money(cur, 2) }}</td></tr>
+      <tr><td class="date">{{ x.spent_on|fdate }}</td><td>{{ x.description }}</td><td>{{ x.owner or "" }}</td><td class="num">{{ x.amount|money(cur, 2) }}</td></tr>
     {% endfor %}</tbody>
-    <tfoot><tr class="total"><td colspan="3">Total logged</td><td class="num">{{ expenses|sum(attribute="amount")|money(cur, 2) }}</td></tr></tfoot>
+    <tfoot><tr class="total"><td colspan="3">{{ _("Total logged") }}</td><td class="num">{{ expenses|sum(attribute="amount")|money(cur, 2) }}</td></tr></tfoot>
   </table>
   {% else %}
-  <p class="report-note">No expenses logged yet.</p>
+  <p class="report-note">{{ _("No expenses logged yet.") }}</p>
   {% endif %}
 </section>
 {% endblock %}
@@ -134,6 +134,10 @@
 <script>
 drawBurndown(document.getElementById("burndown"), {{ r.series|tojson }}, {
   today: {{ r.today|tojson }}, workRemaining: {{ r.remaining.work|tojson }}, currency: {{ cur|tojson }},
+  locale: {{ lang|tojson }},
+  words: {{ {"today": _("Today"), "planned": _("Planned"), "actual": _("Actual"),
+    "planned_remaining": _("Planned remaining"), "actual_remaining": _("Actual remaining"),
+    "work_remaining": _("Work remaining"), "chart": _("Planned versus actual budget remaining over time")}|tojson }},
 });
 </script>
 {% endif %}
