@@ -120,6 +120,19 @@ Each customer sees their plan and this month's usage by clicking their name at t
 **You and your team** don't need to pay: put your emails in `FREE_PREMIUM_EMAILS` in `.env`,
 separated by commas, and those accounts get Premium.
 
+### Claude costs (owner only)
+
+Every Claude answer is saved with the account that asked, the model, the tokens and the cost
+(from Anthropic's list prices in `PRICES` in `app/claude_client.py`). To see them, put your
+email in `.env`, restart, and a gold **Claude costs** link appears in the header:
+
+```
+ADMIN_EMAILS=you@yourcompany.com
+```
+
+The page (`/admin/claude-costs`) shows each month: cost per account, what they pay, and the cost
+as a share of that. Everyone else gets "page not found".
+
 ### PDF reports (Premium)
 
 **Print PDF** on Project Plans and **Print report** on Finance open a report in a new tab and

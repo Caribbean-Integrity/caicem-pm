@@ -28,7 +28,7 @@ Work one item at a time. Tick it off when it's done and tested.
 - [ ] Edit items on Issues/Risks/Stakeholders (Project Plans is already editable)
 - [x] Subscriptions with Stripe: Pro $4.99 and Premium $9.99 (checkout, billing portal, pages locked by plan)
 - [x] Enforce monthly Claude limits per account (Free 0; Pro 10 plans / 200 questions; Premium 30 plans / 300 questions)
-- [ ] Log real Claude token cost per account
+- [x] Log real Claude cost per account: every answer is saved with its tokens and cost; owner-only "Claude costs" page by month (ADMIN_EMAILS)
 - [x] PDF reports (Premium): project status report and finance report, saved from the print window
 - [x] Timeline baselines (Premium): Save baseline, compare drop-down, finish variance per row, slipped/new/removed rows, baseline history
 - [x] Finance baseline (Premium): budget, ROI, NPV and payback variance; burndown, PV, EV, CPI/SPI measured against the baseline

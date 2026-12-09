@@ -1029,3 +1029,65 @@ def test_pause_message_in_spanish(anon):
         _wrong(anon)
     r = anon.post("/login", data={"email": "pm@example.com", "password": "x"}, environ_base={"REMOTE_ADDR": "1.1.1.1"})
     assert r.status_code == 429 and "Demasiadas contraseñas incorrectas" in r.get_data(as_text=True)
+
+
+# ---- Claude cost per account ----
+
+def _fake_claude(monkeypatch, model="claude-sonnet-5-5", tokens_in=1200, tokens_out=800, text="Talk to them."):
+    from types import SimpleNamespace as NS
+    from app import claude_client
+    reply = NS(model=model, stop_reason="end_turn", content=[NS(type="text", text=text)],
+               usage=NS(input_tokens=tokens_in, output_tokens=tokens_out,
+                        cache_creation_input_tokens=0, cache_read_input_tokens=0))
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
+    monkeypatch.setattr(claude_client.anthropic, "Anthropic",
+                        lambda: NS(beta=NS(messages=NS(create=lambda **kw: reply))))
+
+
+def test_call_cost_uses_list_prices():
+    from types import SimpleNamespace as NS
+    from app.claude_client import call_cost
+    assert call_cost("claude-sonnet-5-5", NS(input_tokens=1_000_000, output_tokens=0)) == 2.0
+    assert call_cost("claude-opus-5-5", NS(input_tokens=0, output_tokens=1_000_000)) == 20.0
+    cached = NS(input_tokens=0, output_tokens=0, cache_read_input_tokens=1_000_000, cache_creation_input_tokens=1_000_000)
+    assert call_cost("claude-opus-5-5", cached) == pytest.approx(0.20 + 5.00)
+
+
+def test_each_answer_is_saved_against_the_account(client, monkeypatch):
+    from app.models import ClaudeCall
+    _fake_claude(monkeypatch)
+    client.post("/resources", data={"form": "ask", "question": "How do I handle a late reviewer?"})
+    with client.application.app_context():
+        call = ClaudeCall.query.one()
+        assert call.user_id == 1 and call.kind == "questions" and call.model == "claude-sonnet-5-5"
+        assert (call.input_tokens, call.output_tokens) == (1200, 800)
+        assert call.cost_usd == pytest.approx(0.0104)
+
+
+def test_generated_plans_are_saved_as_plans(client, monkeypatch):
+    import json
+    from app.models import ClaudeCall
+    plan = {"milestones": [{"name": "M", "owner": "PM", "start_offset_days": 0, "duration_days": 1, "tasks": []}]}
+    _fake_claude(monkeypatch, model="claude-opus-5-5", tokens_in=2000, tokens_out=3000, text=json.dumps(plan))
+    r = client.post("/plans/generate", json={"description": "A small website project for a bakery, launched in six weeks.",
+                                             "start": "2027-01-04"})
+    assert r.status_code == 200
+    with client.application.app_context():
+        call = ClaudeCall.query.one()
+        assert call.kind == "plans" and call.cost_usd == pytest.approx(0.068)
+
+
+def test_costs_page_is_owner_only(tmp_path, monkeypatch):
+    app = _make_app(tmp_path, ADMIN_EMAILS="Owner@Example.com")
+    owner, customer = app.test_client(), app.test_client()
+    _signup(owner, email="owner@example.com")
+    _signup(customer, email="pm@example.com", plan="pro")
+    _fake_claude(monkeypatch)
+    for _ in range(2):
+        customer.post("/resources", data={"form": "ask", "question": "How do I handle a late reviewer?"})
+    assert customer.get("/admin/claude-costs").status_code == 404
+    assert "Claude costs" not in customer.get("/plans").get_data(as_text=True)
+    assert app.test_client().get("/admin/claude-costs").status_code == 404   # logged out
+    html = owner.get("/admin/claude-costs").get_data(as_text=True)
+    assert "Claude costs" in owner.get("/plans").get_data(as_text=True)
+    assert "pm@example.com" in html and "$0.02" in html and "$4.99" in html and ">2<" in html

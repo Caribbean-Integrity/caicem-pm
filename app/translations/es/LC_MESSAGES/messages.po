@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Caicem PM\n"
-"POT-Creation-Date: 2026-12-09 21:09+0000\n"
+"POT-Creation-Date: 2026-12-09 21:14+0000\n"
 "Language: es_PR\n"
 "Language-Team: Español (Puerto Rico)\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -70,6 +70,12 @@ msgid "%(num)d ahead of baseline"
 msgid_plural "%(num)d ahead of baseline"
 msgstr[0] "%(num)d adelantada a la línea base"
 msgstr[1] "%(num)d adelantadas a la línea base"
+
+#, python-format
+msgid "%(num)d answer"
+msgid_plural "%(num)d answers"
+msgstr[0] "%(num)d respuesta"
+msgstr[1] "%(num)d respuestas"
 
 #, python-format
 msgid "%(num)d question left this month"
@@ -187,6 +193,9 @@ msgstr "Añadir tarea debajo de esta fila"
 msgid "Added after %(baseline)s"
 msgstr "Añadida después de la %(baseline)s"
 
+msgid "All accounts"
+msgstr "Todas las cuentas"
+
 msgid "All changes saved"
 msgstr "Todos los cambios guardados"
 
@@ -214,6 +223,9 @@ msgstr "Pregúntale al coach de personas"
 
 msgid "At least 8 characters."
 msgstr "Al menos 8 caracteres."
+
+msgid "Average per answer"
+msgstr "Promedio por respuesta"
 
 msgid "Back"
 msgstr "Volver"
@@ -283,6 +295,12 @@ msgstr "Presupuesto restante"
 msgid "Business with Values"
 msgstr "Negocios con Valores"
 
+msgid "By account"
+msgstr "Por cuenta"
+
+msgid "By model:"
+msgstr "Por modelo:"
+
 msgid "Caicem PM home"
 msgstr "Inicio de Caicem PM"
 
@@ -315,6 +333,12 @@ msgstr "Claude te asesora: 300 preguntas al mes"
 
 msgid "Claude coaching is part of the Pro and Premium plans."
 msgstr "La asesoría de Claude es parte de los planes Pro y Premium."
+
+msgid "Claude cost"
+msgstr "Costo de Claude"
+
+msgid "Claude costs"
+msgstr "Costos de Claude"
 
 msgid "Claude couldn't help with that request. Try rephrasing it."
 msgstr "Claude no pudo ayudar con esa solicitud. Intenta decirlo de otra forma."
@@ -416,6 +440,9 @@ msgstr "Descripción del costo"
 msgid "Cost efficiency (CPI)"
 msgstr "Eficiencia de costo (CPI)"
 
+msgid "Cost of what they pay"
+msgstr "Costo vs. lo que pagan"
+
 msgid "Cost per day"
 msgstr "Costo por día"
 
@@ -427,6 +454,16 @@ msgstr "Costo por día por responsable y registro de gastos"
 
 msgid "Cost variance (EV − AC)"
 msgstr "Variación de costo (EV − AC)"
+
+#, python-format
+msgid ""
+"Costs are worked out from Anthropic's list prices and the tokens each answer used, so they are "
+"close estimates; your Anthropic bill is the final word. “Cost of what they pay” is green under "
+"25%%, grey up to 50%% and red above."
+msgstr ""
+"Los costos se calculan con los precios de lista de Anthropic y los tokens de cada respuesta, así "
+"que son estimados cercanos; tu factura de Anthropic es la cifra final. “Costo vs. lo que pagan” "
+"es verde bajo 25%%, gris hasta 50%% y rojo por encima."
 
 msgid "Could not reach Claude. Check your internet connection."
 msgstr "No se pudo conectar con Claude. Revisa tu conexión a internet."
@@ -480,6 +517,9 @@ msgstr "¿Borrar esta fila y todo lo que tiene debajo?"
 
 msgid "Delete this row?"
 msgstr "¿Borrar esta fila?"
+
+msgid "Deleted or logged-out account"
+msgstr "Cuenta borrada o sin sesión"
 
 msgid "Description"
 msgstr "Descripción"
@@ -803,6 +843,9 @@ msgstr "Dinero ya gastado o comprometido al inicio: equipo, licencias, permisos.
 msgid "Monitor"
 msgstr "Monitorear"
 
+msgid "Month"
+msgstr "Mes"
+
 #. Book quote: draft translation, please review.
 msgid ""
 "Motivation, both intrinsic and extrinsic, provides fuel, but only the structure ensures that fuel"
@@ -832,6 +875,9 @@ msgstr "¿Eres nuevo?"
 
 msgid "New password"
 msgstr "Contraseña nueva"
+
+msgid "No Claude answers this month yet."
+msgstr "Aún no hay respuestas de Claude este mes."
 
 msgid "No baseline"
 msgstr "Sin línea base"
@@ -917,6 +963,9 @@ msgstr "Avance general"
 msgid "Owner"
 msgstr "Responsable"
 
+msgid "Owner only"
+msgstr "Solo para el dueño"
+
 msgid "Owners come from your Project Plan. Each task costs its owner's daily rate × the task's days."
 msgstr ""
 "Los responsables vienen de tu Plan de proyecto. Cada tarea cuesta la tarifa diaria de su "
@@ -955,6 +1004,9 @@ msgstr "Por día"
 
 msgid "Pick up where you left off."
 msgstr "Sigue donde lo dejaste."
+
+msgid "Plan"
+msgstr "Plan"
 
 msgid "Plan and timeline"
 msgstr "Plan y cronograma"
@@ -997,6 +1049,9 @@ msgstr "Presupuesto restante planificado versus real a lo largo del tiempo"
 #. Book quote: draft translation, please review.
 msgid "Planning is how commitment becomes sustainable rather than emotional."
 msgstr "Planificar es lo que hace que el compromiso sea sostenible y no solo emocional."
+
+msgid "Plans"
+msgstr "Planes"
 
 #, python-format
 msgid "Please choose a password of at least %(n)d characters."
@@ -1063,6 +1118,9 @@ msgstr "Informe de estatus del proyecto"
 
 msgid "Provide a Description of your Project"
 msgstr "Describe tu proyecto"
+
+msgid "Questions"
+msgstr "Preguntas"
 
 msgid "Reason / approval"
 msgstr "Razón / aprobación"
@@ -1194,6 +1252,9 @@ msgstr "Enviar enlace"
 msgid "Should be %(pct)s%% by today"
 msgstr "Debería estar en %(pct)s%% hoy"
 
+msgid "Show"
+msgstr "Ver"
+
 msgid "Show as a table"
 msgstr "Ver como tabla"
 
@@ -1297,6 +1358,9 @@ msgstr "Ya existe una cuenta con ese correo. Inicia sesión."
 msgid "There's no billing to manage yet."
 msgstr "Aún no hay facturación que administrar."
 
+msgid "They pay"
+msgstr "Pagan"
+
 msgid ""
 "This freezes today's plan dates, budget, owner daily rates and expected benefits. From then on, "
 "Project Plans and Finance show how far things have moved from the baseline."
@@ -1320,6 +1384,9 @@ msgstr "Hoy"
 
 msgid "Today's numbers"
 msgstr "Los números de hoy"
+
+msgid "Tokens in / out"
+msgstr "Tokens de entrada / salida"
 
 #, python-format
 msgid ""
@@ -1522,6 +1589,9 @@ msgstr "cada %(one)s gastado gana %(amount)s"
 
 msgid "forever"
 msgstr "para siempre"
+
+msgid "free"
+msgstr "gratis"
 
 msgid "log expenses to see this"
 msgstr "registra gastos para ver esto"

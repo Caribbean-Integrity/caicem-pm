@@ -6,6 +6,8 @@ how Claude answers inside Caicem PM.
 import json
 import os
 
+from datetime import datetime
+
 import anthropic
 from flask_babel import gettext as _
 
@@ -37,7 +39,14 @@ COACHES = {
 
 
 # Dollars per million tokens (input, output), to print what each call costs in the terminal.
-PRICES = {"claude-opus-5-5": (4.00, 20.00), "claude-sonnet-5-5": (2.00, 10.00)}
+# US dollars per million tokens (input, output), from Anthropic's price list. The two models the
+# site uses come first; the others are what Claude may hand an answer to if those decline.
+PRICES = {
+    "claude-opus-5-5": (4.00, 20.00), "claude-sonnet-5-5": (2.00, 10.00),
+    "claude-opus-5": (5.00, 25.00), "claude-opus-4-8": (5.00, 25.00), "claude-sonnet-5": (2.00, 10.00),
+}
+CACHE_WRITE = 1.25   # cache writes cost 1.25x the input price
+CACHE_READ = 0.05    # cache reads cost 1/20 of the input price ($0.20 on Opus 5.5, $0.10 on Sonnet 5.5)
 
 
 # Added to the instructions so Claude answers in the language the customer uses the site in.
@@ -75,7 +84,7 @@ def _client():
     return anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
 
 
-def _send(model, **request):
+def _send(model, kind="questions", **request):
     """Send one request to Claude, turning API failures into friendly ClaudeErrors."""
     try:
         response = _client().beta.messages.create(
@@ -96,7 +105,7 @@ def _send(model, **request):
     except anthropic.APIConnectionError:
         raise ClaudeError(_("Could not reach Claude. Check your internet connection."))
 
-    _log_cost(model, response)
+    _log_cost(model, response, kind)
     if response.stop_reason == "refusal":
         raise ClaudeError(_("Claude couldn't help with that request. Try rephrasing it."))
     if response.stop_reason == "max_tokens":
@@ -104,11 +113,38 @@ def _send(model, **request):
     return "".join(b.text for b in response.content if b.type == "text")
 
 
-def _log_cost(asked_for, response):
-    """One line per call in the terminal: which model answered, tokens and roughly what it cost."""
+def call_cost(model, usage, asked_for=None):
+    """What one answer cost in US dollars, from the token counts Claude reports."""
+    price_in, price_out = PRICES.get(model, PRICES.get(asked_for, (0, 0)))
+    cache_write = getattr(usage, "cache_creation_input_tokens", 0) or 0
+    cache_read = getattr(usage, "cache_read_input_tokens", 0) or 0
+    return (usage.input_tokens * price_in + usage.output_tokens * price_out
+            + cache_write * price_in * CACHE_WRITE + cache_read * price_in * CACHE_READ) / 1_000_000
+
+
+def _save_call(kind, model, usage, cost):
+    """Remember the call against the logged-in account (skipped outside a web request)."""
+    from flask import has_request_context
+    from flask_login import current_user
+    from .models import ClaudeCall, db
+    if not has_request_context():
+        return
+    try:
+        user_id = current_user.id if current_user.is_authenticated else None
+        db.session.add(ClaudeCall(user_id=user_id, at=datetime.now(), kind=kind, model=model,
+                                  input_tokens=usage.input_tokens, output_tokens=usage.output_tokens,
+                                  cost_usd=cost))
+        db.session.commit()
+    except Exception as e:  # a bookkeeping problem must never lose the customer's answer
+        db.session.rollback()
+        print(f"[Claude] couldn't save the cost: {e}", flush=True)
+
+
+def _log_cost(asked_for, response, kind="questions"):
+    """One line per call in the terminal, and one row in the database for the costs page."""
     usage = response.usage
-    price_in, price_out = PRICES.get(response.model, PRICES.get(asked_for, (0, 0)))
-    cost = (usage.input_tokens * price_in + usage.output_tokens * price_out) / 1_000_000
+    cost = call_cost(response.model, usage, asked_for)
+    _save_call(kind, response.model, usage, cost)
     print(f"[Claude] {response.model}: {usage.input_tokens:,} tokens in, {usage.output_tokens:,} out, "
           f"about ${cost:.3f} ({response.stop_reason})", flush=True)
 
@@ -171,7 +207,7 @@ PLAN_SCHEMA = {
 def generate_plan(description: str) -> list[dict]:
     """Ask Claude for a project plan. Returns the list of milestones (with tasks and subtasks)."""
     text = _send(
-        PLAN_MODEL,
+        PLAN_MODEL, kind="plans",
         system=_with_language(PLANNER_PROMPT, PLAN_LANGUAGE_NOTE),
         output_config={"effort": "medium",
                        "format": {"type": "json_schema", "schema": PLAN_SCHEMA}},

@@ -367,3 +367,7 @@ main:has(.sheet.with-baseline) { max-width: 1400px; }
 .site-footer a { color: #b8860b; text-decoration: none; }
 .site-footer a:hover { text-decoration: underline; }
 .site-footer-copy { margin-top: 0.35rem !important; font-size: 0.72rem; }
+
+/* Owner pages */
+.admin-link { font-size: 0.8rem; color: #b8860b !important; }
+.month-pick { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 0.85rem; color: var(--muted); }

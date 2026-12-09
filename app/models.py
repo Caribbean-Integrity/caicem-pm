@@ -59,6 +59,18 @@ class UsageMonth(db.Model):
     questions = db.Column(db.Integer, default=0, nullable=False)
 
 
+class ClaudeCall(db.Model):
+    """One answer from Claude and what it cost, for the owner's Claude costs page."""
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), index=True)  # empty if nobody was logged in
+    at = db.Column(db.DateTime, nullable=False, index=True)
+    kind = db.Column(db.String(10), nullable=False)        # "plans" or "questions"
+    model = db.Column(db.String(60), nullable=False)       # the model that answered
+    input_tokens = db.Column(db.Integer, default=0, nullable=False)
+    output_tokens = db.Column(db.Integer, default=0, nullable=False)
+    cost_usd = db.Column(db.Float, default=0, nullable=False)
+
+
 class LoginFailure(db.Model):
     """One wrong-password attempt, kept for a day, so the login page can slow down guessing."""
     id = db.Column(db.Integer, primary_key=True)

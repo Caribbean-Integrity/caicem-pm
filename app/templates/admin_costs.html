@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Claude costs") }} · Caicem PM{% endblock %}
+{% set eyebrow = "Caicem PM · " ~ _("Owner only") %}{% set page_title = _("Claude costs") %}
+{% block head_actions %}
+<form method="get" class="month-pick">
+  <label for="cost-month">{{ _("Month") }}</label>
+  <select id="cost-month" name="month" onchange="this.form.submit()">
+    {% for m in months %}<option value="{{ m }}" {{ 'selected' if m == month }}>{{ (m ~ "-01")|fdate("month_year") }}</option>{% endfor %}
+  </select>
+  <noscript><button class="secondary small">{{ _("Show") }}</button></noscript>
+</form>
+{% endblock %}
+
+{% block content %}
+<div class="tiles">
+  <div class="tile"><div class="label">{{ _("Claude cost") }}</div><div class="value">${{ "%.2f"|format(total.cost) }}</div>
+    <div class="sub">{{ month_start|fdate("month_year") }}</div></div>
+  <div class="tile"><div class="label">{{ _("Generated plans") }}</div><div class="value">{{ total.plans }}</div></div>
+  <div class="tile"><div class="label">{{ _("Coach questions") }}</div><div class="value">{{ total.questions }}</div></div>
+  <div class="tile"><div class="label">{{ _("Average per answer") }}</div>
+    <div class="value">${{ "%.3f"|format(total.cost / calls) if calls else "0" }}</div>
+    <div class="sub">{{ ngettext("%(num)d answer", "%(num)d answers", calls) }}</div></div>
+</div>
+
+<section class="block">
+  <h2>{{ _("By account") }}</h2>
+  {% if accounts %}
+  <div class="table-scroll">
+  <table class="money-table">
+    <thead><tr><th>{{ _("Account") }}</th><th>{{ _("Plan") }}</th><th class="num">{{ _("Plans") }}</th>
+      <th class="num">{{ _("Questions") }}</th><th class="num">{{ _("Tokens in / out") }}</th>
+      <th class="num">{{ _("Claude cost") }}</th><th class="num">{{ _("They pay") }}</th><th class="num">{{ _("Cost of what they pay") }}</th></tr></thead>
+    <tbody>
+    {% for a in accounts %}
+      <tr><td>{% if a.user %}<strong>{{ a.user.display_name }}</strong><div class="muted small">{{ a.user.email }}</div>
+            {% else %}<span class="muted">{{ _("Deleted or logged-out account") }}</span>{% endif %}</td>
+        <td>{{ a.plan or "—" }}{% if a.comped %} <span class="muted small">({{ _("free") }})</span>{% endif %}</td>
+        <td class="num">{{ a.plans }}</td><td class="num">{{ a.questions }}</td>
+        <td class="num">{{ "{:,}".format(a.tokens_in) }} / {{ "{:,}".format(a.tokens_out) }}</td>
+        <td class="num">${{ "%.2f"|format(a.cost) }}</td>
+        <td class="num">${{ "%.2f"|format(a.price) }}</td>
+        <td class="num">{% if a.share is none %}—{% else %}<span class="var {{ 'late' if a.share >= 50 else ('same' if a.share >= 25 else 'early') }}">{{ a.share|round|int }}%</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr class="total"><td colspan="2">{{ _("All accounts") }}</td><td class="num">{{ total.plans }}</td><td class="num">{{ total.questions }}</td>
+      <td class="num">{{ "{:,}".format(total.tokens_in) }} / {{ "{:,}".format(total.tokens_out) }}</td>
+      <td class="num">${{ "%.2f"|format(total.cost) }}</td><td colspan="2"></td></tr></tfoot>
+  </table>
+  </div>
+  {% if by_model %}
+  <p class="help">{{ _("By model:") }} {% for m, c in by_model %}{{ m }} ${{ "%.2f"|format(c) }}{{ " · " if not loop.last }}{% endfor %}</p>
+  {% endif %}
+  {% else %}
+  <p class="help">{{ _("No Claude answers this month yet.") }}</p>
+  {% endif %}
+  <p class="help">{{ _("Costs are worked out from Anthropic's list prices and the tokens each answer used, so they are close estimates; your Anthropic bill is the final word. “Cost of what they pay” is green under 25%%, grey up to 50%% and red above.") }}</p>
+</section>
+{% endblock %}

@@ -32,6 +32,8 @@ def create_app(test_config=None):
         STRIPE_PRICE_PREMIUM=os.environ.get("STRIPE_PRICE_PREMIUM"),
         # Accounts that get Premium without paying (you and your team), comma separated.
         FREE_PREMIUM_EMAILS=os.environ.get("FREE_PREMIUM_EMAILS", ""),
+        # Accounts that can open the owner pages (Claude costs), comma separated.
+        ADMIN_EMAILS=os.environ.get("ADMIN_EMAILS", ""),
         MAIL_FROM=os.environ.get("MAIL_FROM") or os.environ.get("MAIL_USERNAME"),
         SESSION_COOKIE_SAMESITE="Lax",
         REMEMBER_COOKIE_SAMESITE="Lax",
@@ -49,12 +51,14 @@ def create_app(test_config=None):
     CSRFProtect(app)  # every form and save must come from our own pages
 
     from .auth import init_auth
+    from .admin import init_admin
     from .billing import init_billing
     from .i18n import init_i18n
     from .routes import bp
     init_i18n(app)
     init_auth(app)
     init_billing(app)
+    init_admin(app)
     app.register_blueprint(bp)
 
     with app.app_context():

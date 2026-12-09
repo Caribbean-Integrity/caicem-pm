@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 21:09+0000\n"
+"POT-Creation-Date: 2026-12-09 21:14+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -71,6 +71,12 @@ msgstr ""
 #, python-format
 msgid "%(num)d ahead of baseline"
 msgid_plural "%(num)d ahead of baseline"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)d answer"
+msgid_plural "%(num)d answers"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -186,6 +192,9 @@ msgstr ""
 msgid "Added after %(baseline)s"
 msgstr ""
 
+msgid "All accounts"
+msgstr ""
+
 msgid "All changes saved"
 msgstr ""
 
@@ -212,6 +221,9 @@ msgid "Ask the people coach"
 msgstr ""
 
 msgid "At least 8 characters."
+msgstr ""
+
+msgid "Average per answer"
 msgstr ""
 
 msgid "Back"
@@ -282,6 +294,12 @@ msgstr ""
 msgid "Business with Values"
 msgstr ""
 
+msgid "By account"
+msgstr ""
+
+msgid "By model:"
+msgstr ""
+
 msgid "Caicem PM home"
 msgstr ""
 
@@ -315,6 +333,12 @@ msgid "Claude coaches: 300 questions a month"
 msgstr ""
 
 msgid "Claude coaching is part of the Pro and Premium plans."
+msgstr ""
+
+msgid "Claude cost"
+msgstr ""
+
+msgid "Claude costs"
 msgstr ""
 
 msgid "Claude couldn't help with that request. Try rephrasing it."
@@ -415,6 +439,9 @@ msgstr ""
 msgid "Cost efficiency (CPI)"
 msgstr ""
 
+msgid "Cost of what they pay"
+msgstr ""
+
 msgid "Cost per day"
 msgstr ""
 
@@ -425,6 +452,14 @@ msgid "Cost per day by owner & expense log"
 msgstr ""
 
 msgid "Cost variance (EV − AC)"
+msgstr ""
+
+#, python-format
+msgid ""
+"Costs are worked out from Anthropic's list prices and the tokens each "
+"answer used, so they are close estimates; your Anthropic bill is the "
+"final word. “Cost of what they pay” is green under 25%%, grey up to 50%% "
+"and red above."
 msgstr ""
 
 msgid "Could not reach Claude. Check your internet connection."
@@ -478,6 +513,9 @@ msgid "Delete this row and everything under it?"
 msgstr ""
 
 msgid "Delete this row?"
+msgstr ""
+
+msgid "Deleted or logged-out account"
 msgstr ""
 
 msgid "Description"
@@ -788,6 +826,9 @@ msgstr ""
 msgid "Monitor"
 msgstr ""
 
+msgid "Month"
+msgstr ""
+
 msgid ""
 "Motivation, both intrinsic and extrinsic, provides fuel, but only the "
 "structure ensures that fuel is used wisely."
@@ -813,6 +854,9 @@ msgid "New here?"
 msgstr ""
 
 msgid "New password"
+msgstr ""
+
+msgid "No Claude answers this month yet."
 msgstr ""
 
 msgid "No baseline"
@@ -896,6 +940,9 @@ msgstr ""
 msgid "Owner"
 msgstr ""
 
+msgid "Owner only"
+msgstr ""
+
 msgid ""
 "Owners come from your Project Plan. Each task costs its owner's daily "
 "rate × the task's days."
@@ -937,6 +984,9 @@ msgstr ""
 msgid "Pick up where you left off."
 msgstr ""
 
+msgid "Plan"
+msgstr ""
+
 msgid "Plan and timeline"
 msgstr ""
 
@@ -976,6 +1026,9 @@ msgid "Planned versus actual budget remaining over time"
 msgstr ""
 
 msgid "Planning is how commitment becomes sustainable rather than emotional."
+msgstr ""
+
+msgid "Plans"
 msgstr ""
 
 #, python-format
@@ -1042,6 +1095,9 @@ msgid "Project status report"
 msgstr ""
 
 msgid "Provide a Description of your Project"
+msgstr ""
+
+msgid "Questions"
 msgstr ""
 
 msgid "Reason / approval"
@@ -1175,6 +1231,9 @@ msgstr ""
 msgid "Should be %(pct)s%% by today"
 msgstr ""
 
+msgid "Show"
+msgstr ""
+
 msgid "Show as a table"
 msgstr ""
 
@@ -1276,6 +1335,9 @@ msgstr ""
 msgid "There's no billing to manage yet."
 msgstr ""
 
+msgid "They pay"
+msgstr ""
+
 msgid ""
 "This freezes today's plan dates, budget, owner daily rates and expected "
 "benefits. From then on, Project Plans and Finance show how far things "
@@ -1296,6 +1358,9 @@ msgid "Today"
 msgstr ""
 
 msgid "Today's numbers"
+msgstr ""
+
+msgid "Tokens in / out"
 msgstr ""
 
 #, python-format
@@ -1487,6 +1552,9 @@ msgid "each %(one)s spent earns %(amount)s"
 msgstr ""
 
 msgid "forever"
+msgstr ""
+
+msgid "free"
 msgstr ""
 
 msgid "log expenses to see this"
