@@ -4,14 +4,30 @@ import pytest
 
 from app import create_app
 from app.finance import compute_finance, evm_indicators
-from app.models import Expense, FinanceSettings, WorkItem
+from app.models import Expense, FinanceSettings, User, WorkItem
+
+
+def _make_app(tmp_path, **extra):
+    return create_app({"TESTING": True, "WTF_CSRF_ENABLED": False,
+                       "SQLALCHEMY_DATABASE_URI": f"sqlite:///{tmp_path}/test.db", **extra})
+
+
+def _signup(client, email="pm@example.com", password="correct horse", name="Test PM"):
+    return client.post("/signup", data={"name": name, "email": email, "password": password})
 
 
 @pytest.fixture
 def client(tmp_path):
-    app = create_app({"TESTING": True,
-                      "SQLALCHEMY_DATABASE_URI": f"sqlite:///{tmp_path}/test.db"})
-    return app.test_client()
+    """A browser that is logged in as user 1."""
+    c = _make_app(tmp_path).test_client()
+    _signup(c)
+    return c
+
+
+@pytest.fixture
+def anon(tmp_path):
+    """A browser that isn't logged in."""
+    return _make_app(tmp_path).test_client()
 
 
 def test_evm_indicators():
@@ -176,14 +192,13 @@ def test_generate_plan_shows_claude_errors(client, monkeypatch):
     assert r.status_code == 502 and "ANTHROPIC_API_KEY" in r.get_json()["error"]
 
 
-def test_home_plans_and_login_placeholder(client):
+def test_home_plans_and_welcome_box(client):
     html = client.get("/").get_data(as_text=True)
     assert 'id="intro"' in html and "Start free" in html
     for price in ("$0", "$4.99", "$9.99"):
         assert price in html
     assert "10 plans a month" in html and "200 questions a month" in html
-    r = client.post("/login", data={"email": "a@b.com", "password": "x"}, follow_redirects=True)
-    assert "Sign-in opens soon" in r.get_data(as_text=True)
+    assert "Open my Project Plans" in html                       # logged in: welcome box, not log in form
     assert "Continue to secure payment" in client.get("/upgrade").get_data(as_text=True)
 
 
@@ -223,19 +238,19 @@ def test_baseline_variances(client):
     from app.baselines import compare, save_baseline
     from app.models import Baseline, WorkItem, db
     with app.app_context():
-        m = WorkItem(level="milestone", name="Build", start=date(2027, 1, 4), finish=date(2027, 1, 29))
-        t1 = WorkItem(level="task", parent=m, name="Design", start=date(2027, 1, 4), finish=date(2027, 1, 15))
-        t2 = WorkItem(level="task", parent=m, name="Code", start=date(2027, 1, 18), finish=date(2027, 1, 29))
-        t3 = WorkItem(level="task", parent=m, name="Old idea", start=date(2027, 1, 4), finish=date(2027, 1, 8))
+        m = WorkItem(user_id=1, level="milestone", name="Build", start=date(2027, 1, 4), finish=date(2027, 1, 29))
+        t1 = WorkItem(user_id=1, level="task", parent=m, name="Design", start=date(2027, 1, 4), finish=date(2027, 1, 15))
+        t2 = WorkItem(user_id=1, level="task", parent=m, name="Code", start=date(2027, 1, 18), finish=date(2027, 1, 29))
+        t3 = WorkItem(user_id=1, level="task", parent=m, name="Old idea", start=date(2027, 1, 4), finish=date(2027, 1, 8))
         db.session.add_all([m, t1, t2, t3]); db.session.commit()
-        b0 = save_baseline("Approved by sponsor")
+        b0 = save_baseline(db.session.get(User, 1), "Approved by sponsor")
         assert b0.number == 0 and len(b0.items) == 4
 
         t1.finish = date(2027, 1, 20)          # slipped 5 days
         t2.finish = date(2027, 1, 27)          # 2 days early
         m.finish = date(2027, 2, 3)
         db.session.delete(t3)
-        db.session.add(WorkItem(level="task", parent=m, name="Testing", start=date(2027, 1, 25), finish=date(2027, 2, 3)))
+        db.session.add(WorkItem(user_id=1, level="task", parent=m, name="Testing", start=date(2027, 1, 25), finish=date(2027, 2, 3)))
         db.session.commit()
 
         result = compare(WorkItem.query.filter_by(level="milestone").all(), b0)
@@ -271,22 +286,24 @@ def test_finance_baseline_locks_plan_and_shows_variance(client):
         d0 = date(2027, 1, 1)
         design = _task("Design", "Ana", d0, 10, pct=100)         # 10 days x 200 = 2,000
         build = _task("Build", "Luis", date(2027, 1, 11), 10, 50)  # 10 days x 300 = 3,000
-        phase = WorkItem(level="milestone", name="Phase 1", children=[design, build])
-        db.session.add_all([phase, FinanceSettings(id=1, initial_costs=5000, expected_benefits=20000, benefit_months=10),
-                            OwnerRate(owner="Ana", daily_rate=200), OwnerRate(owner="Luis", daily_rate=300)])
+        for t in (design, build):
+            t.user_id = 1
+        phase = WorkItem(user_id=1, level="milestone", name="Phase 1", children=[design, build])
+        db.session.add_all([phase, FinanceSettings(user_id=1, initial_costs=5000, expected_benefits=20000, benefit_months=10),
+                            OwnerRate(user_id=1, owner="Ana", daily_rate=200), OwnerRate(user_id=1, owner="Luis", daily_rate=300)])
         db.session.commit()
-        b0 = save_baseline("Approved")
+        b0 = save_baseline(db.session.get(User, 1), "Approved")
         assert b0.has_finance and b0.initial_costs == 5000
 
         # Since the baseline: Build slips 5 days and Luis's rate goes up.
         build.finish = date(2027, 1, 25)
-        OwnerRate.query.filter_by(owner="Luis").one().daily_rate = 400
+        OwnerRate.query.filter_by(user_id=1, owner="Luis").one().daily_rate = 400
         db.session.commit()
 
         today = date(2027, 1, 15)
         base = baseline_finance(b0, today)
         assert base["bac"] == 10000
-        now = compute_finance(db.session.get(FinanceSettings, 1), [], {"Ana": 200, "Luis": 400},
+        now = compute_finance(FinanceSettings.query.filter_by(user_id=1).one(), [], {"Ana": 200, "Luis": 400},
                               [design, build], [], today=today, baseline=base)
         assert now["bac"] == 5000 + 2000 + 15 * 400        # today's forecast: 13,000
         assert now["plan_bac"] == 10000                      # progress measured against the baseline
@@ -305,7 +322,7 @@ def test_finance_baseline_locks_plan_and_shows_variance(client):
 def test_old_baselines_without_finance(client):
     from app.models import Baseline, db
     with client.application.app_context():
-        db.session.add(Baseline(number=0, reason="Dates only")); db.session.commit()
+        db.session.add(Baseline(user_id=1, number=0, reason="Dates only")); db.session.commit()
     html = client.get("/finance").get_data(as_text=True)
     assert "only tracks dates" in html
 
@@ -319,3 +336,145 @@ def test_upgrade_adds_baseline_finance_columns(tmp_path):
     create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": f"sqlite:///{path}"})
     cols = {r[1] for r in sqlite3.connect(path).execute("PRAGMA table_info(baseline)")}
     assert {"initial_costs", "expected_benefits", "rates_json"} <= cols
+
+
+
+# ---- Accounts -----------------------------------------------------------------
+def test_pages_need_login(anon):
+    for path in ["/plans", "/finance", "/resources", "/issues", "/risks"]:
+        r = anon.get(path)
+        assert r.status_code == 302 and "/login?next=" in r.headers["Location"]
+    assert anon.patch("/plans/1", json={"field": "name", "value": "x"}).status_code == 401
+    assert anon.get("/").status_code == 200 and anon.get("/upgrade/pro").status_code == 200
+
+
+def test_signup_login_logout(anon):
+    r = _signup(anon, email="Ana@Example.com")
+    assert r.status_code == 302
+    assert "Ana@Example.com" not in anon.get("/plans").get_data(as_text=True)  # stored lower-case
+    anon.post("/logout")
+    assert anon.get("/plans").status_code == 302
+    bad = anon.post("/login", data={"email": "ana@example.com", "password": "wrong password"})
+    assert bad.status_code == 401 and "incorrect" in bad.get_data(as_text=True)
+    ok = anon.post("/login?next=/finance", data={"email": "ANA@example.com", "password": "correct horse"})
+    assert ok.status_code == 302 and ok.headers["Location"].endswith("/finance")
+
+
+def test_signup_checks(anon):
+    assert _signup(anon, email="not-an-email").status_code == 400
+    assert _signup(anon, password="short").status_code == 400
+    _signup(anon); anon.post("/logout")
+    r = _signup(anon)
+    assert r.status_code == 400 and "already an account" in r.get_data(as_text=True)
+
+
+def test_login_never_redirects_to_other_sites(anon):
+    _signup(anon); anon.post("/logout")
+    for evil in ["https://evil.example", "//evil.example", "/\\evil.example"]:
+        r = anon.post("/login?next=" + evil, data={"email": "pm@example.com", "password": "correct horse"})
+        assert r.headers["Location"].endswith("/plans")
+        anon.post("/logout")
+
+
+def test_each_customer_sees_only_their_own_data(tmp_path):
+    app = _make_app(tmp_path)
+    ana, luis = app.test_client(), app.test_client()
+    _signup(ana, email="ana@example.com"); _signup(luis, email="luis@example.com")
+    ana.post("/plans/add")
+    ana.post("/risks", data={"form": "add", "title": "Ana's secret risk", "impact": 3})
+    ana.post("/finance/roi", data={"rate_owner": "Developer", "rate_value": "500"})
+    luis.post("/finance/roi", data={"rate_owner": "Developer", "rate_value": "300"})  # same owner name is fine
+
+    assert "New milestone" in ana.get("/plans").get_data(as_text=True)
+    assert "New milestone" not in luis.get("/plans").get_data(as_text=True)
+    assert "Ana's secret risk" not in luis.get("/risks").get_data(as_text=True)
+    # Luis can't read, change or delete Ana's rows by guessing their ids.
+    assert luis.patch("/plans/1", json={"field": "name", "value": "hacked"}).status_code == 404
+    assert luis.post("/plans/1/delete").status_code == 404
+    assert luis.post("/register/1/delete").status_code == 404
+    assert luis.post("/plans/add", data={"parent_id": "1"}).status_code == 302
+    assert "hacked" not in ana.get("/plans").get_data(as_text=True)
+    with app.app_context():
+        from app.models import OwnerRate
+        assert {r.daily_rate for r in OwnerRate.query.filter_by(owner="Developer")} == {500, 300}
+        assert WorkItem.query.filter_by(user_id=2).count() == 1     # Luis's "+" made his own milestone
+
+
+def test_first_account_takes_over_data_from_before_accounts(tmp_path):
+    app = _make_app(tmp_path)
+    with app.app_context():
+        from app.models import db
+        db.session.add(WorkItem(level="milestone", name="Old plan from before accounts")); db.session.commit()
+    first, second = app.test_client(), app.test_client()
+    _signup(first, email="owner@example.com")
+    _signup(second, email="second@example.com")
+    assert "Old plan from before accounts" in first.get("/plans").get_data(as_text=True)
+    assert "Old plan from before accounts" not in second.get("/plans").get_data(as_text=True)
+
+
+def test_csrf_blocks_forged_posts(tmp_path):
+    c = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": f"sqlite:///{tmp_path}/csrf.db"}).test_client()
+    assert c.post("/signup", data={"email": "x@example.com", "password": "correct horse"}).status_code == 400
+    html = c.get("/signup").get_data(as_text=True)
+    assert 'name="csrf-token"' in html
+
+
+class _FakeGoogle:
+    def __init__(self, userinfo):
+        self.userinfo = userinfo
+
+    def authorize_access_token(self):
+        return {"userinfo": self.userinfo}
+
+
+def _google_app(tmp_path, monkeypatch, userinfo):
+    app = _make_app(tmp_path, GOOGLE_CLIENT_ID="id", GOOGLE_CLIENT_SECRET="secret")
+    from app import auth
+    monkeypatch.setattr(auth.oauth, "google", _FakeGoogle(userinfo))
+    return app
+
+
+def test_google_sign_in_creates_and_links_accounts(tmp_path, monkeypatch):
+    info = {"sub": "g-123", "email": "Pm@Example.com", "email_verified": True, "name": "Google PM"}
+    app = _google_app(tmp_path, monkeypatch, info)
+    c = app.test_client()
+    _signup(c, email="pm@example.com"); c.post("/logout")          # an existing password account
+    r = c.get("/login/google/callback")
+    assert r.status_code == 302 and r.headers["Location"].endswith("/plans")
+    with app.app_context():
+        users = User.query.all()
+        assert len(users) == 1 and users[0].google_sub == "g-123"   # linked, not duplicated
+    assert c.get("/plans").status_code == 200
+
+    other = app.test_client()
+    info.update(sub="g-999", email="new@example.com")
+    other.get("/login/google/callback")
+    with app.app_context():
+        assert User.query.filter_by(email="new@example.com").one().password_hash is None
+
+
+def test_google_needs_a_verified_email(tmp_path, monkeypatch):
+    app = _google_app(tmp_path, monkeypatch, {"sub": "g-1", "email": "x@example.com", "email_verified": False})
+    c = app.test_client()
+    r = c.get("/login/google/callback", follow_redirects=True)
+    assert "confirm an email address" in r.get_data(as_text=True)
+    assert c.get("/plans").status_code == 302
+
+
+def test_google_not_set_up_yet(anon):
+    r = anon.get("/login/google", follow_redirects=True)
+    assert "GOOGLE_CLIENT_ID" in r.get_data(as_text=True)
+
+
+def test_upgrade_owner_rates_table_allows_same_owner_per_account(tmp_path):
+    import sqlite3
+    path = tmp_path / "old_rates.db"
+    con = sqlite3.connect(path)
+    con.execute("CREATE TABLE owner_rate (id INTEGER PRIMARY KEY, owner VARCHAR(100) NOT NULL UNIQUE, daily_rate FLOAT NOT NULL)")
+    con.execute("INSERT INTO owner_rate (owner, daily_rate) VALUES ('Developer', 450)")
+    con.commit(); con.close()
+    app = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": f"sqlite:///{path}"})
+    with app.app_context():
+        from app.models import OwnerRate, db
+        db.session.add(OwnerRate(user_id=2, owner="Developer", daily_rate=300)); db.session.commit()
+        assert OwnerRate.query.count() == 2

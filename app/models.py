@@ -1,12 +1,41 @@
 """Database tables. One class = one table."""
 from datetime import date, datetime
 
+from flask_login import UserMixin
 from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import check_password_hash, generate_password_hash
 
 db = SQLAlchemy()
 
 
-class WorkItem(db.Model):
+class User(UserMixin, db.Model):
+    """A customer account. Sign-in is with a password, with Google, or both."""
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(254), unique=True, nullable=False)  # always stored lower-case
+    name = db.Column(db.String(100))
+    password_hash = db.Column(db.String(256))       # empty for Google-only accounts
+    google_sub = db.Column(db.String(64), unique=True)  # Google's permanent id for the person
+    created_at = db.Column(db.DateTime, default=datetime.now, nullable=False)
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        return bool(self.password_hash) and check_password_hash(self.password_hash, password)
+
+    @property
+    def display_name(self):
+        return self.name or self.email.split("@")[0]
+
+
+class Owned:
+    """Added to every table that holds a customer's data: whose row it is."""
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), index=True)
+
+
+
+
+class WorkItem(Owned, db.Model):
     """Project task page: Milestone > Task > Subtask, all in one table.
 
     `level` is "milestone", "task" or "subtask"; `parent_id` links a task to its
@@ -62,7 +91,7 @@ class WorkItem(db.Model):
         return "at-risk" if gap <= 15 else "behind"
 
 
-class Baseline(db.Model):
+class Baseline(Owned, db.Model):
     """A frozen copy of the plan's dates, saved with "Save baseline" (Baseline 0, 1, 2...)."""
     id = db.Column(db.Integer, primary_key=True)
     number = db.Column(db.Integer, nullable=False)
@@ -101,8 +130,8 @@ class BaselineItem(db.Model):
     finish = db.Column(db.Date)
 
 
-class FinanceSettings(db.Model):
-    """Finance page, box 1: the project's money assumptions (one row for now)."""
+class FinanceSettings(Owned, db.Model):
+    """Finance page, box 1: the project's money assumptions (one row per account)."""
     id = db.Column(db.Integer, primary_key=True)
     initial_costs = db.Column(db.Float, default=0)      # already spent/committed up front
     expected_benefits = db.Column(db.Float, default=0)  # total value the project returns
@@ -111,21 +140,22 @@ class FinanceSettings(db.Model):
     currency = db.Column(db.String(3), default="$")
 
 
-class CostLine(db.Model):
+class CostLine(Owned, db.Model):
     """Optional breakdown of the initial costs (equipment, licences, permits...)."""
     id = db.Column(db.Integer, primary_key=True)
     description = db.Column(db.String(200), nullable=False)
     amount = db.Column(db.Float, nullable=False)
 
 
-class OwnerRate(db.Model):
+class OwnerRate(Owned, db.Model):
     """Cost per day of each owner named in the Project Plan."""
     id = db.Column(db.Integer, primary_key=True)
-    owner = db.Column(db.String(100), unique=True, nullable=False)
+    __table_args__ = (db.UniqueConstraint("user_id", "owner"),)  # one rate per owner per account
+    owner = db.Column(db.String(100), nullable=False)
     daily_rate = db.Column(db.Float, nullable=False, default=0)
 
 
-class Expense(db.Model):
+class Expense(Owned, db.Model):
     """Finance page, box 3: money actually spent."""
     id = db.Column(db.Integer, primary_key=True)
     spent_on = db.Column(db.Date, nullable=False, default=date.today)
@@ -134,7 +164,7 @@ class Expense(db.Model):
     amount = db.Column(db.Float, nullable=False)
 
 
-class Stakeholder(db.Model):
+class Stakeholder(Owned, db.Model):
     """Resource page: power/interest grid. power and interest are 1-10."""
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
@@ -154,7 +184,7 @@ class Stakeholder(db.Model):
         return "Monitor"
 
 
-class RegisterItem(db.Model):
+class RegisterItem(Owned, db.Model):
     """Issue page and Risk page share this table; `kind` is "issue" or "risk"."""
     id = db.Column(db.Integer, primary_key=True)
     kind = db.Column(db.String(10), nullable=False)
@@ -171,6 +201,15 @@ class RegisterItem(db.Model):
         if self.kind == "risk" and self.probability and self.impact:
             return self.probability * self.impact
         return self.impact
+
+
+OWNED_MODELS = [WorkItem, Baseline, FinanceSettings, CostLine, OwnerRate, Expense, Stakeholder, RegisterItem]
+
+
+def claim_unowned_data(user):
+    """Give rows saved before accounts existed (no owner) to this user."""
+    for model in OWNED_MODELS:
+        model.query.filter(model.user_id.is_(None)).update({"user_id": user.id})
 
 
 def leaf_items(milestones):

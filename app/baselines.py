@@ -10,21 +10,24 @@ from .finance import compute_finance
 from .models import Baseline, BaselineItem, CostLine, FinanceSettings, OwnerRate, WorkItem, db, leaf_items
 
 
-def save_baseline(reason=""):
-    """Snapshot every plan row's dates and owner. Returns the new Baseline."""
-    number = db.session.query(db.func.count(Baseline.id)).scalar()
-    baseline = Baseline(number=number, reason=(reason or "").strip()[:300] or None)
+def save_baseline(user, reason=""):
+    """Snapshot every one of the user's plan rows and their finance inputs. Returns the new Baseline."""
+    def mine(model):
+        return model.query.filter_by(user_id=user.id)
+
+    number = mine(Baseline).count()
+    baseline = Baseline(user_id=user.id, number=number, reason=(reason or "").strip()[:300] or None)
     # Finance snapshot: the same inputs the Finance page uses today.
-    fs = db.session.get(FinanceSettings, 1)
+    fs = mine(FinanceSettings).first()
     initial = (fs.initial_costs or 0) if fs else 0
     if not initial:
-        initial = sum(c.amount for c in CostLine.query)  # only the breakdown was filled in
+        initial = sum(c.amount for c in mine(CostLine))  # only the breakdown was filled in
     baseline.initial_costs = initial
     baseline.expected_benefits = (fs.expected_benefits or 0) if fs else 0
     baseline.benefit_months = (fs.benefit_months or 12) if fs else 12
     baseline.discount_rate = fs.discount_rate if fs else None
-    baseline.rates_json = json.dumps({r.owner: r.daily_rate for r in OwnerRate.query})
-    for item in WorkItem.query.order_by(WorkItem.id):
+    baseline.rates_json = json.dumps({r.owner: r.daily_rate for r in mine(OwnerRate)})
+    for item in mine(WorkItem).order_by(WorkItem.id):
         baseline.items.append(BaselineItem(
             work_item_id=item.id, parent_id=item.parent_id, level=item.level, name=item.name,
             owner=item.owner, start=item.start, finish=item.finish))

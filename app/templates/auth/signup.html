@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Create your account · Caicem PM{% endblock %}
+{% block content %}
+<section class="auth-page">
+  <div class="login-card">
+    <h2>Create your free account</h2>
+    {% include "auth/_google.html" %}
+    <form method="post">
+      <label for="signup-name">Name</label>
+      <input id="signup-name" name="name" autocomplete="name" maxlength="100" value="{{ form.get('name', '') }}" placeholder="Your name">
+      <label for="signup-email">Email</label>
+      <input id="signup-email" type="email" name="email" autocomplete="email" required value="{{ form.get('email', '') }}" placeholder="you@company.com">
+      <label for="signup-password">Password</label>
+      <input id="signup-password" type="password" name="password" autocomplete="new-password" required minlength="8">
+      <span class="help">At least 8 characters.</span>
+      <button class="wide">Create account</button>
+    </form>
+    <p class="login-links">Already have an account? <a href="{{ url_for('auth.login', next=request.args.get('next')) }}">Log in</a></p>
+  </div>
+</section>
+{% endblock %}

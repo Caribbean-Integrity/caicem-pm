@@ -2,6 +2,7 @@
 from datetime import date, timedelta
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user
 
 from .baselines import baseline_finance, compare, finance_variance, save_baseline
 from .quotes import quote_of_the_month
@@ -12,6 +13,27 @@ from .models import (Baseline, CostLine, Expense, FinanceSettings, OwnerRate, Re
 
 bp = Blueprint("main", __name__)
 
+# Pages anyone can see. Everything else needs an account.
+PUBLIC_PAGES = {"main.home", "main.upgrade"}
+
+
+@bp.before_request
+def require_login():
+    if request.endpoint in PUBLIC_PAGES or current_user.is_authenticated:
+        return None
+    if request.method != "GET" or request.is_json:
+        return {"error": "Please log in again."}, 401
+    return redirect(url_for("auth.login", next=request.full_path.rstrip("?")))
+
+
+def mine(model):
+    """Only the signed-in user's rows of a table."""
+    return model.query.filter_by(user_id=current_user.id)
+
+
+def _mine_or_404(model, item_id):
+    """One of the signed-in user's rows, or "not found" (also for other people's rows)."""
+    return mine(model).filter_by(id=item_id).first_or_404()
 
 
 def _date(value):
@@ -19,9 +41,9 @@ def _date(value):
 
 
 def _get(model, raw_id):
-    """Look up a row by id, or None when no id was given."""
+    """Look up one of the signed-in user's rows by id, or None when there's no such row."""
     item_id = _int(raw_id)
-    return db.session.get(model, item_id) if item_id is not None else None
+    return mine(model).filter_by(id=item_id).first() if item_id is not None else None
 
 
 def _int(value, default=None):
@@ -34,7 +56,7 @@ def _int(value, default=None):
 # 1. Home page ---------------------------------------------------------------
 # Pricing lives here (also shown on the Home and upgrade pages) so it can be changed in one place.
 # "limits" = Claude uses per month. Free has none, so a free user never costs us anything.
-# They are enforced once user accounts exist (see docs/ROADMAP.md).
+# They are enforced together with subscriptions (see docs/ROADMAP.md).
 PLANS = {
     "free": {"name": "Free", "price": "0", "period": "forever",
              "blurb": "Organise your projects by hand, at no cost.",
@@ -61,13 +83,6 @@ def home():
     return render_template("home.html", plans=PLANS, quote=quote_of_the_month())
 
 
-@bp.post("/login")
-def login():
-    # Accounts aren't built yet: be honest about it instead of pretending to sign in.
-    flash("Sign-in opens soon. Until then, every page is open to explore.")
-    return redirect(url_for("main.home", _anchor="login"))
-
-
 @bp.get("/upgrade")
 @bp.get("/upgrade/<plan_key>")
 def upgrade(plan_key="premium"):
@@ -88,7 +103,7 @@ def tasks_old_link():
 
 @bp.get("/plans")
 def plans():
-    milestones = WorkItem.query.filter_by(level="milestone").order_by(WorkItem.id).all()
+    milestones = mine(WorkItem).filter_by(level="milestone").order_by(WorkItem.id).all()
     baselines, current = _baselines()
     return render_template("plans.html", milestones=milestones, statuses=STATUSES,
                            today=date.today().isoformat(), summary=plan_summary(milestones),
@@ -99,7 +114,7 @@ def plans():
 def _baselines():
     """All baselines (newest first) and the one to compare with: the one picked in the
     drop-down (?baseline=<id>), the latest by default, or none (?baseline=none)."""
-    baselines = Baseline.query.order_by(Baseline.number.desc()).all()
+    baselines = mine(Baseline).order_by(Baseline.number.desc()).all()
     chosen = request.args.get("baseline")
     if chosen == "none":
         return baselines, None
@@ -108,10 +123,10 @@ def _baselines():
 
 @bp.post("/plans/baseline")
 def save_plan_baseline():
-    if not WorkItem.query.first():
+    if not mine(WorkItem).first():
         flash("Add some rows to your plan before saving a baseline.")
         return redirect(url_for("main.plans"))
-    baseline = save_baseline(request.form.get("reason"))
+    baseline = save_baseline(current_user, request.form.get("reason"))
     flash(f"{baseline.label} saved. Dates and finance are now compared against it.")
     page = "main.finance" if request.form.get("next") == "finance" else "main.plans"
     return redirect(url_for(page, baseline=baseline.id))
@@ -123,7 +138,7 @@ def add_plan_row():
     parent = _get(WorkItem, request.form.get("parent_id"))
     level = CHILD_LEVEL.get(parent.level if parent else None)
     if level:
-        db.session.add(WorkItem(level=level, parent=parent, name=f"New {level}",
+        db.session.add(WorkItem(user_id=current_user.id, level=level, parent=parent, name=f"New {level}",
                                 percent_complete=0, status="Not started"))
         db.session.commit()
     return redirect(url_for("main.plans"))
@@ -133,7 +148,7 @@ def _build_rows(spec, level, project_start, child_key=None, child_level=None):
     """Turn one item from Claude's plan (and its children) into WorkItem rows with real dates."""
     offset = max(0, _int(spec.get("start_offset_days"), 0))
     duration = max(1, _int(spec.get("duration_days"), 1))
-    item = WorkItem(level=level, name=(spec.get("name") or f"New {level}")[:200],
+    item = WorkItem(user_id=current_user.id, level=level, name=(spec.get("name") or f"New {level}")[:200],
                     owner=(spec.get("owner") or "")[:100] or None,
                     start=project_start + timedelta(days=offset),
                     finish=project_start + timedelta(days=offset + duration - 1),
@@ -176,7 +191,7 @@ def generate_plan_rows():
 @bp.patch("/plans/<int:item_id>")
 def update_plan_row(item_id):
     """Saves one edited cell (sent by the page's JavaScript) and returns the new bar state."""
-    item = db.get_or_404(WorkItem, item_id)
+    item = _mine_or_404(WorkItem, item_id)
     data = request.get_json(force=True)
     field, value = data.get("field"), data.get("value")
 
@@ -215,7 +230,7 @@ def update_plan_row(item_id):
 
 @bp.post("/plans/<int:item_id>/delete")
 def delete_plan_row(item_id):
-    db.session.delete(db.get_or_404(WorkItem, item_id))
+    db.session.delete(_mine_or_404(WorkItem, item_id))
     db.session.commit()
     return redirect(url_for("main.plans"))
 
@@ -238,20 +253,21 @@ def _float(value, default=None):
 
 
 def _finance_settings():
-    settings = db.session.get(FinanceSettings, 1)
+    settings = mine(FinanceSettings).first()
     if settings is None:
-        settings = FinanceSettings(id=1, initial_costs=0, expected_benefits=0, benefit_months=12)
+        settings = FinanceSettings(user_id=current_user.id, initial_costs=0, expected_benefits=0,
+                                   benefit_months=12)
         db.session.add(settings)
     return settings
 
 
 @bp.get("/finance")
 def finance():
-    leaves = leaf_items(WorkItem.query.filter_by(level="milestone").all())
-    rates = {r.owner: r.daily_rate for r in OwnerRate.query.all()}
-    settings = db.session.get(FinanceSettings, 1)
-    cost_lines = CostLine.query.order_by(CostLine.id).all()
-    expenses = Expense.query.order_by(Expense.spent_on.desc(), Expense.id.desc()).all()
+    leaves = leaf_items(mine(WorkItem).filter_by(level="milestone").all())
+    rates = {r.owner: r.daily_rate for r in mine(OwnerRate)}
+    settings = mine(FinanceSettings).first()
+    cost_lines = mine(CostLine).order_by(CostLine.id).all()
+    expenses = mine(Expense).order_by(Expense.spent_on.desc(), Expense.id.desc()).all()
     # Every owner named in the plan gets a rate box, plus any owner who already has a rate.
     owners = sorted({(t.owner or "").strip() for t in leaves if (t.owner or "").strip()} | set(rates))
     baselines, current = _baselines()
@@ -274,22 +290,22 @@ def save_roi_inputs():
     s.benefit_months = max(1, min(600, _int(f.get("benefit_months"), 12)))
     s.discount_rate = _float(f.get("discount_rate"))
 
-    CostLine.query.delete()
+    mine(CostLine).delete()
     for desc, amount in zip(f.getlist("line_description"), f.getlist("line_amount")):
         amount = _float(amount)
         if desc.strip() and amount is not None:
-            db.session.add(CostLine(description=desc.strip()[:200], amount=amount))
+            db.session.add(CostLine(user_id=current_user.id, description=desc.strip()[:200], amount=amount))
 
     for owner, rate in zip(f.getlist("rate_owner"), f.getlist("rate_value")):
         rate = _float(rate)
-        row = OwnerRate.query.filter_by(owner=owner).first()
+        row = mine(OwnerRate).filter_by(owner=owner).first()
         if rate is None:
             if row:
                 db.session.delete(row)
         elif row:
             row.daily_rate = max(0, rate)
         else:
-            db.session.add(OwnerRate(owner=owner[:100], daily_rate=max(0, rate)))
+            db.session.add(OwnerRate(user_id=current_user.id, owner=owner[:100], daily_rate=max(0, rate)))
 
     db.session.commit()
     return redirect(url_for("main.finance") + "#roi-results")
@@ -305,7 +321,7 @@ def add_expense():
             spent_on = _date(f.get("spent_on")) or date.today()
         except ValueError:
             spent_on = date.today()
-        db.session.add(Expense(spent_on=spent_on, description=f["description"].strip()[:200],
+        db.session.add(Expense(user_id=current_user.id, spent_on=spent_on, description=f["description"].strip()[:200],
                                owner=(f.get("owner") or "").strip()[:100] or None, amount=amount))
         db.session.commit()
     return redirect(url_for("main.finance") + "#expenses")
@@ -313,7 +329,7 @@ def add_expense():
 
 @bp.post("/finance/expenses/<int:expense_id>/delete")
 def delete_expense(expense_id):
-    db.session.delete(db.get_or_404(Expense, expense_id))
+    db.session.delete(_mine_or_404(Expense, expense_id))
     db.session.commit()
     return redirect(url_for("main.finance") + "#expenses")
 
@@ -329,13 +345,13 @@ def resources():
             answer = ask_claude("people", question, f.get("context", ""))
         else:
             db.session.add(Stakeholder(
-                name=f["name"], role=f.get("role"),
+                user_id=current_user.id, name=f["name"], role=f.get("role"),
                 power=_int(f["power"], 5), interest=_int(f["interest"], 5),
             ))
             db.session.commit()
             return redirect(url_for("main.resources"))
 
-    stakeholders = Stakeholder.query.all()
+    stakeholders = mine(Stakeholder).all()
     grid = {q: [s for s in stakeholders if s.quadrant == q]
             for q in ["Keep satisfied", "Manage closely", "Monitor", "Keep informed"]}
     return render_template("resources.html", grid=grid, answer=answer, question=question)
@@ -353,7 +369,7 @@ def _register_page(kind):
             answer = ask_claude(kind, question, context)
         else:
             db.session.add(RegisterItem(
-                kind=kind, title=f["title"], description=f.get("description"),
+                user_id=current_user.id, kind=kind, title=f["title"], description=f.get("description"),
                 owner=f.get("owner"), probability=_int(f.get("probability")),
                 impact=_int(f.get("impact")), status=f.get("status", "Open"),
                 response=f.get("response"),
@@ -361,7 +377,7 @@ def _register_page(kind):
             db.session.commit()
             return redirect(url_for(f"main.{kind}s"))
 
-    items = RegisterItem.query.filter_by(kind=kind).all()
+    items = mine(RegisterItem).filter_by(kind=kind).all()
     items.sort(key=lambda i: i.score or 0, reverse=True)
     return render_template("register.html", kind=kind, items=items,
                            answer=answer, question=question)
@@ -379,7 +395,7 @@ def risks():
 
 @bp.post("/register/<int:item_id>/delete")
 def delete_register_item(item_id):
-    item = db.get_or_404(RegisterItem, item_id)
+    item = _mine_or_404(RegisterItem, item_id)
     kind = item.kind
     db.session.delete(item)
     db.session.commit()

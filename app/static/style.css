@@ -309,3 +309,20 @@ main:has(.sheet.with-baseline) { max-width: 1400px; }
   .baseline-compare th, .baseline-compare td { padding-left: 0.3rem; padding-right: 0.3rem; }
   .baseline-compare .var { font-size: 0.78rem; }
 }
+
+/* ---- Accounts ---- */
+.account { display: flex; align-items: center; gap: 0.9rem; font-size: 0.85rem; }
+.account form { margin: 0; }
+.account .account-name { color: var(--muted); max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account .button.small { padding: 0.35rem 0.8rem; color: #fff; }
+.auth-page { display: flex; justify-content: center; padding: 2rem 0 3rem; }
+.auth-page .login-card { width: min(420px, 100%); }
+.button.google { display: flex; align-items: center; justify-content: center; gap: 0.6rem; background: #fff; color: #1f1f1f;
+                 border: 1px solid #c8c4bb; font-weight: 500; }
+.button.google:hover { background: #f7f5f0; }
+.or { display: flex; align-items: center; gap: 0.75rem; color: var(--muted); font-size: 0.8rem; margin: 1rem 0 0.25rem; }
+.or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.login-card .check { display: flex; align-items: center; gap: 0.45rem; font-weight: 400; margin: 0.8rem 0 0.2rem; }
+.login-card .check input { width: auto; margin: 0; }
+.login-card .help { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+.login-card button.wide { margin-top: 1rem; }

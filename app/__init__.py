@@ -2,6 +2,7 @@ import os
 
 from dotenv import load_dotenv
 from flask import Flask
+from flask_wtf.csrf import CSRFProtect
 
 from .models import db
 
@@ -10,16 +11,29 @@ def create_app(test_config=None):
     load_dotenv()
     app = Flask(__name__, instance_relative_config=True)
     app.config.update(
+        # Signs the login cookie. Set your own long random value in .env before going live.
         SECRET_KEY=os.environ.get("FLASK_SECRET_KEY", "dev-only-secret"),
         SQLALCHEMY_DATABASE_URI="sqlite:///caicem.db",
+        GOOGLE_CLIENT_ID=os.environ.get("GOOGLE_CLIENT_ID"),
+        GOOGLE_CLIENT_SECRET=os.environ.get("GOOGLE_CLIENT_SECRET"),
+        SESSION_COOKIE_SAMESITE="Lax",
+        REMEMBER_COOKIE_SAMESITE="Lax",
+        REMEMBER_COOKIE_HTTPONLY=True,
+        # Set CAICEM_HTTPS=1 once the site runs on https, so cookies are only sent securely.
+        SESSION_COOKIE_SECURE=os.environ.get("CAICEM_HTTPS") == "1",
+        REMEMBER_COOKIE_SECURE=os.environ.get("CAICEM_HTTPS") == "1",
+        WTF_CSRF_TIME_LIMIT=None,  # forms stay valid as long as you're logged in
     )
     if test_config:
         app.config.update(test_config)
 
     os.makedirs(app.instance_path, exist_ok=True)
     db.init_app(app)
+    CSRFProtect(app)  # every form and save must come from our own pages
 
+    from .auth import init_auth
     from .routes import bp
+    init_auth(app)
     app.register_blueprint(bp)
 
     with app.app_context():
@@ -36,7 +50,9 @@ NEW_COLUMNS = [
     ("baseline", "benefit_months", "INTEGER"),
     ("baseline", "discount_rate", "FLOAT"),
     ("baseline", "rates_json", "TEXT"),
-]
+] + [(table, "user_id", "INTEGER REFERENCES user(id)") for table in
+     ("work_item", "baseline", "finance_settings", "cost_line", "owner_rate", "expense",
+      "stakeholder", "register_item")]
 
 
 def _add_missing_columns():
@@ -48,3 +64,21 @@ def _add_missing_columns():
         if column not in {c["name"] for c in inspector.get_columns(table)}:
             with db.engine.begin() as conn:
                 conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {sql_type}"))
+    _rebuild_owner_rate(inspect(db.engine), text)
+
+
+def _rebuild_owner_rate(inspector, text):
+    """Older databases allowed each owner name only once in the whole app. With accounts, two
+    customers can both have a "Developer", so the table is rebuilt with one rate per owner per
+    account. SQLite can't drop a constraint, hence the copy."""
+    with db.engine.connect() as conn:
+        sql = conn.execute(text("SELECT sql FROM sqlite_master WHERE name = 'owner_rate'")).scalar() or ""
+    if "UNIQUE" not in sql.upper() or "UNIQUE (user_id, owner)" in sql:
+        return  # already the new layout
+    with db.engine.begin() as conn:
+        conn.execute(text("ALTER TABLE owner_rate RENAME TO owner_rate_old"))
+    db.metadata.tables["owner_rate"].create(db.engine)
+    with db.engine.begin() as conn:
+        conn.execute(text("INSERT INTO owner_rate (id, owner, daily_rate, user_id) "
+                          "SELECT id, owner, daily_rate, user_id FROM owner_rate_old"))
+        conn.execute(text("DROP TABLE owner_rate_old"))

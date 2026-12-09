@@ -38,15 +38,23 @@
   </div>
 
   <div class="login-card" id="login">
+    {% if current_user.is_authenticated %}
+    <h2>Welcome back, {{ current_user.display_name }}</h2>
+    <p class="login-links">Pick up where you left off.</p>
+    <a class="button wide" href="{{ url_for('main.plans') }}">Open my Project Plans</a>
+    {% else %}
     <h2>Log in</h2>
-    <form method="post" action="{{ url_for('main.login') }}">
+    {% include "auth/_google.html" %}
+    <form method="post" action="{{ url_for('auth.login') }}">
       <label for="login-email">Email</label>
       <input id="login-email" type="email" name="email" autocomplete="email" required placeholder="you@company.com">
       <label for="login-password">Password</label>
       <input id="login-password" type="password" name="password" autocomplete="current-password" required>
+      <input type="hidden" name="remember" value="1">
       <button class="wide">Log in</button>
     </form>
-    <p class="login-links"><span title="Password reset arrives with accounts">Forgot password? (soon)</span> · New here? <a href="#login" class="js-focus-login">Create a free account</a></p>
+    <p class="login-links"><span title="Password reset needs email sending, which comes later">Forgot password? (soon)</span> · New here? <a href="{{ url_for('auth.signup') }}">Create a free account</a></p>
+    {% endif %}
   </div>
 </section>
 
@@ -62,7 +70,7 @@
       <p class="plan-for">{{ plan.blurb }}</p>
       <ul>{% for i in plan.includes %}<li>{{ i }}</li>{% endfor %}</ul>
       {% if key == 'free' %}
-      <a class="button secondary wide js-focus-login" href="#login">Start free</a>
+      <a class="button secondary wide" href="{{ url_for('main.plans') if current_user.is_authenticated else url_for('auth.signup') }}">Start free</a>
       {% else %}
       <a class="button wide{{ ' secondary' if key != 'premium' }}" href="{{ url_for('main.upgrade', plan_key=key) }}">Get {{ plan.name }}</a>
       {% endif %}
@@ -81,12 +89,4 @@
 </section>
 
 <script src="{{ url_for('static', filename='intro.js') }}"></script>
-<script>
-// "Start free" / "Create a free account" take you to the log in box and put the cursor in it.
-document.querySelectorAll(".js-focus-login").forEach(a => a.addEventListener("click", e => {
-  e.preventDefault();
-  document.getElementById("login").scrollIntoView({behavior: "smooth", block: "center"});
-  setTimeout(() => document.getElementById("login-email").focus({preventScroll: true}), 400);
-}));
-</script>
 {% endblock %}

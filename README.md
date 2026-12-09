@@ -38,3 +38,30 @@ caicem-pm/
 | Resources `/resources` | Claude people coach | Power/interest grid | |
 | Issues `/issues` | Issue register | Claude guided resolution | |
 | Risks `/risks` | Risk register | Claude guided risk management | |
+
+## Accounts
+
+Every page except Home and the plan pages needs an account, and each account only sees its
+own plans, finance, stakeholders, issues, risks and baselines.
+
+* **Your data from before accounts:** the first account you create takes it over automatically.
+* **`FLASK_SECRET_KEY`** in `.env` signs the login cookie. Before going live, set it to a long
+  random value (for example the output of `python -c "import secrets; print(secrets.token_hex(32))"`)
+  and keep it secret. Changing it logs everyone out.
+* **On https** (when the site is live) add `CAICEM_HTTPS=1` to `.env` so login cookies are only
+  sent over secure connections.
+
+### Google sign-in
+
+1. Go to <https://console.cloud.google.com/>, create a project (for example "Caicem PM").
+2. **APIs & Services → OAuth consent screen**: choose *External*, fill in the app name, your support
+   email and your domain, and add the scopes `openid`, `email` and `profile`.
+3. **APIs & Services → Credentials → Create credentials → OAuth client ID**, type *Web application*.
+4. Under **Authorized redirect URIs** add exactly the address you use, plus `/login/google/callback`:
+   * on your computer: `http://127.0.0.1:5000/login/google/callback`
+   * when live: `https://<your domain>/login/google/callback`
+5. Copy the **Client ID** and **Client secret** into `.env` as `GOOGLE_CLIENT_ID` and
+   `GOOGLE_CLIENT_SECRET`, then restart `python run.py`.
+
+Open the site at the same address you registered (`127.0.0.1`, not `localhost`), or Google will
+refuse the sign-in.
