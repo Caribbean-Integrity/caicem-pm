@@ -1257,3 +1257,44 @@ def test_edit_script_loads_in_the_page_body(client, path):
     html = client.get(path).get_data(as_text=True)
     title = html[html.index("<title>"):html.index("</title>")]
     assert "<script" not in title and "sheet.js" in html.split("<body>", 1)[1]
+
+
+# ---- Search engines ---------------------------------------------------------------------
+def test_home_page_seo(tmp_path):
+    import json, re
+    c = _make_app(tmp_path, SITE_URL="https://pm.example.com").test_client()
+    html = c.get("/").get_data(as_text=True)
+    assert "<title>Caicem PM · Project Management Software with AI</title>" in html
+    assert '<meta name="robots" content="index, follow">' in html
+    assert '<meta name="description" content="Plan projects' in html
+    assert '<link rel="canonical" href="https://pm.example.com/">' in html
+    assert 'hreflang="es" href="https://pm.example.com/?lang=es"' in html
+    data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1))
+    assert data["name"] == "Caicem PM" and [o["price"] for o in data["offers"]] == ["0", "4.99", "9.99"]
+    # The Spanish Home page has its own address for search engines.
+    es = c.get("/?lang=es").get_data(as_text=True)
+    assert 'lang="es"' in es and "Software de gestión de proyectos con IA" in es
+    assert '<link rel="canonical" href="https://pm.example.com/?lang=es">' in es
+    assert 'lang="en"' in c.get("/").get_data(as_text=True)   # ?lang doesn't change the visitor's choice
+
+
+def test_private_pages_stay_out_of_search(client):
+    for path in ["/plans", "/risks", "/projects", "/account/plan"]:
+        assert '<meta name="robots" content="noindex, nofollow">' in client.get(path).get_data(as_text=True)
+
+
+def test_robots_and_sitemap(anon):
+    robots = anon.get("/robots.txt")
+    assert robots.status_code == 200 and "Disallow: /plans" in robots.get_data(as_text=True)
+    assert "Sitemap: http://localhost/sitemap.xml" in robots.get_data(as_text=True)
+    sitemap = anon.get("/sitemap.xml")
+    assert sitemap.mimetype == "application/xml"
+    assert "<loc>http://localhost/?lang=es</loc>" in sitemap.get_data(as_text=True)
+    assert anon.get("/static/favicon.svg").status_code == 200
+
+
+def test_new_button_labels(client):
+    assert "Ask the People Coach" in client.get("/resources").get_data(as_text=True)
+    issues, risks = client.get("/issues").get_data(as_text=True), client.get("/risks").get_data(as_text=True)
+    assert "Issue Management" in issues and "Brainstorm" in issues and "Claude guided" not in issues
+    assert "Risk Management" in risks and "Brainstorm" in risks

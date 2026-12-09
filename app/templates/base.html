@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}Caicem PM{% endblock %}</title>
+  {#- Search engines: only public pages (Home, plan pages) are listed; account pages say noindex. #}
+  <meta name="robots" content="{% block robots %}noindex, nofollow{% endblock %}">
+  {% block seo %}{% endblock %}
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <meta name="theme-color" content="#26202f">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Great+Vibes&family=PT+Serif:wght@400;700&display=swap">

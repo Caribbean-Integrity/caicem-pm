@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 66 66">
+  <!-- Caicem PM mark: three overlapping diamonds, as in the header logo -->
+  <g transform="translate(0 13)">
+    <polygon points="15,0 30,20 15,40 0,20" fill="#3d3748"/>
+    <polygon points="29,0 44,20 29,40 14,20" fill="#e0b307"/>
+    <polygon points="44,0 62,20 44,40 26,20" fill="#3d3748" fill-opacity="0.9"/>
+  </g>
+</svg>

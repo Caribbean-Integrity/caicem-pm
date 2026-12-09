@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 21:29+0000\n"
+"POT-Creation-Date: 2026-12-09 21:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -230,7 +230,7 @@ msgstr ""
 msgid "And %(n)d more in Caicem PM."
 msgstr ""
 
-msgid "Ask Claude"
+msgid "Ask the People Coach"
 msgstr ""
 
 msgid "Ask the people coach"
@@ -290,6 +290,9 @@ msgid "Benefit for every %(one)s"
 msgstr ""
 
 msgid "Benefits arrive over (months)"
+msgstr ""
+
+msgid "Brainstorm"
 msgstr ""
 
 msgid "Budget and earned value"
@@ -361,12 +364,6 @@ msgid "Claude couldn't help with that request. Try rephrasing it."
 msgstr ""
 
 msgid "Claude didn't return any milestones. Try adding more detail."
-msgstr ""
-
-msgid "Claude guided issue resolution"
-msgstr ""
-
-msgid "Claude guided risk management"
 msgstr ""
 
 msgid "Claude is busy right now. Please try again in a minute."
@@ -794,6 +791,9 @@ msgstr ""
 msgid "Invalid start date."
 msgstr ""
 
+msgid "Issue Management"
+msgstr ""
+
 msgid "Issue Register"
 msgstr ""
 
@@ -1062,6 +1062,12 @@ msgstr ""
 msgid "Plan and timeline"
 msgstr ""
 
+msgid ""
+"Plan projects, track risks, issues and stakeholders, and see ROI and "
+"earned value in one place, with AI coaching. Start free. By Caribbean "
+"Integrity Management."
+msgstr ""
+
 msgid "Plan rows"
 msgstr ""
 
@@ -1070,7 +1076,7 @@ msgstr ""
 
 msgid ""
 "Plan your project, see its value, and keep risks, issues and people on "
-"track, Ai powered."
+"track, AI powered."
 msgstr ""
 
 msgid "Planned"
@@ -1149,6 +1155,9 @@ msgid "Probability 1-5"
 msgstr ""
 
 msgid "Problems are meant to be Solved"
+msgstr ""
+
+msgid "Project Management Software with AI"
 msgstr ""
 
 msgid "Project Plans"
@@ -1256,6 +1265,9 @@ msgid "Response / action"
 msgstr ""
 
 msgid "Return on investment"
+msgstr ""
+
+msgid "Risk Management"
 msgstr ""
 
 msgid "Risk Register"

@@ -35,6 +35,7 @@ Work one item at a time. Tick it off when it's done and tested.
 - [x] Spanish (Puerto Rico): EN | ES switch, every page, emails, dates, chart, PDF reports; Claude answers and Stripe checkout in Spanish
 
 ## Phase 4: Go live
+- [ ] Google Search Console: add the site, submit /sitemap.xml (SEO basics are done on the Home page)
 - [ ] Move from SQLite to PostgreSQL
 - [ ] Turn on ProxyFix for the hosting provider, so the wrong-password limit sees each visitor's real internet address
 - [ ] Deploy (e.g. Render, Railway or Fly.io) with your domain

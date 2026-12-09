@@ -1,7 +1,8 @@
 """One route per page. Each page = the blocks from the MVP design."""
 from datetime import date, datetime, timedelta
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import (Blueprint, Response, abort, current_app, flash, redirect, render_template, request,
+                   url_for)
 from flask_babel import gettext as _
 from flask_login import current_user
 
@@ -10,6 +11,7 @@ from .quotes import quote_of_the_month
 from .billing import PLANS, claude_blocked, record_use, requires, stripe_ready
 from .claude_client import ClaudeError, ask_claude, generate_plan
 from .finance import compute_finance
+from .i18n import LANGUAGES
 from .projects import in_project, owner_fields
 from .models import (Baseline, CostLine, Expense, FinanceSettings, OwnerRate, RegisterItem, Stakeholder,
                      WorkItem, db, leaf_items, plan_summary)
@@ -17,7 +19,7 @@ from .models import (Baseline, CostLine, Expense, FinanceSettings, OwnerRate, Re
 bp = Blueprint("main", __name__)
 
 # Pages anyone can see. Everything else needs an account.
-PUBLIC_PAGES = {"main.home", "main.upgrade"}
+PUBLIC_PAGES = {"main.home", "main.upgrade", "main.robots_txt", "main.sitemap_xml"}
 
 
 @bp.before_request
@@ -60,6 +62,34 @@ def _int(value, default=None):
 @bp.route("/")
 def home():
     return render_template("home.html", plans=PLANS, quote=quote_of_the_month())
+
+
+def site_url():
+    """The site's public address (SITE_URL in .env), or the address this request came in on."""
+    return current_app.config.get("SITE_URL") or request.url_root.rstrip("/")
+
+
+@bp.app_context_processor
+def seo_helpers():
+    return {"site_url": site_url}
+
+
+# For search engines: which pages to list, and where the list is.
+@bp.get("/robots.txt")
+def robots_txt():
+    private = ["/plans", "/finance", "/resources", "/issues", "/risks", "/projects", "/account",
+               "/admin", "/billing", "/login", "/signup", "/forgot-password", "/reset-password", "/language"]
+    lines = ["User-agent: *"] + [f"Disallow: {p}" for p in private]
+    lines += ["", f"Sitemap: {site_url()}/sitemap.xml", ""]
+    return Response("\n".join(lines), mimetype="text/plain")
+
+
+@bp.get("/sitemap.xml")
+def sitemap_xml():
+    base = site_url()
+    pages = [("/", "1.0"), ("/upgrade/pro", "0.6"), ("/upgrade/premium", "0.6")]
+    return Response(render_template("sitemap.xml", base=base, pages=pages, languages=LANGUAGES),
+                    mimetype="application/xml")
 
 
 @bp.get("/upgrade")

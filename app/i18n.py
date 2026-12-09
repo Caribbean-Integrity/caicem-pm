@@ -39,7 +39,9 @@ def current_language():
     from flask import has_request_context
     if not has_request_context():
         return DEFAULT
-    chosen = session.get("lang")
+    # ?lang=es shows one page in that language without changing the visitor's choice, so search
+    # engines can find the Spanish Home page at its own address.
+    chosen = request.args.get("lang") if request.args.get("lang") in LANGUAGES else session.get("lang")
     if not chosen and getattr(current_user, "is_authenticated", False):
         chosen = current_user.locale
     if chosen not in LANGUAGES:

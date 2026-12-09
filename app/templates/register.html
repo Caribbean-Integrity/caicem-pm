@@ -55,9 +55,9 @@
   </form>
 </section>
 
-<!-- Block 2: Claude guided resolution -->
+<!-- Block 2: Claude helps work through an issue or risk -->
 <section class="block">
-  <h2>{{ _("Claude guided issue resolution") if is_issue else _("Claude guided risk management") }}{% if not can('claude') %} <span class="pro-tag">PRO</span>{% endif %}</h2>
+  <h2>{{ _("Issue Management") if is_issue else _("Risk Management") }}{% if not can('claude') %} <span class="pro-tag">PRO</span>{% endif %}</h2>
   {% if can('claude') %}
   <form method="post">
     <input type="hidden" name="form" value="ask">
@@ -66,7 +66,7 @@
       {% for i in items %}<option value="{{ i.id }}">#{{ i.id }} {{ i.title }}</option>{% endfor %}
     </select>
     <textarea name="question" rows="3" required placeholder="{{ _('What do you need help with?') }}">{{ question or "" }}</textarea>
-    <button>{{ _("Ask Claude") }}</button>
+    <button>{{ _("Brainstorm") }}</button>
     <span class="uses-left">{{ ngettext("%(num)d question left this month", "%(num)d questions left this month", uses_left('questions')) }}</span>
   </form>
   {% if answer %}<div class="answer">{{ answer }}</div>{% endif %}
@@ -98,7 +98,7 @@ editableSheet(document.querySelector(".register-sheet"), {
     const score = row.querySelector(".score");
     score.textContent = data.score || "—";
     score.className = `score ${scoreClass(data.score)}`;
-    // Keep the "Ask Claude" list in step with renamed rows.
+    // Keep the Brainstorm list in step with renamed rows.
     const option = document.querySelector(`select[name=item_id] option[value="${row.dataset.id}"]`);
     if (option) option.textContent = `#${row.dataset.id} ${data.title}`;
   },

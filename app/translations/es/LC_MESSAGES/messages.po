@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Caicem PM\n"
-"POT-Creation-Date: 2026-12-09 21:29+0000\n"
+"POT-Creation-Date: 2026-12-09 21:43+0000\n"
 "Language: es_PR\n"
 "Language-Team: Español (Puerto Rico)\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -231,8 +231,8 @@ msgstr "Cantidad"
 msgid "And %(n)d more in Caicem PM."
 msgstr "Y %(n)d más en Caicem PM."
 
-msgid "Ask Claude"
-msgstr "Preguntarle a Claude"
+msgid "Ask the People Coach"
+msgstr "Pregúntale al coach de personas"
 
 msgid "Ask the people coach"
 msgstr "Pregúntale al coach de personas"
@@ -292,6 +292,9 @@ msgstr "Beneficio por cada %(one)s"
 
 msgid "Benefits arrive over (months)"
 msgstr "Los beneficios llegan en (meses)"
+
+msgid "Brainstorm"
+msgstr "Lluvia de ideas"
 
 msgid "Budget and earned value"
 msgstr "Presupuesto y valor ganado"
@@ -361,12 +364,6 @@ msgstr "Claude no pudo ayudar con esa solicitud. Intenta decirlo de otra forma."
 
 msgid "Claude didn't return any milestones. Try adding more detail."
 msgstr "Claude no devolvió ningún hito. Intenta añadir más detalles."
-
-msgid "Claude guided issue resolution"
-msgstr "Resolución de problemas guiada por Claude"
-
-msgid "Claude guided risk management"
-msgstr "Gestión de riesgos guiada por Claude"
 
 msgid "Claude is busy right now. Please try again in a minute."
 msgstr "Claude está ocupado ahora mismo. Intenta de nuevo en un minuto."
@@ -809,6 +806,9 @@ msgstr "Fecha no válida"
 msgid "Invalid start date."
 msgstr "Fecha de inicio no válida."
 
+msgid "Issue Management"
+msgstr "Gestión de problemas"
+
 msgid "Issue Register"
 msgstr "Registro de problemas"
 
@@ -1089,13 +1089,20 @@ msgstr "Plan"
 msgid "Plan and timeline"
 msgstr "Plan y cronograma"
 
+msgid ""
+"Plan projects, track risks, issues and stakeholders, and see ROI and earned value in one place, "
+"with AI coaching. Start free. By Caribbean Integrity Management."
+msgstr ""
+"Planifica proyectos, controla riesgos, problemas e interesados, y ve el ROI y el valor ganado en "
+"un solo lugar, con coaching de IA. Empieza gratis. Por Caribbean Integrity Management."
+
 msgid "Plan rows"
 msgstr "Filas del plan"
 
 msgid "Plan summary"
 msgstr "Resumen del plan"
 
-msgid "Plan your project, see its value, and keep risks, issues and people on track, Ai powered."
+msgid "Plan your project, see its value, and keep risks, issues and people on track, AI powered."
 msgstr ""
 "Planifica tu proyecto, ve su valor y mantén al día los riesgos, los problemas y las personas, con"
 " IA."
@@ -1178,6 +1185,9 @@ msgstr "Probabilidad 1-5"
 
 msgid "Problems are meant to be Solved"
 msgstr "Los Problemas existen para Resolverse"
+
+msgid "Project Management Software with AI"
+msgstr "Software de gestión de proyectos con IA"
 
 msgid "Project Plans"
 msgstr "Planes de proyecto"
@@ -1284,6 +1294,9 @@ msgstr "Respuesta / acción"
 
 msgid "Return on investment"
 msgstr "Retorno de la inversión"
+
+msgid "Risk Management"
+msgstr "Gestión de riesgos"
 
 msgid "Risk Register"
 msgstr "Registro de riesgos"

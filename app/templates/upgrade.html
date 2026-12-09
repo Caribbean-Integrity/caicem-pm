@@ -1,5 +1,10 @@
 {% extends "base.html" %}
 {% block title %}{{ plan.name }} · Caicem PM{% endblock %}
+{% block robots %}index, follow{% endblock %}
+{% block seo %}
+  <meta name="description" content="{{ plan.name }}: ${{ plan.price }} {{ plan.period }}. {{ plan.blurb }}">
+  <link rel="canonical" href="{{ site_url() }}{{ url_for('main.upgrade', plan_key=key) }}{{ '' if lang == 'en' else '?lang=' ~ lang }}">
+{% endblock %}
 {% set eyebrow = "Caicem PM · " ~ _("Upgrade") %}{% set page_title = _("Get %(plan)s", plan=plan.name) %}
 {% block content %}
 <section class="block upgrade">

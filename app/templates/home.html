@@ -1,5 +1,41 @@
 {% extends "base.html" %}
-{% block title %}Caicem PM · {{ _("Business with Values") }}{% endblock %}
+{% block title %}Caicem PM · {{ _("Project Management Software with AI") }}{% endblock %}
+{% block robots %}index, follow{% endblock %}
+{% block seo %}
+{%- set page_url = site_url() ~ "/" ~ ("" if lang == "en" else "?lang=" ~ lang) %}
+{%- set description = _("Plan projects, track risks, issues and stakeholders, and see ROI and earned value in one place, with AI coaching. Start free. By Caribbean Integrity Management.") %}
+  <meta name="description" content="{{ description }}">
+  <link rel="canonical" href="{{ page_url }}">
+  {%- for code in languages %}
+  <link rel="alternate" hreflang="{{ code }}" href="{{ site_url() }}/{{ '' if code == 'en' else '?lang=' ~ code }}">
+  {%- endfor %}
+  <link rel="alternate" hreflang="x-default" href="{{ site_url() }}/">
+  <!-- How the page looks when shared on LinkedIn, WhatsApp, Facebook, X... -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Caicem PM">
+  <meta property="og:title" content="Caicem PM · {{ _('Project Management Software with AI') }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:url" content="{{ page_url }}">
+  <meta property="og:locale" content="{{ 'es_PR' if lang == 'es' else 'en_US' }}">
+  <meta name="twitter:card" content="summary">
+  <!-- For Google: what Caicem PM is, who makes it and what it costs. -->
+  <script type="application/ld+json">{{ {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Caicem PM",
+    "url": site_url() ~ "/",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "inLanguage": ["en", "es"],
+    "description": description|string,
+    "offers": [
+      {"@type": "Offer", "name": "Free", "price": plans.free.price, "priceCurrency": "USD"},
+      {"@type": "Offer", "name": "Pro", "price": plans.pro.price, "priceCurrency": "USD"},
+      {"@type": "Offer", "name": "Premium", "price": plans.premium.price, "priceCurrency": "USD"}],
+    "publisher": {"@type": "Organization", "name": "Caribbean Integrity Management Corp",
+                  "url": "https://caicem.com", "email": "support@caicem.com"}
+  }|tojson }}</script>
+{% endblock %}
 
 {% block before_main %}
 <!-- Intro: "Caicem PM" written in gold script over a starfield. Plays once per visit. -->
@@ -34,7 +70,7 @@
   <div class="hero-text">
     <p class="eyebrow">Caribbean Integrity Management</p>
     <h1><span class="script">Caicem PM</span>{{ _("Project management, done with integrity.") }}</h1>
-    <p class="lead">{{ _("Plan your project, see its value, and keep risks, issues and people on track, Ai powered.") }}</p>
+    <p class="lead">{{ _("Plan your project, see its value, and keep risks, issues and people on track, AI powered.") }}</p>
   </div>
 
   <div class="login-card" id="login">
