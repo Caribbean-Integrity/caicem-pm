@@ -4,16 +4,15 @@
 {% block head_actions %}
 <span class="save-state" id="save-state"></span>
 {% include "_baseline_controls.html" %}
-<button type="button" class="secondary locked" title="Printing to PDF is part of Premium" disabled>
-  Print PDF<span class="pro-tag">PREMIUM</span></button>
+{% if can('pdf') %}
+<a class="button secondary" href="{{ url_for('main.plans_report', baseline=current_baseline.id if current_baseline else 'none', print=1) }}" target="_blank" rel="noopener" title="A status report to save as PDF or print">Print PDF</a>
+{% else %}
+<a class="button secondary" href="{{ url_for('main.upgrade', plan_key='premium') }}" title="PDF reports are part of Premium">
+  Print PDF<span class="pro-tag">PREMIUM</span></a>
+{% endif %}
 {% endblock %}
 
-{% macro variance(v) -%}
-{%- if v is none -%}<span class="var none">—</span>
-{%- elif v > 0 -%}<span class="var late">+{{ v }} day{{ 's' if v != 1 }}</span>
-{%- elif v < 0 -%}<span class="var early">−{{ -v }} day{{ 's' if v != -1 }}</span>
-{%- else -%}<span class="var same">On baseline</span>{%- endif -%}
-{%- endmacro %}
+{% from "_macros.html" import variance with context %}
 
 {% macro row(item, depth) %}
 {% set expected = item.expected_percent() %}

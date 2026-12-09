@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Report{% endblock %} · Caicem PM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=PT+Serif:wght@400;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='report.css') }}">
+  <style>
+    /* Printed pages: this line sits in the bottom margin of every page, next to the page number. */
+    @page { @bottom-left { content: "Caicem PM · {{ generated.strftime('%Y-%m-%d %H:%M') }}"; font: 8pt Archivo, sans-serif; color: #6a6474; } }
+  </style>
+</head>
+<body class="report-body">
+  <!-- On screen only: the printed PDF doesn't include this bar. -->
+  <div class="report-toolbar">
+    <a href="{% block back_url %}{% endblock %}">← {% block back_label %}Back{% endblock %}</a>
+    <span class="report-tip">In the print window, choose <strong>Save as PDF</strong> as the printer.</span>
+    <button type="button" onclick="window.print()">Save as PDF</button>
+  </div>
+
+  <article class="paper">
+    <div class="report-head">
+      <div class="report-brand">
+        <svg class="logo-mark" viewBox="0 0 66 40" aria-hidden="true">
+          <polygon class="d1" points="15,0 30,20 15,40 0,20"/>
+          <polygon class="d2" points="29,0 44,20 29,40 14,20"/>
+          <polygon class="d3" points="44,0 62,20 44,40 26,20"/>
+        </svg>
+        <span class="wordmark">Caicem <span class="pm">PM</span></span>
+      </div>
+      <p class="report-eyebrow">{% block eyebrow %}{% endblock %}</p>
+      <h1>{% block heading %}{% endblock %}</h1>
+      <p class="report-meta">
+        Prepared by {{ current_user.display_name }} · {{ generated.strftime("%B") }} {{ generated.day }}, {{ generated.year }}
+        {% if current_baseline %} · Compared with {{ current_baseline.label }} (saved {{ current_baseline.created_at.strftime("%b %d, %Y") }}){% endif %}
+      </p>
+    </div>
+
+    {% block report %}{% endblock %}
+
+    <footer class="report-foot">Caicem PM · Caribbean Integrity Management · Generated {{ generated.strftime("%Y-%m-%d %H:%M") }}</footer>
+  </article>
+
+  {% block scripts %}{% endblock %}
+  {% if request.args.get("print") %}
+  <script>
+    // Opened from the "Print PDF" button: show the print window once fonts and charts are ready.
+    window.addEventListener("load", () => document.fonts.ready.then(() => setTimeout(() => window.print(), 300)));
+  </script>
+  {% endif %}
+</body>
+</html>

@@ -781,3 +781,45 @@ def test_webhook_checkout_completed_links_the_customer(tmp_path, monkeypatch):
     assert c.post("/billing/webhook", data=payload, headers=_signed(payload)).status_code == 200
     u = _user(app)
     assert u["plan"] == "premium" and u["stripe_customer_id"] == "cus_9" and u["stripe_subscription_id"] == "sub_9"
+
+
+# ---- PDF reports --------------------------------------------------------------------
+def test_plan_report(client, monkeypatch):
+    monkeypatch.setattr("app.routes.generate_plan", lambda d: FAKE_PLAN)
+    client.post("/plans/generate", json={"description": "Build a new office intranet for 50 staff.", "start": "2027-01-04"})
+    client.post("/risks", data={"form": "add", "title": "Vendor late", "probability": 4, "impact": 5})
+    client.post("/issues", data={"form": "add", "title": "Closed thing", "status": "Closed"})
+    page = client.get("/plans").get_data(as_text=True)
+    assert "/plans/report?baseline=none&amp;print=1" in page
+    html = client.get("/plans/report").get_data(as_text=True)
+    assert "Project status report" in html and "Prepared by Test PM" in html
+    assert "Draft scope" in html and 'class="tl-bar' in html and "Jan 04" in html
+    assert "Vendor late" in html and "Closed thing" not in html            # closed items are left out
+    assert "window.print()" in client.get("/plans/report?print=1").get_data(as_text=True)
+
+
+def test_plan_report_with_baseline(client, monkeypatch):
+    monkeypatch.setattr("app.routes.generate_plan", lambda d: FAKE_PLAN)
+    client.post("/plans/generate", json={"description": "Build a new office intranet for 50 staff.", "start": "2027-01-04"})
+    client.post("/plans/baseline", data={"reason": "Approved by sponsor"})
+    html = client.get("/plans/report").get_data(as_text=True)
+    assert "Compared with Baseline 0" in html and ">Variance<" in html and "On baseline" in html
+
+
+def test_finance_report(client):
+    client.post("/finance/roi", data={"initial_costs": "1,000", "expected_benefits": "5000"})
+    client.post("/finance/expenses", data={"description": "Invoice 12", "amount": "250", "spent_on": "2027-01-03"})
+    html = client.get("/finance/report").get_data(as_text=True)
+    assert "Finance report" in html and "Return on investment" in html and "Invoice 12" in html
+    assert "/finance/report?baseline=none&amp;print=1" in client.get("/finance").get_data(as_text=True)
+
+
+def test_reports_are_premium(free):
+    r = free.get("/plans/report")
+    assert r.status_code == 302 and r.headers["Location"].endswith("/upgrade/premium")
+    assert free.get("/finance/report").status_code == 302
+    assert 'href="/upgrade/premium" title="PDF reports' in free.get("/plans").get_data(as_text=True)
+
+
+def test_reports_need_login(anon):
+    assert anon.get("/plans/report").status_code == 302 and anon.get("/finance/report").status_code == 302

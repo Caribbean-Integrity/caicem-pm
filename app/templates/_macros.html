@@ -1,0 +1,20 @@
+{# Small display helpers shared by the pages and the PDF reports. #}
+{% macro variance(v) -%}
+{%- if v is none -%}<span class="var none">—</span>
+{%- elif v > 0 -%}<span class="var late">+{{ v }} day{{ 's' if v != 1 }}</span>
+{%- elif v < 0 -%}<span class="var early">−{{ -v }} day{{ 's' if v != -1 }}</span>
+{%- else -%}<span class="var same">On baseline</span>{%- endif -%}
+{%- endmacro %}
+
+{% macro diff_cell(v) -%}
+{%- if v.diff is none -%}<span class="var none">—</span>
+{%- elif not v.diff -%}<span class="var same">No change</span>
+{%- else -%}<span class="var {{ 'early' if v.good else 'late' }}">
+  {%- if v.kind == "money" -%}{{ "+" if v.diff > 0 }}{{ v.diff|money(cur) }}
+  {%- elif v.kind == "pct" -%}{{ "+" if v.diff > 0 }}{{ v.diff|round(1) }} pts
+  {%- else -%}{{ "+" if v.diff > 0 }}{{ v.diff|round(1) }} months{%- endif -%}</span>
+{%- endif -%}
+{%- endmacro %}
+{% macro show(v, kind) -%}
+{%- if v is none -%}—{%- elif kind == "money" -%}{{ v|money(cur) }}{%- elif kind == "pct" -%}{{ v }}%{%- else -%}{{ v }} months{%- endif -%}
+{%- endmacro %}

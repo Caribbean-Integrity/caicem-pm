@@ -110,6 +110,17 @@ Each customer sees their plan and this month's usage by clicking their name at t
 **You and your team** don't need to pay: put your emails in `FREE_PREMIUM_EMAILS` in `.env`,
 separated by commas, and those accounts get Premium.
 
+### PDF reports (Premium)
+
+**Print PDF** on Project Plans and **Print report** on Finance open a report in a new tab and
+show the print window. Choose **Save as PDF** as the printer (on Windows it may be called
+*Microsoft Print to PDF*). The reports use the baseline picked in the "Compare with" box.
+
+* **Project status report:** progress, plan with a timeline bar for every row, baseline
+  variance, open issues and top risks.
+* **Finance report:** ROI, budget, baseline vs now, earned value, burndown chart, cost by owner
+  and expenses.
+
 ### Payments with Stripe
 
 Stripe hosts the payment page, so card numbers never touch Caicem PM. Start in **test mode**:

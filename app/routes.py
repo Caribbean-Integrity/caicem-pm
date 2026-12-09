@@ -1,5 +1,5 @@
 """One route per page. Each page = the blocks from the MVP design."""
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
@@ -79,14 +79,43 @@ def tasks_old_link():
     return redirect(url_for("main.plans"))
 
 
-@bp.get("/plans")
-def plans():
+def _plans_context():
     milestones = mine(WorkItem).filter_by(level="milestone").order_by(WorkItem.id).all()
     baselines, current = _baselines()
-    return render_template("plans.html", milestones=milestones, statuses=STATUSES,
-                           today=date.today().isoformat(), summary=plan_summary(milestones),
-                           baselines=baselines, current_baseline=current, bl=compare(milestones, current),
-                           baseline_page="plans")
+    return dict(milestones=milestones, statuses=STATUSES, today=date.today().isoformat(),
+                summary=plan_summary(milestones), baselines=baselines, current_baseline=current,
+                bl=compare(milestones, current), baseline_page="plans")
+
+
+@bp.get("/plans")
+def plans():
+    return render_template("plans.html", **_plans_context())
+
+
+@bp.get("/plans/report")
+@requires("pdf")
+def plans_report():
+    """Print-ready project status report: plan, timeline, baseline, open issues and top risks."""
+    ctx = _plans_context()
+    items = [i for i in _walk(ctx["milestones"]) if i.start and i.finish]
+    span_start = min((i.start for i in items), default=None)
+    span_end = max((i.finish for i in items), default=None)
+    registers = mine(RegisterItem).all()
+    issues = sorted((i for i in registers if i.kind == "issue" and i.status != "Closed"),
+                    key=lambda i: i.score or 0, reverse=True)
+    risks = sorted((i for i in registers if i.kind == "risk" and i.status != "Closed"),
+                   key=lambda i: i.score or 0, reverse=True)
+    return render_template("reports/plan_report.html", **ctx, span_start=span_start, span_end=span_end,
+                           span_days=((span_end - span_start).days + 1) if items else 0,
+                           issues=issues[:8], risks=risks[:8], more_issues=max(0, len(issues) - 8),
+                           more_risks=max(0, len(risks) - 8), generated=datetime.now(),
+                           today_date=date.today())
+
+
+def _walk(items):
+    for item in items:
+        yield item
+        yield from _walk(item.children)
 
 
 def _baselines():
@@ -247,6 +276,18 @@ def _finance_settings():
 @bp.get("/finance")
 @requires("finance")
 def finance():
+    return render_template("finance.html", **_finance_context())
+
+
+@bp.get("/finance/report")
+@requires("finance")
+@requires("pdf")
+def finance_report():
+    """Print-ready finance report: ROI, budget, earned value, burndown and expenses."""
+    return render_template("reports/finance_report.html", **_finance_context(), generated=datetime.now())
+
+
+def _finance_context():
     leaves = leaf_items(mine(WorkItem).filter_by(level="milestone").all())
     rates = {r.owner: r.daily_rate for r in mine(OwnerRate)}
     settings = mine(FinanceSettings).first()
@@ -257,11 +298,11 @@ def finance():
     baselines, current = _baselines()
     base = baseline_finance(current)
     results = compute_finance(settings, cost_lines, rates, leaves, expenses, baseline=base)
-    return render_template("finance.html", settings=settings, cost_lines=cost_lines, owners=owners,
-                           rates=rates, expenses=expenses, r=results, today=date.today().isoformat(),
-                           cur=(settings.currency if settings else "$"),
-                           baselines=baselines, current_baseline=current, baseline_page="finance",
-                           base=base, variance=finance_variance(base, results) if base else None)
+    return dict(settings=settings, cost_lines=cost_lines, owners=owners,
+                rates=rates, expenses=expenses, r=results, today=date.today().isoformat(),
+                cur=(settings.currency if settings else "$"),
+                baselines=baselines, current_baseline=current, baseline_page="finance",
+                base=base, variance=finance_variance(base, results) if base else None)
 
 
 @bp.post("/finance/roi")

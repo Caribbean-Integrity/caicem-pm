@@ -50,6 +50,7 @@ FEATURES = {
     "claude": (("pro", "premium"), "Claude"),
     "finance": (("premium",), "Finance"),
     "baselines": (("premium",), "Baselines"),
+    "pdf": (("premium",), "PDF reports"),
 }
 LIMIT_WORDS = {"plans": "Generate Plan uses", "questions": "Claude coach questions"}
 # Stripe statuses that still count as paid. past_due = a payment failed and Stripe is retrying.

@@ -3,22 +3,10 @@
 {% set eyebrow = "Caicem PM · Creating Wealth" %}{% set page_title = "Finance" %}
 {% block head_actions %}
 {% include "_baseline_controls.html" %}
-<button type="button" class="secondary locked" title="The finance report PDF is part of Premium" disabled>
-  Print report<span class="pro-tag">PREMIUM</span></button>
+<a class="button secondary" href="{{ url_for('main.finance_report', baseline=current_baseline.id if current_baseline else 'none', print=1) }}" target="_blank" rel="noopener" title="A finance report to save as PDF or print">Print report</a>
 {% endblock %}
 
-{% macro diff_cell(v) -%}
-{%- if v.diff is none -%}<span class="var none">—</span>
-{%- elif not v.diff -%}<span class="var same">No change</span>
-{%- else -%}<span class="var {{ 'early' if v.good else 'late' }}">
-  {%- if v.kind == "money" -%}{{ "+" if v.diff > 0 }}{{ v.diff|money(cur) }}
-  {%- elif v.kind == "pct" -%}{{ "+" if v.diff > 0 }}{{ v.diff|round(1) }} pts
-  {%- else -%}{{ "+" if v.diff > 0 }}{{ v.diff|round(1) }} months{%- endif -%}</span>
-{%- endif -%}
-{%- endmacro %}
-{% macro show(v, kind) -%}
-{%- if v is none -%}—{%- elif kind == "money" -%}{{ v|money(cur) }}{%- elif kind == "pct" -%}{{ v }}%{%- else -%}{{ v }} months{%- endif -%}
-{%- endmacro %}
+{% from "_macros.html" import diff_cell, show with context %}
 
 {% block content %}
 {% if current_baseline and not base %}
