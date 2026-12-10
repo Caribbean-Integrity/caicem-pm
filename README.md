@@ -201,6 +201,19 @@ for the latest state each time you open it.
 **Going live:** switch the dashboard out of test mode, create the two products again and put the
 live keys (`sk_live_...`) and live price IDs in the live site's `.env`.
 
+## Going live (Render, caicempm.com)
+
+The live site runs on [Render](https://render.com) from `render.yaml`: gunicorn as the web server,
+PostgreSQL as the database (`DATABASE_URL`), https only, and a health check at `/healthz`.
+Follow the checklist in [docs/GO_LIVE.md](docs/GO_LIVE.md).
+
+To run the tests against PostgreSQL instead of SQLite (the tests empty that database first, so
+never point this at the live one):
+
+```
+TEST_DATABASE_URL=postgresql+psycopg://user@localhost/caicem_test python -m pytest
+```
+
 ## Languages (English and Spanish)
 
 The site speaks English and Puerto Rico Spanish. Visitors switch with **EN | ES** in the

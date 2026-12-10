@@ -19,7 +19,7 @@ from .models import (Baseline, CostLine, Expense, FinanceSettings, OwnerRate, Re
 bp = Blueprint("main", __name__)
 
 # Pages anyone can see. Everything else needs an account.
-PUBLIC_PAGES = {"main.home", "main.upgrade", "main.robots_txt", "main.sitemap_xml"}
+PUBLIC_PAGES = {"main.home", "main.upgrade", "main.robots_txt", "main.sitemap_xml", "main.healthz"}
 
 
 @bp.before_request
@@ -74,11 +74,18 @@ def seo_helpers():
     return {"site_url": site_url}
 
 
+@bp.get("/healthz")
+def healthz():
+    """Render calls this every few seconds to check the site is up and can reach the database."""
+    db.session.execute(db.text("SELECT 1"))
+    return {"ok": True}
+
+
 # For search engines: which pages to list, and where the list is.
 @bp.get("/robots.txt")
 def robots_txt():
     private = ["/plans", "/finance", "/resources", "/issues", "/risks", "/projects", "/account",
-               "/admin", "/billing", "/login", "/signup", "/forgot-password", "/reset-password", "/language"]
+               "/admin", "/billing", "/healthz", "/login", "/signup", "/forgot-password", "/reset-password", "/language"]
     lines = ["User-agent: *"] + [f"Disallow: {p}" for p in private]
     lines += ["", f"Sitemap: {site_url()}/sitemap.xml", ""]
     return Response("\n".join(lines), mimetype="text/plain")

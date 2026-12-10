@@ -1,0 +1,63 @@
+# Render "Blueprint": tells Render how to run Caicem PM. In Render: New > Blueprint, pick this
+# repository, and Render creates the website and its database from this file.
+# Step-by-step guide: README.md, "Going live on Render".
+services:
+  - type: web
+    name: caicem-pm
+    runtime: python
+    plan: starter              # about $7/month; always on, no sleeping
+    region: virginia           # US East, closest to Puerto Rico
+    branch: main               # every merge to main goes live automatically
+    buildCommand: pip install -r requirements.txt && pybabel compile -d app/translations
+    # gunicorn = the production web server. Long timeout because Generate Plan can take a minute.
+    startCommand: gunicorn "app:create_app()" --workers 2 --threads 4 --timeout 180 --bind 0.0.0.0:$PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: caicem-pm-db
+          property: connectionString
+      - key: FLASK_SECRET_KEY
+        generateValue: true    # Render makes a long random value; you never need to see it
+      - key: SITE_URL
+        value: https://caicempm.com
+      - key: CAICEM_HTTPS
+        value: "1"
+      - key: TRUST_PROXY
+        value: "1"
+      # Secrets: Render asks you to type these in when you create the Blueprint (never in GitHub).
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_PRICE_PRO
+        sync: false
+      - key: STRIPE_PRICE_PREMIUM
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: MAIL_SERVER
+        sync: false
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: FREE_PREMIUM_EMAILS
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false
+
+databases:
+  - name: caicem-pm-db
+    plan: basic-256mb          # about $6/month, with daily backups
+    region: virginia
+    databaseName: caicem
+    user: caicem

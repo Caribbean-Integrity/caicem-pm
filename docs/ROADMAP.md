@@ -36,9 +36,10 @@ Work one item at a time. Tick it off when it's done and tested.
 
 ## Phase 4: Go live
 - [ ] Google Search Console: add the site, submit /sitemap.xml (SEO basics are done on the Home page)
-- [ ] Move from SQLite to PostgreSQL
-- [ ] Turn on ProxyFix for the hosting provider, so the wrong-password limit sees each visitor's real internet address
-- [ ] Deploy (e.g. Render, Railway or Fly.io) with your domain
+- [x] Move from SQLite to PostgreSQL (DATABASE_URL; all tests pass on PostgreSQL)
+- [x] ProxyFix behind Render (TRUST_PROXY=1), so the wrong-password limit sees each visitor's real internet address
+- [x] Render setup in render.yaml (gunicorn, PostgreSQL, https, /healthz); checklist in docs/GO_LIVE.md
+- [ ] Follow docs/GO_LIVE.md: buy caicempm.com, create the Blueprint on Render, connect the domain
 - [ ] Privacy policy and terms of service
 
 ## Later ideas

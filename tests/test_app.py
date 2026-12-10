@@ -9,8 +9,17 @@ from app.models import Expense, FinanceSettings, User, WorkItem
 
 
 def _make_app(tmp_path, **extra):
-    return create_app({"TESTING": True, "WTF_CSRF_ENABLED": False,
-                       "SQLALCHEMY_DATABASE_URI": f"sqlite:///{tmp_path}/test.db", **extra})
+    """A fresh app with an empty database: SQLite by default, or the PostgreSQL database in
+    TEST_DATABASE_URL (to check the live database works: README, "Going live")."""
+    pg = os.environ.get("TEST_DATABASE_URL")
+    app = create_app({"TESTING": True, "WTF_CSRF_ENABLED": False,
+                      "SQLALCHEMY_DATABASE_URI": pg or f"sqlite:///{tmp_path}/test.db", **extra})
+    if pg:
+        from app.models import db
+        with app.app_context():
+            db.drop_all()
+            db.create_all()
+    return app
 
 
 def _signup(client, email="pm@example.com", password="correct horse", name="Test PM", plan="premium"):
@@ -1298,3 +1307,46 @@ def test_new_button_labels(client):
     issues, risks = client.get("/issues").get_data(as_text=True), client.get("/risks").get_data(as_text=True)
     assert "Issue Management" in issues and "Brainstorm" in issues and "Claude guided" not in issues
     assert "Risk Management" in risks and "Brainstorm" in risks
+
+
+# ---- Live site settings -------------------------------------------------------------------
+def test_database_url_from_render(monkeypatch):
+    from app import database_url
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    assert database_url() == "sqlite:///caicem.db"
+    monkeypatch.setenv("DATABASE_URL", "postgres://u:p@host:5432/caicem")
+    assert database_url() == "postgresql+psycopg://u:p@host:5432/caicem"
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@host/caicem")
+    assert database_url() == "postgresql+psycopg://u:p@host/caicem"
+
+
+def test_live_site_refuses_the_dev_secret_key(tmp_path, monkeypatch):
+    monkeypatch.delenv("FLASK_SECRET_KEY", raising=False)
+    monkeypatch.setenv("CAICEM_HTTPS", "1")
+    with pytest.raises(RuntimeError, match="FLASK_SECRET_KEY"):
+        _make_app(tmp_path)
+    monkeypatch.setenv("FLASK_SECRET_KEY", "a-long-random-value-for-tests")
+    assert _make_app(tmp_path).config["SESSION_COOKIE_SECURE"] is True
+
+
+def test_health_check(anon):
+    r = anon.get("/healthz")
+    assert r.status_code == 200 and r.get_json() == {"ok": True}
+
+
+def test_real_visitor_address_behind_render(tmp_path, monkeypatch):
+    """Behind Render's proxy, the wrong-password limit must count each visitor's own address."""
+    from app.auth import _client_ip
+    monkeypatch.setenv("TRUST_PROXY", "1")
+    app = _make_app(tmp_path)
+    seen = {}
+
+    @app.get("/_ip")
+    def _ip():
+        from flask import request
+        seen["ip"], seen["scheme"] = _client_ip(), request.scheme
+        return "ok"
+
+    app.test_client().get("/_ip", headers={"X-Forwarded-For": "203.0.113.7", "X-Forwarded-Proto": "https"},
+                          environ_base={"REMOTE_ADDR": "10.0.0.1"})
+    assert seen == {"ip": "203.0.113.7", "scheme": "https"}

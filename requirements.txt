@@ -9,3 +9,6 @@ flask-wtf>=1.2
 requests>=2.31
 stripe>=17.1
 flask-babel>=4.0
+# Live site (Render): production web server and the PostgreSQL driver.
+gunicorn>=23.0
+psycopg[binary]>=3.2

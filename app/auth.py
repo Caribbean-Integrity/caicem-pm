@@ -104,8 +104,8 @@ def signup():
 
 
 def _client_ip():
-    # When the site goes live behind a hosting proxy, turn on Werkzeug's ProxyFix so this is
-    # the visitor's real address (see docs/ROADMAP.md, Go live).
+    # On the live site TRUST_PROXY=1 turns on ProxyFix (app/__init__.py), so this is the
+    # visitor's real address and not Render's proxy.
     return (request.remote_addr or "unknown")[:64]
 
 

@@ -7,13 +7,30 @@ from flask_wtf.csrf import CSRFProtect
 from .models import db
 
 
+DEV_SECRET = "dev-only-secret"
+
+
+def database_url():
+    """PostgreSQL in production (DATABASE_URL, which Render sets), SQLite file on your computer."""
+    url = os.environ.get("DATABASE_URL", "").strip()
+    if not url:
+        return "sqlite:///caicem.db"
+    # Render and Heroku write postgres://...; SQLAlchemy wants the driver named.
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
 def create_app(test_config=None):
     load_dotenv()
     app = Flask(__name__, instance_relative_config=True)
     app.config.update(
         # Signs the login cookie. Set your own long random value in .env before going live.
-        SECRET_KEY=os.environ.get("FLASK_SECRET_KEY", "dev-only-secret"),
-        SQLALCHEMY_DATABASE_URI="sqlite:///caicem.db",
+        SECRET_KEY=os.environ.get("FLASK_SECRET_KEY", DEV_SECRET),
+        SQLALCHEMY_DATABASE_URI=database_url(),
+        # Check a database connection still works before using it (hosted databases drop idle ones).
+        SQLALCHEMY_ENGINE_OPTIONS={"pool_pre_ping": True},
         GOOGLE_CLIENT_ID=os.environ.get("GOOGLE_CLIENT_ID"),
         GOOGLE_CLIENT_SECRET=os.environ.get("GOOGLE_CLIENT_SECRET"),
         # The site's public address, used in links inside emails, e.g. https://caicem.com
@@ -45,6 +62,14 @@ def create_app(test_config=None):
     )
     if test_config:
         app.config.update(test_config)
+    if app.config["SESSION_COOKIE_SECURE"] and app.config["SECRET_KEY"] == DEV_SECRET:
+        # On the live site (CAICEM_HTTPS=1) a guessable key would let anyone forge a login cookie.
+        raise RuntimeError("Set FLASK_SECRET_KEY to a long random value before running the live site.")
+    if os.environ.get("TRUST_PROXY") == "1":
+        # The host (Render) sits in front of the app. Trust its one proxy for the visitor's real
+        # address and for https, so the wrong-password limit and secure links work.
+        from werkzeug.middleware.proxy_fix import ProxyFix
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     os.makedirs(app.instance_path, exist_ok=True)
     db.init_app(app)
@@ -64,9 +89,28 @@ def create_app(test_config=None):
     app.register_blueprint(bp)
 
     with app.app_context():
+        _set_up_database()
+    return app
+
+
+def _set_up_database():
+    """Create missing tables and columns. The live site starts several copies of the app at once
+    (gunicorn workers), so on PostgreSQL they take turns with a lock instead of all creating the
+    same tables together."""
+    from sqlalchemy import text
+
+    if db.engine.dialect.name != "postgresql":
         db.create_all()
         _add_missing_columns()
-    return app
+        return
+    with db.engine.connect() as conn:
+        conn.execute(text("SELECT pg_advisory_lock(424242)"))  # any fixed number: "Caicem set-up"
+        try:
+            db.create_all()
+            _add_missing_columns()
+        finally:
+            conn.execute(text("SELECT pg_advisory_unlock(424242)"))
+            conn.commit()
 
 
 # Columns added after their table was first created: (table, column, SQL type and default).
@@ -103,7 +147,8 @@ def _add_missing_columns():
         if column not in {c["name"] for c in inspector.get_columns(table)}:
             with db.engine.begin() as conn:
                 conn.execute(text(f'ALTER TABLE "{table}" ADD COLUMN {column} {sql_type}'))
-    _rebuild_owner_rate(inspect(db.engine), text)
+    if db.engine.dialect.name == "sqlite":  # PostgreSQL databases start with the new layout
+        _rebuild_owner_rate(inspect(db.engine), text)
     with db.engine.begin() as conn:  # added columns don't get the index a new table would have
         for table, column, _sql in NEW_COLUMNS:
             if column == "project_id":
