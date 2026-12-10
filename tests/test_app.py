@@ -1379,13 +1379,3 @@ def test_privacy_policy_names_every_company_we_send_data_to(anon):
         assert company in html
     assert "Limited Use" in html   # Google's sign-in review looks for this
 
-
-def test_www_address_forwards_to_main_address(tmp_path):
-    c = _make_app(tmp_path, SITE_URL="https://pm.example.com").test_client()
-    r = c.get("/plans?lang=es", base_url="https://www.pm.example.com")
-    assert r.status_code == 301 and r.headers["Location"] == "https://pm.example.com/plans?lang=es"
-    r = c.get("/", base_url="https://www.pm.example.com")
-    assert r.headers["Location"] == "https://pm.example.com/"
-    # The main address, and Render's own address (health check), are served as usual.
-    assert c.get("/", base_url="https://pm.example.com").status_code == 200
-    assert c.get("/healthz", base_url="https://caicem-pm.onrender.com").status_code == 200

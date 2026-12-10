@@ -65,25 +65,27 @@ caicempm.com.)
 2. Render shows the DNS records to create (an `A` record for `caicempm.com` and a `CNAME` for
    `www`). Add exactly those at your registrar's DNS page from step 1.
 3. Wait until Render shows both as **Verified** with a certificate (minutes to a few hours).
-   Then `https://caicempm.com` is your site, with the padlock.
+   Then `https://www.caicempm.com` is your site, with the padlock. Render forwards
+   `caicempm.com` to `www.caicempm.com`, so www is the site's main address (`SITE_URL`).
    On GoDaddy: a CNAME can't go on the root (`@`), so edit the existing "Parked" `A` record to
    Render's address instead, and edit the existing `www` CNAME rather than adding a second one.
-   The site forwards `www.caicempm.com` to `caicempm.com` by itself (it follows `SITE_URL`).
+   Don't make the site forward www itself: with Render forwarding the other way, visitors
+   would bounce between the two addresses for ever.
 
 ## 6. Google sign-in on the new address
 
 Google Cloud Console → **APIs & Services**:
 1. **Credentials** → your OAuth client → **Authorized redirect URIs** → add
-   `https://caicempm.com/login/google/callback` (keep the `127.0.0.1` one for your computer).
+   `https://www.caicempm.com/login/google/callback` (keep the `127.0.0.1` one for your computer).
 2. **OAuth consent screen** → add `caicempm.com` under **Authorized domains**, put
-   `https://caicempm.com/privacy` as the privacy policy link and `https://caicempm.com/terms`
+   `https://www.caicempm.com/privacy` as the privacy policy link and `https://www.caicempm.com/terms`
    as the terms link, and **Publish app** so anyone can sign in (while it's in "Testing", only
    the test users you listed can).
 
 ## 7. Stripe webhook (still in test mode)
 
 Stripe dashboard (Test mode on) → **Developers → Webhooks → Add endpoint**:
-* URL: `https://caicempm.com/billing/webhook`
+* URL: `https://www.caicempm.com/billing/webhook` (with www: Stripe doesn't follow forwarding)
 * Events: `checkout.session.completed`, `customer.subscription.created`,
   `customer.subscription.updated`, `customer.subscription.deleted`
 

@@ -20,7 +20,7 @@ services:
       - key: FLASK_SECRET_KEY
         generateValue: true    # Render makes a long random value; you never need to see it
       - key: SITE_URL
-        value: https://caicempm.com
+        value: https://www.caicempm.com   # Render forwards caicempm.com here
       - key: CAICEM_HTTPS
         value: "1"
       - key: TRUST_PROXY
