@@ -66,6 +66,9 @@ caicempm.com.)
    `www`). Add exactly those at your registrar's DNS page from step 1.
 3. Wait until Render shows both as **Verified** with a certificate (minutes to a few hours).
    Then `https://caicempm.com` is your site, with the padlock.
+   On GoDaddy: a CNAME can't go on the root (`@`), so edit the existing "Parked" `A` record to
+   Render's address instead, and edit the existing `www` CNAME rather than adding a second one.
+   The site forwards `www.caicempm.com` to `caicempm.com` by itself (it follows `SITE_URL`).
 
 ## 6. Google sign-in on the new address
 

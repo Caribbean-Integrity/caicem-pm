@@ -71,6 +71,7 @@ def create_app(test_config=None):
         from werkzeug.middleware.proxy_fix import ProxyFix
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
+    _redirect_www(app)
     os.makedirs(app.instance_path, exist_ok=True)
     db.init_app(app)
     CSRFProtect(app)  # every form and save must come from our own pages
@@ -91,6 +92,22 @@ def create_app(test_config=None):
     with app.app_context():
         _set_up_database()
     return app
+
+
+def _redirect_www(app):
+    """Send visitors of www.<site> to the address in SITE_URL (e.g. www.caicempm.com to
+    caicempm.com), so there is one address for Google sign-in, login cookies and search engines."""
+    from urllib.parse import urlsplit
+    from flask import redirect, request
+
+    site = urlsplit(app.config.get("SITE_URL") or "")
+    if not site.hostname or site.hostname.startswith("www."):
+        return
+
+    @app.before_request
+    def _to_main_address():
+        if request.host.split(":")[0].lower() == "www." + site.hostname:
+            return redirect(app.config["SITE_URL"] + request.full_path.rstrip("?"), code=301)
 
 
 def _set_up_database():

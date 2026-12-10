@@ -118,7 +118,7 @@ To send real emails with your Google Workspace (caicem.com) mailbox:
 
 Any other email provider works the same way with its own SMTP server details (for port 465
 add `MAIL_USE_SSL=1`). When the site is live, also set `SITE_URL=https://<your domain>` so the
-links in emails point to the live site.
+links in emails point to the live site, and visits to `www.<your domain>` forward to `<your domain>`.
 
 ## Plans and payments
 
