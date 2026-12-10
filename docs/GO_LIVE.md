@@ -72,9 +72,10 @@ caicempm.com.)
 Google Cloud Console → **APIs & Services**:
 1. **Credentials** → your OAuth client → **Authorized redirect URIs** → add
    `https://caicempm.com/login/google/callback` (keep the `127.0.0.1` one for your computer).
-2. **OAuth consent screen** → add `caicempm.com` under **Authorized domains**, add the privacy
-   policy and terms links once those pages exist, and **Publish app** so anyone can sign in
-   (while it's in "Testing", only the test users you listed can).
+2. **OAuth consent screen** → add `caicempm.com` under **Authorized domains**, put
+   `https://caicempm.com/privacy` as the privacy policy link and `https://caicempm.com/terms`
+   as the terms link, and **Publish app** so anyone can sign in (while it's in "Testing", only
+   the test users you listed can).
 
 ## 7. Stripe webhook (still in test mode)
 
@@ -91,8 +92,10 @@ card `4242 4242 4242 4242`, and check the account shows PRO.
 
 ## 8. Before taking real money
 
-* **Privacy policy and terms of service pages** (next step in the roadmap; Stripe and Google
-  both ask for them). Have a lawyer look at them.
+* **Privacy policy and terms:** the pages are at `/privacy` and `/terms`. They are a careful
+  draft, not legal advice: have a lawyer in Puerto Rico review them (the text is in
+  `app/templates/legal/`), and change `LEGAL_UPDATED` in `app/routes.py` whenever it changes.
+  In Stripe → **Settings → Public details**, add both links.
 * In Stripe, finish the account activation (business details, bank account).
 * Switch Stripe out of test mode and create the two products again (live mode has its own
   products). In Render → **Environment**, replace `STRIPE_SECRET_KEY`, `STRIPE_PRICE_PRO`,

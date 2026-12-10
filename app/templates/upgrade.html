@@ -31,6 +31,7 @@
       <button class="wide">{{ _("Continue to secure payment") }}</button>
     </form>
     <p class="help secure">🔒 {{ _("Payments by Stripe · $%(price)s %(period)s, renews automatically", price=plan.price, period=plan.period) }}</p>
+    <p class="help agree">{{ _("By subscribing you agree to the %(terms)s, including automatic monthly renewal until you cancel.", terms=('<a href="%s">%s</a>'|format(url_for('main.terms'), _("Terms of Service")))|safe) }}</p>
     {% else %}
     <p>{{ _("Secure card payment is being set up. You'll be able to subscribe here very soon, and cancel any time.") }}</p>
     <button type="button" class="wide locked" disabled>{{ _("Continue to secure payment") }}</button>

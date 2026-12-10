@@ -19,7 +19,8 @@ from .models import (Baseline, CostLine, Expense, FinanceSettings, OwnerRate, Re
 bp = Blueprint("main", __name__)
 
 # Pages anyone can see. Everything else needs an account.
-PUBLIC_PAGES = {"main.home", "main.upgrade", "main.robots_txt", "main.sitemap_xml", "main.healthz"}
+PUBLIC_PAGES = {"main.home", "main.upgrade", "main.robots_txt", "main.sitemap_xml", "main.healthz",
+                "main.privacy", "main.terms"}
 
 
 @bp.before_request
@@ -74,6 +75,21 @@ def seo_helpers():
     return {"site_url": site_url}
 
 
+# Privacy Policy and Terms of Service. The text is in app/templates/legal/, one file per
+# language. Change LEGAL_UPDATED whenever the text changes.
+LEGAL_UPDATED = date(2026, 12, 10)
+
+
+@bp.get("/privacy")
+def privacy():
+    return render_template("legal.html", doc="privacy", heading=_("Privacy Policy"), updated=LEGAL_UPDATED)
+
+
+@bp.get("/terms")
+def terms():
+    return render_template("legal.html", doc="terms", heading=_("Terms of Service"), updated=LEGAL_UPDATED)
+
+
 @bp.get("/healthz")
 def healthz():
     """Render calls this every few seconds to check the site is up and can reach the database."""
@@ -94,7 +110,8 @@ def robots_txt():
 @bp.get("/sitemap.xml")
 def sitemap_xml():
     base = site_url()
-    pages = [("/", "1.0"), ("/upgrade/pro", "0.6"), ("/upgrade/premium", "0.6")]
+    pages = [("/", "1.0"), ("/upgrade/pro", "0.6"), ("/upgrade/premium", "0.6"),
+             ("/privacy", "0.3"), ("/terms", "0.3")]
     return Response(render_template("sitemap.xml", base=base, pages=pages, languages=LANGUAGES),
                     mimetype="application/xml")
 

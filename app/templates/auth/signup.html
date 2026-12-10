@@ -13,6 +13,7 @@
       <label for="signup-password">{{ _("Password") }}</label>
       <input id="signup-password" type="password" name="password" autocomplete="new-password" required minlength="8">
       <span class="help">{{ _("At least 8 characters.") }}</span>
+      <p class="help agree">{{ _("By creating an account you agree to the %(terms)s and the %(privacy)s.", terms=('<a href="%s">%s</a>'|format(url_for('main.terms'), _("Terms of Service")))|safe, privacy=('<a href="%s">%s</a>'|format(url_for('main.privacy'), _("Privacy Policy")))|safe) }}</p>
       <button class="wide">{{ _("Create account") }}</button>
     </form>
     <p class="login-links">{{ _("Already have an account?") }} <a href="{{ url_for('auth.login', next=request.args.get('next')) }}">{{ _("Log in") }}</a></p>

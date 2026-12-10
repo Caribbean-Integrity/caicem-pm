@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Caicem PM\n"
-"POT-Creation-Date: 2026-12-09 21:43+0000\n"
+"POT-Creation-Date: 2026-12-10 13:14+0000\n"
 "Language: es_PR\n"
 "Language-Team: Español (Puerto Rico)\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -317,8 +317,18 @@ msgstr "Negocios con Valores"
 msgid "By account"
 msgstr "Por cuenta"
 
+#, python-format
+msgid "By creating an account you agree to the %(terms)s and the %(privacy)s."
+msgstr "Al crear una cuenta aceptas los %(terms)s y la %(privacy)s."
+
 msgid "By model:"
 msgstr "Por modelo:"
+
+#, python-format
+msgid "By subscribing you agree to the %(terms)s, including automatic monthly renewal until you cancel."
+msgstr ""
+"Al suscribirte aceptas los %(terms)s, incluida la renovación mensual automática hasta que "
+"canceles."
 
 msgid "Caicem PM home"
 msgstr "Inicio de Caicem PM"
@@ -776,6 +786,9 @@ msgstr ""
 "Si existe una cuenta de Caicem PM para %(email)s, le enviamos un enlace para escoger una "
 "contraseña nueva."
 
+msgid "If this translation and the English version ever differ, the English version applies."
+msgstr "Si esta traducción y la versión en inglés llegaran a diferir, se aplica la versión en inglés."
+
 msgid "If you leave \"Initial incurred costs\" empty, the breakdown total is used."
 msgstr "Si dejas vacío \"Costos iniciales incurridos\", se usa el total del desglose."
 
@@ -837,6 +850,10 @@ msgstr "Mantener satisfecho"
 
 msgid "Language"
 msgstr "Idioma"
+
+#, python-format
+msgid "Last updated: %(date)s"
+msgstr "Última actualización: %(date)s"
 
 msgid "Let Claude draft plans and coach you through people, issues and risks."
 msgstr "Deja que Claude prepare planes y te asesore con personas, problemas y riesgos."
@@ -1177,6 +1194,9 @@ msgstr "Imprimir PDF"
 msgid "Print report"
 msgstr "Imprimir informe"
 
+msgid "Privacy Policy"
+msgstr "Política de privacidad"
+
 msgid "Prob."
 msgstr "Prob."
 
@@ -1449,6 +1469,9 @@ msgstr "Tareas atrasadas"
 
 msgid "Team daily rates"
 msgstr "Tarifas diarias del equipo"
+
+msgid "Terms of Service"
+msgstr "Términos del servicio"
 
 msgid "Thanks! Your payment is being confirmed. This page will show your new plan in a moment."
 msgstr "¡Gracias! Estamos confirmando tu pago. Esta página mostrará tu plan nuevo en un momento."

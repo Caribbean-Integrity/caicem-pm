@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 21:43+0000\n"
+"POT-Creation-Date: 2026-12-10 13:14+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -316,7 +316,17 @@ msgstr ""
 msgid "By account"
 msgstr ""
 
+#, python-format
+msgid "By creating an account you agree to the %(terms)s and the %(privacy)s."
+msgstr ""
+
 msgid "By model:"
+msgstr ""
+
+#, python-format
+msgid ""
+"By subscribing you agree to the %(terms)s, including automatic monthly "
+"renewal until you cancel."
 msgstr ""
 
 msgid "Caicem PM home"
@@ -760,6 +770,11 @@ msgid ""
 msgstr ""
 
 msgid ""
+"If this translation and the English version ever differ, the English "
+"version applies."
+msgstr ""
+
+msgid ""
 "If you leave \"Initial incurred costs\" empty, the breakdown total is "
 "used."
 msgstr ""
@@ -819,6 +834,10 @@ msgid "Keep satisfied"
 msgstr ""
 
 msgid "Language"
+msgstr ""
+
+#, python-format
+msgid "Last updated: %(date)s"
 msgstr ""
 
 msgid "Let Claude draft plans and coach you through people, issues and risks."
@@ -1148,6 +1167,9 @@ msgstr ""
 msgid "Print report"
 msgstr ""
 
+msgid "Privacy Policy"
+msgstr ""
+
 msgid "Prob."
 msgstr ""
 
@@ -1414,6 +1436,9 @@ msgid "Tasks slipped"
 msgstr ""
 
 msgid "Team daily rates"
+msgstr ""
+
+msgid "Terms of Service"
 msgstr ""
 
 msgid ""

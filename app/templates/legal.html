@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} · Caicem PM{% endblock %}
+{% block robots %}index, follow{% endblock %}
+{% block seo %}
+  <meta name="description" content="{{ heading }}: Caicem PM, {{ _('by Caribbean Integrity Management Corp') }}.">
+  <link rel="canonical" href="{{ site_url() }}{{ request.path }}{{ '' if lang == 'en' else '?lang=' ~ lang }}">
+  {%- for code in languages %}
+  <link rel="alternate" hreflang="{{ code }}" href="{{ site_url() }}{{ request.path }}{{ '' if code == 'en' else '?lang=' ~ code }}">
+  {%- endfor %}
+{% endblock %}
+{% set eyebrow = "Caicem PM · Caribbean Integrity Management Corp" %}{% set page_title = heading %}
+{% block content %}
+<article class="block legal">
+  <p class="legal-date">{{ _("Last updated: %(date)s", date=updated|fdate("long")) }}</p>
+  {% include "legal/" ~ doc ~ "_" ~ lang ~ ".html" %}
+  {% if lang != "en" %}
+  <p class="legal-note">{{ _("If this translation and the English version ever differ, the English version applies.") }}</p>
+  {% endif %}
+  <p class="legal-other">
+    {% if doc == "privacy" %}<a href="{{ url_for('main.terms') }}">{{ _("Terms of Service") }}</a>
+    {% else %}<a href="{{ url_for('main.privacy') }}">{{ _("Privacy Policy") }}</a>{% endif %}
+  </p>
+</article>
+{% endblock %}

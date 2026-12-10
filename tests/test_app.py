@@ -1350,3 +1350,31 @@ def test_real_visitor_address_behind_render(tmp_path, monkeypatch):
     app.test_client().get("/_ip", headers={"X-Forwarded-For": "203.0.113.7", "X-Forwarded-Proto": "https"},
                           environ_base={"REMOTE_ADDR": "10.0.0.1"})
     assert seen == {"ip": "203.0.113.7", "scheme": "https"}
+
+
+# ---- Privacy Policy and Terms of Service --------------------------------------------------
+@pytest.mark.parametrize("path,heading", [("/privacy", "Privacy Policy"), ("/terms", "Terms of Service")])
+def test_legal_pages_are_public_in_both_languages(anon, path, heading):
+    r = anon.get(path)
+    html = r.get_data(as_text=True)
+    assert r.status_code == 200 and f"<h1>{heading}</h1>" in html
+    assert "Caribbean Integrity Management Corp" in html and "support@caicem.com" in html
+    assert '<meta name="robots" content="index, follow">' in html
+    es = anon.get(path + "?lang=es").get_data(as_text=True)
+    assert ("Política de privacidad" if path == "/privacy" else "Términos del servicio") in es
+    assert "la versión en inglés" in es
+
+
+def test_legal_links_everywhere(anon, client):
+    home = anon.get("/").get_data(as_text=True)
+    assert 'href="/privacy"' in home and 'href="/terms"' in home          # footer
+    signup = anon.get("/signup").get_data(as_text=True)
+    assert "By creating an account you agree to the" in signup and 'href="/terms"' in signup
+    assert "<loc>http://localhost/privacy</loc>" in anon.get("/sitemap.xml").get_data(as_text=True)
+
+
+def test_privacy_policy_names_every_company_we_send_data_to(anon):
+    html = anon.get("/privacy").get_data(as_text=True)
+    for company in ["Render", "Anthropic", "Stripe", "Google"]:
+        assert company in html
+    assert "Limited Use" in html   # Google's sign-in review looks for this

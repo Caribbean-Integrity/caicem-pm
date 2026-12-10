@@ -404,3 +404,16 @@ main:has(.sheet.with-baseline) { max-width: 1400px; }
 .score.medium { background: #fbefc8; color: #8a6100; }
 .score.low { background: #def3e4; color: #1d6b38; }
 .score.none { color: var(--muted); font-weight: 400; }
+
+/* Privacy Policy and Terms of Service */
+.legal { max-width: 46rem; margin: 0 auto 1rem; padding: 1.75rem 2rem; line-height: 1.6; }
+.legal h2 { font-size: 1.2rem; margin: 1.75rem 0 0.5rem; }
+.legal ul { padding-left: 1.25rem; }
+.legal li { margin-bottom: 0.4rem; }
+.legal a { color: #b8860b; }
+.legal-date { color: var(--muted); font-size: 0.85rem; margin-top: 0; }
+.legal-lead { font-size: 1.02rem; }
+.legal-note, .legal-other { color: var(--muted); font-size: 0.85rem; margin-top: 2rem; }
+.site-footer-legal { margin-top: 0.35rem !important; }
+.help.agree { margin: 0.6rem 0; }
+.help.agree a { color: #b8860b; }
