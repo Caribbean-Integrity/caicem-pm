@@ -11,24 +11,39 @@ python run.py               # open http://127.0.0.1:5000
 python -m pytest            # run the tests
 ```
 
+## Working with Claude
+
+`CLAUDE.md` holds the working rules Claude reads at the start of every new chat (never merge
+without "merge it", keys never in the chat, every text in English and Spanish...). To pick up
+where you left off, open a new chat with this repository and say what you'd like to do next,
+for example "let's continue going live".
+
 ## Folder map
 
 ```
 caicem-pm/
-├── run.py                  start the website
+├── run.py                  start the website on your computer
+├── CLAUDE.md               working rules Claude reads in every new chat
+├── render.yaml             how Render runs the live site (web server + PostgreSQL)
 ├── app/
-│   ├── __init__.py         app setup (database, config)
-│   ├── models.py           database tables (tasks, finance, stakeholders, issues, risks)
-│   ├── routes.py           one function per page
+│   ├── __init__.py         app setup (database, settings, live-site security)
+│   ├── models.py           database tables (accounts, projects, plans, finance, registers...)
+│   ├── routes.py           one function per page, plus SEO, legal pages and /healthz
+│   ├── auth.py             sign up, log in, Google sign-in, forgot password, wrong-password limit
+│   ├── billing.py          plans, monthly Claude limits, Stripe payments
+│   ├── projects.py         more than one project per account
+│   ├── admin.py            owner-only Claude costs page
 │   ├── finance.py          ROI, valuation, cost per owner, burndown and earned value maths
+│   ├── baselines.py        saved copies of the plan and their variances
 │   ├── claude_client.py    every Claude call + the coach prompts for each page
 │   ├── i18n.py             languages: the EN | ES switch and date formats
 │   ├── translations/es/    the Spanish text (messages.po)
-│   ├── templates/          the HTML for each page (one file per page, blocks marked)
-│   └── static/style.css    colours and layout
-├── babel.cfg               tells pybabel where to find text to translate
+│   ├── templates/          the HTML for each page; legal/ holds the Privacy Policy and Terms
+│   └── static/             style.css, sheet.js (save-as-you-type tables), charts, favicon
+├── tools/translations.py   refresh the Spanish file after changing text
+├── babel.cfg               tells the translation tool where to find text
 ├── tests/test_app.py       automatic checks
-└── docs/ROADMAP.md         what's built, what's next
+└── docs/                   ROADMAP.md (what's built, what's next), GO_LIVE.md (live-site checklist)
 ```
 
 ## Pages (MVP blocks)
@@ -230,12 +245,9 @@ please review those.
 `_("New text")`), then refresh the Spanish file:
 
 ```bash
-pybabel extract -F babel.cfg -k _l -k N_ -k tr -k ngettext:1,2 --no-location --sort-output -o app/translations/messages.pot .
+python tools/translations.py
 ```
 
-```bash
-pybabel update -i app/translations/messages.pot -d app/translations --no-location
-```
-
-New lines appear in `messages.po` with an empty `msgstr ""`: fill them in. The test
+It keeps every existing translation, removes lines no longer used, and lists the new lines: they
+appear in `messages.po` with an empty `msgstr ""` for you to fill in. The test
 `test_every_spanish_line_is_translated` fails until every line has its Spanish version.
