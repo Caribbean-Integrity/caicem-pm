@@ -48,8 +48,10 @@ Work one item at a time. Tick it off when it's done and tested.
 ## Phase 5: Android and iPhone
 - [x] Step 1: every page works on a phone (bottom tab bar, Menu button, sideways-scrolling
   spreadsheets with a fixed name column, 44px tap targets, no zoom-in when typing)
-- [ ] Step 2: installable web app (PWA): logo icon, splash screen, full-screen mode, offline page,
-  English and Spanish
+- [x] Step 2: installable web app (PWA): logo icon, splash screen, opens without browser bars,
+  offline page, "Install the app" button (Android) and steps (iPhone), English and Spanish
+- [ ] Try the installed app on a real Android phone and iPhone: Google sign-in, Stripe payment,
+  Print PDF
 - [ ] Step 3: store apps (Google Play, App Store) with Capacitor
 
 ## Later ideas

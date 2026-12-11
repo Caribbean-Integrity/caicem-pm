@@ -81,12 +81,14 @@ def create_app(test_config=None):
     from .billing import init_billing
     from .i18n import init_i18n
     from .routes import bp
+    from .pwa import bp as pwa_bp
     init_i18n(app)
     init_auth(app)
     init_billing(app)
     init_admin(app)
     init_projects(app)
     app.register_blueprint(bp)
+    app.register_blueprint(pwa_bp)  # installable app: manifest, offline page, service worker
 
     with app.app_context():
         _set_up_database()

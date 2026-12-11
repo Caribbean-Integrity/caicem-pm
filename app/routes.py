@@ -101,7 +101,7 @@ def healthz():
 @bp.get("/robots.txt")
 def robots_txt():
     private = ["/plans", "/finance", "/resources", "/issues", "/risks", "/projects", "/account",
-               "/admin", "/billing", "/healthz", "/login", "/signup", "/forgot-password", "/reset-password", "/language"]
+               "/admin", "/billing", "/healthz", "/login", "/signup", "/forgot-password", "/reset-password", "/language", "/offline"]
     lines = ["User-agent: *"] + [f"Disallow: {p}" for p in private]
     lines += ["", f"Sitemap: {site_url()}/sitemap.xml", ""]
     return Response("\n".join(lines), mimetype="text/plain")

@@ -3,14 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <script>document.documentElement.classList.add("js");</script>
+  <script>
+    document.documentElement.classList.add("js");
+    try { localStorage.setItem("caicem-lang", "{{ lang }}"); } catch (e) { /* the offline page shows this language */ }
+  </script>
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}Caicem PM{% endblock %}</title>
   {#- Search engines: only public pages (Home, plan pages) are listed; account pages say noindex. #}
   <meta name="robots" content="{% block robots %}noindex, nofollow{% endblock %}">
   {% block seo %}{% endblock %}
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
-  <meta name="theme-color" content="#26202f">
+  <meta name="theme-color" content="{{ brand_colour }}">
+  {#- Installable app (app/pwa.py): name, icons, splash screens, opens without the browser bars. #}
+  <link rel="manifest" href="{{ url_for('pwa.manifest', lang=lang) }}">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Caicem PM">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='app/apple-touch-icon.png') }}">
+  {% for w, h, r in splash_sizes %}<link rel="apple-touch-startup-image" href="{{ url_for('static', filename=splash_file(w, h, r)) }}" media="(device-width: {{ w }}px) and (device-height: {{ h }}px) and (-webkit-device-pixel-ratio: {{ r }}) and (orientation: portrait)">
+  {% endfor %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Great+Vibes&family=PT+Serif:wght@400;700&display=swap">
@@ -74,6 +86,7 @@
       {% if current_user.is_authenticated %}
       <a class="account-name" href="{{ url_for('billing.account') }}" title="{{ _('%(email)s: your plan and billing', email=current_user.email) }}">{{ current_user.display_name }}{% if my_plan != 'free' %} <span class="plan-chip">{{ my_plan|upper }}</span>{% endif %}</a>
       {% if is_admin %}<a class="admin-link" href="{{ url_for('admin.claude_costs') }}">{{ _("Claude costs") }}</a>{% endif %}
+      <button type="button" class="link install-app" data-install hidden>{{ _("Install the app") }}</button>
       <form method="post" action="{{ url_for('auth.logout') }}"><button class="link">{{ _('Log out') }}</button></form>
       {% else %}
       <a class="login-link" href="{{ url_for('auth.login') }}">{{ _('Log in') }}</a>
@@ -103,8 +116,18 @@
     <p>{{ _("Consulting:") }} <a href="https://caicem.com" target="_blank" rel="noopener">caicem.com</a></p>
     <p>{{ _("Contact Support:") }} <a href="mailto:support@caicem.com">support@caicem.com</a></p>
     <p class="site-footer-legal"><a href="{{ url_for('main.privacy') }}">{{ _("Privacy Policy") }}</a> · <a href="{{ url_for('main.terms') }}">{{ _("Terms of Service") }}</a></p>
+    <p class="install-app" hidden><button type="button" class="link install-footer" data-install>{{ _("Install the app") }}</button></p>
     <p class="site-footer-copy">© 2026</p>
   </footer>
+  <dialog class="dialog" id="install-help" aria-labelledby="install-help-title">
+    <h2 id="install-help-title">{{ _("Install Caicem PM") }}</h2>
+    <ol class="install-steps">
+      <li>{{ _("Tap the <strong>Share</strong> button %(icon)s in Safari's toolbar.", icon='<svg class="share-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M7 10H5v11h14V10h-2"/></svg>'|safe) }}</li>
+      <li>{{ _("Scroll down and choose <strong>Add to Home Screen</strong>.") }}</li>
+      <li>{{ _("Tap <strong>Add</strong>. Caicem PM appears on your home screen and opens like an app.") }}</li>
+    </ol>
+    <div class="dialog-actions"><button type="button" onclick="this.closest('dialog').close()">{{ _("OK") }}</button></div>
+  </dialog>
 <script>
 // Security: every form post and every save from this page carries a secret token, so other
 // websites can't make changes in your account (CSRF protection).
@@ -134,6 +157,29 @@
   toggle.addEventListener("click", () => set(toggle.getAttribute("aria-expanded") !== "true"));
   document.addEventListener("click", e => { if (!e.target.closest(".header-end")) set(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
+})();
+// Installable app: start the service worker (it shows the offline page when there's no
+// internet), and offer "Install the app" where the phone allows it.
+(function () {
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+  }
+  const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (installed) return;
+  const offers = () => document.querySelectorAll(".install-app");
+  const show = on => offers().forEach(el => { el.hidden = !on; });
+  let prompt = null;
+  // Android and computers (Chrome, Edge): the browser's own install window.
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); prompt = e; show(true); });
+  window.addEventListener("appinstalled", () => { prompt = null; show(false); });
+  // iPhone and iPad: no install window, so show the steps instead.
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (ios) show(true);
+  document.addEventListener("click", e => {
+    if (!e.target.closest("[data-install]")) return;
+    if (prompt) { prompt.prompt(); prompt.userChoice.finally(() => { prompt = null; show(ios); }); }
+    else if (ios) document.getElementById("install-help").showModal();
+  });
 })();
 </script>
 </body>

@@ -459,7 +459,7 @@ main:has(.sheet.with-baseline) { max-width: 1400px; }
   .js body.menu-open .account:not(.signed-out) { display: flex; }
   .account .project-switch { padding: 0.5rem 0; }
   .account .project-switch select { width: 100%; max-width: none; min-height: 44px; font-size: 16px; }
-  .account .account-name, .account .admin-link, .account form > button.link {
+  .account .account-name, .account .admin-link, .account form > button.link, .account > .install-app:not([hidden]) {
     display: flex; align-items: center; min-height: 48px; width: 100%; max-width: none; border-top: 1px solid var(--line);
     font-size: 1rem !important; text-align: left; }
   .account.signed-out .signup-link { display: none; }
@@ -518,3 +518,12 @@ main:has(.sheet.with-baseline) { max-width: 1400px; }
   .lang-switch > a::after { content: ""; position: absolute; inset: -12px -6px; }
 }
 .toolbar .save-state:empty { display: none; }
+
+/* ---- Installable app: "Install the app" and the iPhone steps ---- */
+.site-footer .install-footer { color: #b8860b; font-size: 0.85rem; font-weight: 600; }
+.install-steps { padding-left: 1.3rem; line-height: 1.6; margin: 0 0 1rem; }
+.install-steps li { margin-bottom: 0.5rem; }
+.share-icon { width: 1.15em; height: 1.15em; vertical-align: -0.2em; fill: none; stroke: #0a84ff; stroke-width: 2;
+              stroke-linecap: round; stroke-linejoin: round; }
+.account .install-app { color: var(--brand); }
+@media (min-width: 761px) { .account .install-app { display: none; } }

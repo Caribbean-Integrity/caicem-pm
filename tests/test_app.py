@@ -1399,3 +1399,72 @@ def test_phone_header_tab_bar_and_menu(client, anon):
 def test_spreadsheets_keep_the_name_column_on_phones(client):
     assert 'class="sticky-col"' in client.get("/plans").get_data(as_text=True)
     assert 'class="sticky-col"' in client.get("/issues").get_data(as_text=True)
+
+
+# ---- Installable app (PWA) ----------------------------------------------------------------
+def _png_size(path):
+    import struct
+    with open(path, "rb") as f:
+        head = f.read(24)
+    assert head[:8] == b"\x89PNG\r\n\x1a\n"
+    return struct.unpack(">II", head[16:24])
+
+
+def test_app_manifest_in_both_languages(anon):
+    import json
+    r = anon.get("/manifest.webmanifest")
+    assert r.status_code == 200 and r.mimetype == "application/manifest+json"
+    m = json.loads(r.get_data(as_text=True))
+    assert m["name"] == "Caicem PM" and m["display"] == "standalone" and m["start_url"] == "/plans"
+    assert m["lang"] == "en-US" and "integrity" in m["description"]
+    assert m["background_color"] == m["theme_color"] == "#26202f"
+    purposes = {i["purpose"] for i in m["icons"]}
+    assert purposes == {"any", "maskable"} and {"192x192", "512x512"} <= {i["sizes"] for i in m["icons"]}
+    es = json.loads(anon.get("/manifest.webmanifest?lang=es").get_data(as_text=True))
+    assert es["lang"] == "es-PR" and "integridad" in es["description"]
+    assert [s["name"] for s in es["shortcuts"]] == ["Planes de proyecto", "Problemas", "Riesgos"]
+
+
+def test_app_icons_and_iphone_splash_screens_exist(anon):
+    import os
+    from app.pwa import SPLASH_SIZES, splash_file
+    static = os.path.join(os.path.dirname(os.path.dirname(__file__)), "app", "static")
+    for name, size in [("icon-192.png", 192), ("icon-512.png", 512), ("icon-maskable-512.png", 512),
+                       ("apple-touch-icon.png", 180)]:
+        assert _png_size(os.path.join(static, "app", name)) == (size, size)
+    for w, h, r in SPLASH_SIZES:
+        assert _png_size(os.path.join(static, splash_file(w, h, r))) == (w * r, h * r)
+    html = anon.get("/").get_data(as_text=True)
+    assert '<link rel="manifest" href="/manifest.webmanifest?lang=en">' in html
+    assert 'rel="apple-touch-icon" href="/static/app/apple-touch-icon.png"' in html
+    assert html.count('rel="apple-touch-startup-image"') == len(SPLASH_SIZES)
+    assert 'name="apple-mobile-web-app-capable" content="yes"' in html
+
+
+def test_service_worker_only_handles_the_offline_page(anon):
+    r = anon.get("/sw.js")
+    js = r.get_data(as_text=True)
+    assert r.status_code == 200 and r.mimetype == "application/javascript"
+    assert r.headers["Cache-Control"] == "no-cache" and r.headers["Service-Worker-Allowed"] == "/"
+    assert 'const OFFLINE = "/offline";' in js and 'request.mode !== "navigate"' in js
+    assert js.count("cache.add(") == 1          # it stores the offline page and nothing else
+    assert 'navigator.serviceWorker.register("/sw.js")' in anon.get("/").get_data(as_text=True)
+
+
+def test_offline_page_has_both_languages(anon, client):
+    html = anon.get("/offline").get_data(as_text=True)
+    assert "You&#39;re offline" in html and "Estás sin conexión" in html and "Intentar de nuevo" in html
+    assert 'noindex' in html and 'localStorage.getItem("caicem-lang")' in html
+    assert 'lang="es" hidden' in html                        # English shows first for English visitors
+    assert 'lang="en" hidden' in anon.get("/offline?lang=es").get_data(as_text=True)
+    # Pages remember the language on the phone, for the offline page.
+    assert 'localStorage.setItem("caicem-lang", "es")' in client.get("/plans?lang=es").get_data(as_text=True)
+
+
+def test_install_the_app_offer(client):
+    html = client.get("/plans").get_data(as_text=True)
+    assert 'data-install hidden>Install the app</button>' in html         # in the phone menu
+    assert '<p class="install-app" hidden>' in html                       # in the footer
+    assert 'id="install-help"' in html and "Add to Home Screen" in html  # iPhone steps
+    es = client.get("/plans?lang=es").get_data(as_text=True)
+    assert "Instalar la app" in es and "Agregar a pantalla de inicio" in es

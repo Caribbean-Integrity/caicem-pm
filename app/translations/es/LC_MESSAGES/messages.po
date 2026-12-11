@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Caicem PM\n"
-"POT-Creation-Date: 2026-12-11 01:43+0000\n"
+"POT-Creation-Date: 2026-12-11 01:55+0000\n"
 "Language: es_PR\n"
 "Language-Team: Español (Puerto Rico)\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -333,6 +333,13 @@ msgstr ""
 msgid "Caicem PM home"
 msgstr "Inicio de Caicem PM"
 
+msgid ""
+"Caicem PM needs an internet connection to open your projects. Check your Wi-Fi or mobile data, "
+"then try again."
+msgstr ""
+"Caicem PM necesita conexión a internet para abrir tus proyectos. Revisa tu Wi-Fi o tus datos "
+"móviles y vuelve a intentarlo."
+
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -645,6 +652,9 @@ msgstr "Todo lo de Gratis"
 msgid "Everything in Pro, with higher limits:"
 msgstr "Todo lo de Pro, con límites más altos:"
 
+msgid "Everything you saved before the connection dropped is safe."
+msgstr "Todo lo que guardaste antes de perder la conexión está a salvo."
+
 msgid "Expected benefits"
 msgstr "Beneficios esperados"
 
@@ -809,6 +819,12 @@ msgstr "En la ventana de impresión, escoge <strong>Guardar como PDF</strong> co
 
 msgid "Initial incurred costs"
 msgstr "Costos iniciales incurridos"
+
+msgid "Install Caicem PM"
+msgstr "Instala Caicem PM"
+
+msgid "Install the app"
+msgstr "Instalar la app"
 
 msgid "Interest 1-10"
 msgstr "Interés 1-10"
@@ -1028,6 +1044,9 @@ msgstr "Sin comenzar"
 msgid "Now"
 msgstr "Ahora"
 
+msgid "OK"
+msgstr "OK"
+
 msgid "On baseline"
 msgstr "Según la línea base"
 
@@ -1227,6 +1246,9 @@ msgstr "Contexto del proyecto (opcional): tamaño del equipo, fase, rol de la pe
 msgid "Project management, done with integrity."
 msgstr "Gestión de proyectos, hecha con integridad."
 
+msgid "Project management, done with integrity: plans, finance, people, issues and risks."
+msgstr "Gestión de proyectos, hecha con integridad: planes, finanzas, personas, problemas y riesgos."
+
 msgid "Project name"
 msgstr "Nombre del proyecto"
 
@@ -1367,6 +1389,9 @@ msgstr "Variación del cronograma (EV − PV)"
 msgid "Score"
 msgstr "Puntuación"
 
+msgid "Scroll down and choose <strong>Add to Home Screen</strong>."
+msgstr "Baja y escoge <strong>Agregar a pantalla de inicio</strong>."
+
 msgid ""
 "Secure card payment is being set up. You'll be able to subscribe here very soon, and cancel any "
 "time."
@@ -1457,6 +1482,13 @@ msgstr ""
 #, python-format
 msgid "Switch to %(plan)s"
 msgstr "Cambiar a %(plan)s"
+
+msgid "Tap <strong>Add</strong>. Caicem PM appears on your home screen and opens like an app."
+msgstr "Toca <strong>Agregar</strong>. Caicem PM aparece en tu pantalla de inicio y se abre como una app."
+
+#, python-format
+msgid "Tap the <strong>Share</strong> button %(icon)s in Safari's toolbar."
+msgstr "Toca el botón <strong>Compartir</strong> %(icon)s en la barra de Safari."
 
 msgid "Task costs (owner rate × days)"
 msgstr "Costo de tareas (tarifa del responsable × días)"
@@ -1567,6 +1599,9 @@ msgstr "Total registrado"
 msgid "Total value the project returns: new revenue, savings, avoided costs."
 msgstr "Valor total que devuelve el proyecto: ingresos nuevos, ahorros, costos evitados."
 
+msgid "Try again"
+msgstr "Intentar de nuevo"
+
 msgid "Type it again"
 msgstr "Escríbela otra vez"
 
@@ -1660,6 +1695,9 @@ msgstr ""
 
 msgid "You're logged out."
 msgstr "Cerraste la sesión."
+
+msgid "You're offline"
+msgstr "Estás sin conexión"
 
 #, python-format
 msgid ""

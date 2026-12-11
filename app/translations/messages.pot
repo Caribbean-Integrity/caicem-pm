@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 01:43+0000\n"
+"POT-Creation-Date: 2026-12-11 01:55+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -332,6 +332,11 @@ msgstr ""
 msgid "Caicem PM home"
 msgstr ""
 
+msgid ""
+"Caicem PM needs an internet connection to open your projects. Check your "
+"Wi-Fi or mobile data, then try again."
+msgstr ""
+
 msgid "Cancel"
 msgstr ""
 
@@ -637,6 +642,9 @@ msgstr ""
 msgid "Everything in Pro, with higher limits:"
 msgstr ""
 
+msgid "Everything you saved before the connection dropped is safe."
+msgstr ""
+
 msgid "Expected benefits"
 msgstr ""
 
@@ -795,6 +803,12 @@ msgid "In the print window, choose <strong>Save as PDF</strong> as the printer."
 msgstr ""
 
 msgid "Initial incurred costs"
+msgstr ""
+
+msgid "Install Caicem PM"
+msgstr ""
+
+msgid "Install the app"
 msgstr ""
 
 msgid "Interest 1-10"
@@ -1001,6 +1015,9 @@ msgstr ""
 msgid "Now"
 msgstr ""
 
+msgid "OK"
+msgstr ""
+
 msgid "On baseline"
 msgstr ""
 
@@ -1200,6 +1217,11 @@ msgstr ""
 msgid "Project management, done with integrity."
 msgstr ""
 
+msgid ""
+"Project management, done with integrity: plans, finance, people, issues "
+"and risks."
+msgstr ""
+
 msgid "Project name"
 msgstr ""
 
@@ -1341,6 +1363,9 @@ msgstr ""
 msgid "Score"
 msgstr ""
 
+msgid "Scroll down and choose <strong>Add to Home Screen</strong>."
+msgstr ""
+
 msgid ""
 "Secure card payment is being set up. You'll be able to subscribe here "
 "very soon, and cancel any time."
@@ -1424,6 +1449,15 @@ msgstr ""
 
 #, python-format
 msgid "Switch to %(plan)s"
+msgstr ""
+
+msgid ""
+"Tap <strong>Add</strong>. Caicem PM appears on your home screen and opens"
+" like an app."
+msgstr ""
+
+#, python-format
+msgid "Tap the <strong>Share</strong> button %(icon)s in Safari's toolbar."
 msgstr ""
 
 msgid "Task costs (owner rate × days)"
@@ -1535,6 +1569,9 @@ msgstr ""
 msgid "Total value the project returns: new revenue, savings, avoided costs."
 msgstr ""
 
+msgid "Try again"
+msgstr ""
+
 msgid "Type it again"
 msgstr ""
 
@@ -1623,6 +1660,9 @@ msgid ""
 msgstr ""
 
 msgid "You're logged out."
+msgstr ""
+
+msgid "You're offline"
 msgstr ""
 
 #, python-format
