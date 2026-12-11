@@ -35,11 +35,14 @@ Work one item at a time. Tick it off when it's done and tested.
 - [x] Spanish (Puerto Rico): EN | ES switch, every page, emails, dates, chart, PDF reports; Claude answers and Stripe checkout in Spanish
 
 ## Phase 4: Go live
-- [ ] Google Search Console: add the site, submit /sitemap.xml (SEO basics are done on the Home page)
+- [x] Google Search Console: add the site, submit /sitemap.xml (SEO basics are done on the Home page)
 - [x] Move from SQLite to PostgreSQL (DATABASE_URL; all tests pass on PostgreSQL)
 - [x] ProxyFix behind Render (TRUST_PROXY=1), so the wrong-password limit sees each visitor's real internet address
 - [x] Render setup in render.yaml (gunicorn, PostgreSQL, https, /healthz); checklist in docs/GO_LIVE.md
-- [ ] Follow docs/GO_LIVE.md: buy caicempm.com, create the Blueprint on Render, connect the domain
+- [x] Follow docs/GO_LIVE.md: buy caicempm.com, create the Blueprint on Render, connect the domain
+  (live at https://www.caicempm.com; Google sign-in and Stripe test payments work)
+- [ ] Before real money (GO_LIVE step 8): mail for password resets, lawyer review of /privacy and
+  /terms, Stripe live mode, live Anthropic key
 - [x] Privacy policy and terms of service (/privacy, /terms, English and Spanish) — draft: have a lawyer review before taking real payments
 
 ## Later ideas

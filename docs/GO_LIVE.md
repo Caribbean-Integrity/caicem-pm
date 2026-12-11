@@ -118,7 +118,9 @@ card `4242 4242 4242 4242`, and check the account shows PRO.
 
 <https://search.google.com/search-console> → **Add property** → **Domain** → `caicempm.com`.
 Google gives you a `TXT` record to add at your registrar. Once verified, open **Sitemaps** and
-submit `sitemap.xml`. Listing in search results takes days to weeks.
+submit the full address
+`https://www.caicempm.com/sitemap.xml` (a Domain property refuses `sitemap.xml` on its own).
+Listing in search results takes days to weeks.
 
 ## 10. Day-to-day
 
