@@ -90,3 +90,11 @@
 .report-table th.num { text-align: right; }
 .keep { break-inside: avoid; }
 .report-table tfoot { display: table-row-group; }  /* totals once, at the end */
+
+/* Phones: the paper fills the screen, and a table too wide for it scrolls sideways inside the paper. */
+@media screen and (max-width: 760px) {
+  .paper { margin: 0; padding: 1.1rem 0.9rem 2rem; box-shadow: none; overflow-x: auto; }
+  .report-toolbar { gap: 0.4rem 1rem; padding-top: max(0.6rem, env(safe-area-inset-top)); }
+  .report-toolbar .report-tip { order: 3; flex-basis: 100%; font-size: 0.8rem; }
+  .report-toolbar button { margin-left: auto; }
+}

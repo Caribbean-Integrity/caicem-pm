@@ -40,7 +40,7 @@
   <h3>{{ _("Stakeholder list") }}</h3>
   <div class="sheet-wrap">
   <table class="sheet stakeholder-sheet">
-    <thead><tr><th>{{ _("Name") }}</th><th>{{ _("Role") }}</th><th>{{ _("Power 1-10") }}</th><th>{{ _("Interest 1-10") }}</th><th>{{ _("Quadrant") }}</th><th></th></tr></thead>
+    <thead><tr><th class="sticky-col">{{ _("Name") }}</th><th>{{ _("Role") }}</th><th>{{ _("Power 1-10") }}</th><th>{{ _("Interest 1-10") }}</th><th>{{ _("Quadrant") }}</th><th></th></tr></thead>
     <tbody>
     {% for s in stakeholders %}
       <tr data-id="{{ s.id }}">

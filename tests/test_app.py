@@ -1379,3 +1379,23 @@ def test_privacy_policy_names_every_company_we_send_data_to(anon):
         assert company in html
     assert "Limited Use" in html   # Google's sign-in review looks for this
 
+
+
+# ---- Phones -------------------------------------------------------------------------------
+def test_phone_header_tab_bar_and_menu(client, anon):
+    html = client.get("/plans").get_data(as_text=True)
+    assert 'viewport-fit=cover' in html                                  # uses the whole iPhone screen
+    assert 'class="main-nav"' in html and html.count('class="tab-icon"') == 5   # bottom tab bar on phones
+    assert '<span class="tab-short">Plans</span>' in html
+    assert 'class="menu-toggle"' in html and 'id="account-menu"' in html   # Menu button opens the account part
+    assert 'aria-controls="account-menu"' in html
+    es = client.get("/plans?lang=es").get_data(as_text=True)
+    assert "Menú" in es and '<span class="tab-short">Planes</span>' in es
+    # Logged out: no menu, just Log in.
+    out = anon.get("/").get_data(as_text=True)
+    assert 'class="menu-toggle"' not in out and 'class="login-link"' in out
+
+
+def test_spreadsheets_keep_the_name_column_on_phones(client):
+    assert 'class="sticky-col"' in client.get("/plans").get_data(as_text=True)
+    assert 'class="sticky-col"' in client.get("/issues").get_data(as_text=True)

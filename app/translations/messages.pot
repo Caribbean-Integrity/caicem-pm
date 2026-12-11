@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-10 13:14+0000\n"
+"POT-Creation-Date: 2026-12-11 01:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -899,6 +899,9 @@ msgstr ""
 msgid "Measured against %(baseline)s: its budget, planned spend and task costs."
 msgstr ""
 
+msgid "Menu"
+msgstr ""
+
 msgid "Money already spent or committed up front: equipment, licences, permits."
 msgstr ""
 
@@ -1043,6 +1046,9 @@ msgid "PDF reports"
 msgstr ""
 
 msgid "PDF reports are part of Premium"
+msgstr ""
+
+msgid "Pages"
 msgstr ""
 
 msgid "Password"

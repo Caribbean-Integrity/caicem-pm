@@ -106,7 +106,7 @@
   <div class="sheet-wrap">
     <table class="sheet{{ ' with-baseline' if bl }}">
       <thead>
-        <tr><th>{{ _("Name") }}</th><th>{{ _("Start") }}</th><th>{{ _("Finish") }}</th>{% if bl %}<th>{{ _("Baseline") }}</th><th>{{ _("Variance") }}</th>{% endif %}<th>{{ _("Owner") }}</th><th>{{ _("Completion %%") }}</th><th>{{ _("Status") }}</th><th></th></tr>
+        <tr><th class="sticky-col">{{ _("Name") }}</th><th>{{ _("Start") }}</th><th>{{ _("Finish") }}</th>{% if bl %}<th>{{ _("Baseline") }}</th><th>{{ _("Variance") }}</th>{% endif %}<th>{{ _("Owner") }}</th><th>{{ _("Completion %%") }}</th><th>{{ _("Status") }}</th><th></th></tr>
       </thead>
       <tbody>
         {% for m in milestones %}{{ row(m, 0) }}{% else %}

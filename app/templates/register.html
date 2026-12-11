@@ -15,7 +15,7 @@
   </div>
   <div class="sheet-wrap">
   <table class="sheet register-sheet">
-    <thead><tr><th>#</th><th>{{ _("Title") }}</th><th>{{ _("Description") }}</th><th>{{ _("Owner") }}</th>
+    <thead><tr><th class="num-col">#</th><th class="sticky-col">{{ _("Title") }}</th><th>{{ _("Description") }}</th><th>{{ _("Owner") }}</th>
       {% if not is_issue %}<th>{{ _("Prob.") }}</th>{% endif %}<th>{{ _("Impact") }}</th><th>{{ _("Score") }}</th>
       <th>{{ _("Status") }}</th><th>{{ _("Response") }}</th><th></th></tr></thead>
     <tbody>

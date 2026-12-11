@@ -45,6 +45,13 @@ Work one item at a time. Tick it off when it's done and tested.
   /terms, Stripe live mode, live Anthropic key
 - [x] Privacy policy and terms of service (/privacy, /terms, English and Spanish) — draft: have a lawyer review before taking real payments
 
+## Phase 5: Android and iPhone
+- [x] Step 1: every page works on a phone (bottom tab bar, Menu button, sideways-scrolling
+  spreadsheets with a fixed name column, 44px tap targets, no zoom-in when typing)
+- [ ] Step 2: installable web app (PWA): logo icon, splash screen, full-screen mode, offline page,
+  English and Spanish
+- [ ] Step 3: store apps (Google Play, App Store) with Capacitor
+
 ## Later ideas
 - Gantt chart view of the task list
 - Import/export Excel

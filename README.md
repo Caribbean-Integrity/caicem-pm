@@ -57,7 +57,21 @@ caicem-pm/
 | Issues `/issues` | Issue register, editable like a spreadsheet (score colours: red high, amber medium, green low) | Issue Management: Claude helps brainstorm (Brainstorm button) | |
 | Risks `/risks` | Risk register, editable like a spreadsheet; score = probability × impact | Risk Management: Claude helps brainstorm (Brainstorm button) | |
 
-## Accounts
+## Phones and tablets
+
+Every page works on a phone (checked on iPhone and Android screen sizes, in English and Spanish):
+
+* **Tab bar:** on screens narrower than 760px the page links (Plans, Finance, Resources, Issues,
+  Risks) move to a bar at the bottom of the screen, like a phone app.
+* **Menu button:** the project menu, your plan, Claude costs and Log out open from **Menu** at the
+  top right. Logged-out visitors see **Log in** there instead.
+* **Spreadsheets** (plan, issues, risks, stakeholders) scroll sideways inside their box, and the
+  name column stays in place so you always know which row you're editing.
+* **Easy to tap:** on touch screens every button, box and link is at least 44px tall (Apple's and
+  Google's guideline), and text boxes use 16px text so iPhones don't zoom in when you tap one.
+* The phone rules are at the end of `app/static/style.css` ("Phones and tablets"); the PDF reports'
+  phone rules are at the end of `app/static/report.css`.
+
 
 Every page except Home and the plan pages needs an account, and each account only sees its
 own plans, finance, stakeholders, issues, risks and baselines.

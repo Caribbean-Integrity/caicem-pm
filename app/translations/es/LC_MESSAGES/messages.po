@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Caicem PM\n"
-"POT-Creation-Date: 2026-12-10 13:14+0000\n"
+"POT-Creation-Date: 2026-12-11 01:43+0000\n"
 "Language: es_PR\n"
 "Language-Team: Español (Puerto Rico)\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -920,6 +920,9 @@ msgstr ""
 msgid "Measured against %(baseline)s: its budget, planned spend and task costs."
 msgstr "Medido contra la %(baseline)s: su presupuesto, gasto planificado y costos de tareas."
 
+msgid "Menu"
+msgstr "Menú"
+
 msgid "Money already spent or committed up front: equipment, licences, permits."
 msgstr "Dinero ya gastado o comprometido al inicio: equipo, licencias, permisos."
 
@@ -1071,6 +1074,9 @@ msgstr "Informes en PDF"
 
 msgid "PDF reports are part of Premium"
 msgstr "Los informes en PDF son parte de Premium"
+
+msgid "Pages"
+msgstr "Páginas"
 
 msgid "Password"
 msgstr "Contraseña"

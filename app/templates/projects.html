@@ -19,8 +19,8 @@
             <button class="secondary small-btn">{{ _("Rename") }}</button>
           </form>
         </td>
-        <td>{{ rows[p.id] }}</td>
-        <td>{{ p.created_at|fdate("medium") }}</td>
+        <td class="info" data-label="{{ _('Plan rows') }}">{{ rows[p.id] }}</td>
+        <td class="info" data-label="{{ _('Created') }}">{{ p.created_at|fdate("medium") }}</td>
         <td><div class="project-actions">
           {% if p.id == current.id %}
           <span class="chip">{{ _("Open now") }}</span>
