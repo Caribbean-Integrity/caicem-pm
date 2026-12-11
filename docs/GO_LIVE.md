@@ -90,7 +90,13 @@ Stripe dashboard (Test mode on) → **Developers → Webhooks → Add endpoint**
   `customer.subscription.updated`, `customer.subscription.deleted`
 
 Copy its **Signing secret** (`whsec_...`) into Render → **Environment** →
-`STRIPE_WEBHOOK_SECRET`, and save (Render restarts the site by itself).
+`STRIPE_WEBHOOK_SECRET` (add the variable if it isn't listed), and save (Render restarts the
+site by itself).
+
+If **Continue to secure payment** says it couldn't open the page, Render → **Logs** →
+search `Stripe checkout failed`: the last line gives Stripe's reason. Seen so far: a product ID
+(`prod_...`) where the price ID (`price_...`) belongs, and a missing product tax code (README,
+"Payments with Stripe").
 
 Test with a second account that isn't in `FREE_PREMIUM_EMAILS`: **Get Pro**, pay with the test
 card `4242 4242 4242 4242`, and check the account shows PRO.
@@ -103,7 +109,7 @@ card `4242 4242 4242 4242`, and check the account shows PRO.
   In Stripe → **Settings → Public details**, add both links.
 * In Stripe, finish the account activation (business details, bank account).
 * Switch Stripe out of test mode and create the two products again (live mode has its own
-  products). In Render → **Environment**, replace `STRIPE_SECRET_KEY`, `STRIPE_PRICE_PRO`,
+  products, with the same SaaS tax code). In Render → **Environment**, replace `STRIPE_SECRET_KEY`, `STRIPE_PRICE_PRO`,
   `STRIPE_PRICE_PREMIUM` with the live values, and create the webhook from step 7 again in live
   mode for its live `whsec_...`.
 * Make one real $4.99 payment with your own card, check it works, and refund it from Stripe.

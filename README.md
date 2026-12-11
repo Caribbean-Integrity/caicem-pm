@@ -187,7 +187,12 @@ everything works the same, with fake cards and no real money.
    * "Caicem PM Pro", recurring, **$4.99 per month**
    * "Caicem PM Premium", recurring, **$9.99 per month**
 
-   Open each product and copy its **Price ID** (starts with `price_`).
+   Give both the product tax code **Software as a service (SaaS) - business use**
+   (`txcd_10103001`): Stripe's Managed Payments (Stripe collects and pays the sales tax, on by
+   default for new accounts) refuses to open the payment page without it.
+
+   Open each product, click its price, and copy the **Price ID** (starts with `price_`, not the
+   product's `prod_`).
 3. **Developers → API keys**: copy the **Secret key** (starts with `sk_test_`).
 4. **Settings → Billing → Customer portal**: click **Save** (or **Activate**) once. Under
    *Subscriptions*, allow customers to **cancel** and to **switch plans** between Pro and Premium.
