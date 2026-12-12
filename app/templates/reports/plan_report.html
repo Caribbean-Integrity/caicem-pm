@@ -34,8 +34,8 @@
   <div class="kpis">
     <div class="kpi"><span class="label">{{ _("Overall progress") }}</span><span class="value">{{ summary.progress }}%</span>
       <span class="meter"><span style="width: {{ summary.progress }}%"></span></span></div>
-    <div class="kpi"><span class="label"><span class="dot good"></span>{{ _("On track or done") }}</span><span class="value">{{ summary.on_track }}<small> {{ _("of %(total)d", total=summary["items"]) }}</small></span></div>
-    <div class="kpi"><span class="label"><span class="dot warn"></span>{{ _("Slightly behind") }}</span><span class="value">{{ summary.at_risk }}</span></div>
+    <div class="kpi"><span class="label"><span class="dot good"></span>{{ _("On track or Completed") }}</span><span class="value">{{ summary.on_track }}<small> {{ _("of %(total)d", total=summary["items"]) }}</small></span></div>
+    <div class="kpi"><span class="label"><span class="dot warn"></span>{{ _("At Risk") }}</span><span class="value">{{ summary.at_risk }}</span></div>
     <div class="kpi"><span class="label"><span class="dot bad"></span>{{ _("Behind / late") }}</span><span class="value">{{ summary.behind }}</span></div>
     <div class="kpi"><span class="label">{{ _("Planned finish") }}</span><span class="value date">{{ summary.finish|fdate if summary.finish else "—" }}</span>
       {% if bl and bl.summary.baseline_finish %}<span class="note">{{ bl.baseline.label }}: {{ bl.summary.baseline_finish|fdate }} · {{ variance(bl.summary.finish_var) }}</span>{% endif %}</div>
@@ -56,9 +56,9 @@
   </table>
   <p class="legend report-legend">
     <span class="legend-item"><span class="key health-on-track"></span>{{ _("On track") }}</span>
-    <span class="legend-item"><span class="key health-at-risk"></span>{{ _("Slightly behind") }}</span>
+    <span class="legend-item"><span class="key health-at-risk"></span>{{ _("At Risk") }}</span>
     <span class="legend-item"><span class="key health-behind"></span>{{ _("Behind / late") }}</span>
-    <span class="legend-item"><span class="key health-future"></span>{{ _("Not due yet") }}</span>
+    <span class="legend-item"><span class="key health-future"></span>{{ _("In Plans") }}</span>
     <span class="legend-item"><span class="key-today"></span>{{ _("Today") }}</span>
     <span class="legend-item">{{ _("Darker part of a bar = work completed") }}</span>
   </p>

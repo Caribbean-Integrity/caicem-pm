@@ -196,13 +196,18 @@ def save_plan_baseline():
     return redirect(url_for(page, baseline=baseline.id))
 
 
+# The name a new blank row starts with, in the visitor's language.
+NEW_ROW_NAMES = {"milestone": lambda: _("New milestone"), "task": lambda: _("New task"),
+                 "subtask": lambda: _("New subtask")}
+
+
 @bp.post("/plans/add")
 def add_plan_row():
     """Adds a blank row: a milestone, or a child under the row whose + was clicked."""
     parent = _get(WorkItem, request.form.get("parent_id"))
     level = CHILD_LEVEL.get(parent.level if parent else None)
     if level:
-        db.session.add(WorkItem(**owner_fields(), level=level, parent=parent, name=f"New {level}",
+        db.session.add(WorkItem(**owner_fields(), level=level, parent=parent, name=NEW_ROW_NAMES[level](),
                                 percent_complete=0, status="Not started"))
         db.session.commit()
     return redirect(url_for("main.plans"))

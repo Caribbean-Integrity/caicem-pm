@@ -51,8 +51,7 @@
       <button class="link" title="{{ _('Add task under this row') if item.level == 'milestone' else _('Add subtask under this row') }}">＋</button>
     </form>
     {% endif %}
-    <form method="post" action="{{ url_for('main.delete_plan_row', item_id=item.id) }}"
-          onsubmit="return confirm({{ (_('Delete this row and everything under it?') if item.children else _('Delete this row?'))|tojson|forceescape }})">
+    <form method="post" action="{{ url_for('main.delete_plan_row', item_id=item.id) }}">
       <button class="link" title="{{ _('Delete row') }}">✕</button>
     </form></div>
   </td>
@@ -69,11 +68,11 @@
     <div class="meter"><span style="width: {{ summary.progress }}%"></span></div>
   </div>
   <div class="tile">
-    <div class="label"><span class="dot good"></span>{{ _("On track or done") }}</div>
+    <div class="label"><span class="dot good"></span>{{ _("On track or Completed") }}</div>
     <div class="value">{{ summary.on_track }}<small> {{ _("of %(total)d", total=summary["items"]) }}</small></div>
   </div>
   <div class="tile">
-    <div class="label"><span class="dot warn"></span>{{ _("Slightly behind") }}</div>
+    <div class="label"><span class="dot warn"></span>{{ _("At Risk") }}</div>
     <div class="value">{{ summary.at_risk }}</div>
   </div>
   <div class="tile">
@@ -129,10 +128,9 @@
     </div>
     <span class="legend">
       <span class="legend-item"><span class="key health-on-track"></span>{{ _("On track") }}</span>
-      <span class="legend-item"><span class="key health-at-risk"></span>{{ _("Slightly behind") }}</span>
+      <span class="legend-item"><span class="key health-at-risk"></span>{{ _("At Risk") }}</span>
       <span class="legend-item"><span class="key health-behind"></span>{{ _("Behind / late") }}</span>
-      <span class="legend-item"><span class="key health-future"></span>{{ _("Not due yet") }}</span>
-      <span class="legend-item"><span class="key-marker"></span>{{ _("Where it should be today") }}</span>
+      <span class="legend-item"><span class="key health-future"></span>{{ _("In Plans") }}</span>
     </span>
   </div>
   {% if bl and bl.removed %}

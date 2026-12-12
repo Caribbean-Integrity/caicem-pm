@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Caicem PM\n"
-"POT-Creation-Date: 2026-12-12 12:19+0000\n"
+"POT-Creation-Date: 2026-12-12 13:02+0000\n"
 "Language: es_PR\n"
 "Language-Team: Español (Puerto Rico)\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -184,7 +184,7 @@ msgid "Add costs and rates to see ROI"
 msgstr "Añade costos y tarifas para ver el ROI"
 
 msgid "Add milestone"
-msgstr "Añadir hito"
+msgstr "Añadir Logro Mayor"
 
 #, python-format
 msgid "Add owners to tasks in %(link)s to give them daily rates."
@@ -236,6 +236,9 @@ msgstr "Pregúntale al coach de personas"
 
 msgid "Ask the people coach"
 msgstr "Pregúntale al coach de personas"
+
+msgid "At Risk"
+msgstr "En Riesgo"
 
 msgid "At least 8 characters."
 msgstr "Al menos 8 caracteres."
@@ -380,7 +383,7 @@ msgid "Claude couldn't help with that request. Try rephrasing it."
 msgstr "Claude no pudo ayudar con esa solicitud. Intenta decirlo de otra forma."
 
 msgid "Claude didn't return any milestones. Try adding more detail."
-msgstr "Claude no devolvió ningún hito. Intenta añadir más detalles."
+msgstr "Claude no devolvió ningún Logro Mayor. Intenta añadir más detalles."
 
 msgid "Claude is busy right now. Please try again in a minute."
 msgstr "Claude está ocupado ahora mismo. Intenta de nuevo en un minuto."
@@ -575,12 +578,6 @@ msgstr ""
 
 msgid "Delete this risk?"
 msgstr "¿Borrar este riesgo?"
-
-msgid "Delete this row and everything under it?"
-msgstr "¿Borrar esta fila y todo lo que tiene debajo?"
-
-msgid "Delete this row?"
-msgstr "¿Borrar esta fila?"
 
 msgid "Delete this stakeholder?"
 msgstr "¿Borrar este interesado?"
@@ -808,6 +805,9 @@ msgstr "Impacto"
 msgid "Impact 1-5"
 msgstr "Impacto 1-5"
 
+msgid "In Plans"
+msgstr "En Planes"
+
 msgid "In Progress"
 msgstr "En progreso"
 
@@ -980,11 +980,20 @@ msgstr "Nueva"
 msgid "New here?"
 msgstr "¿Eres nuevo?"
 
+msgid "New milestone"
+msgstr "Nuevo Logro Mayor"
+
 msgid "New password"
 msgstr "Contraseña nueva"
 
 msgid "New project"
 msgstr "Proyecto nuevo"
+
+msgid "New subtask"
+msgstr "Nueva Subtarea"
+
+msgid "New task"
+msgstr "Nueva Tarea"
 
 msgid "No Claude answers this month yet."
 msgstr "Aún no hay respuestas de Claude este mes."
@@ -1015,8 +1024,8 @@ msgid ""
 "No plan yet. Click “Generate Plan” to have Claude draft one, or “Add milestone” to start from "
 "scratch."
 msgstr ""
-"Aún no hay plan. Haz clic en “Generar plan” para que Claude prepare uno, o en “Añadir hito” para "
-"empezar desde cero."
+"Aún no hay plan. Haz clic en “Generar plan” para que Claude prepare uno, o en “Añadir Logro "
+"Mayor” para empezar desde cero."
 
 #. Book quote: draft translation, please review.
 msgid "No result is easily maintained if achieved through harm, coercion, or disregard for human agency."
@@ -1029,9 +1038,6 @@ msgstr "Aún no hay riesgos registrados."
 
 msgid "None open."
 msgstr "Ninguno abierto."
-
-msgid "Not due yet"
-msgstr "Aún no vence"
 
 #, python-format
 msgid "Not in %(baseline)s"
@@ -1055,8 +1061,8 @@ msgstr "Según la línea base"
 msgid "On track"
 msgstr "A tiempo"
 
-msgid "On track or done"
-msgstr "A tiempo o terminado"
+msgid "On track or Completed"
+msgstr "A tiempo o Completado"
 
 msgid "Open"
 msgstr "Abierto"
@@ -1077,7 +1083,7 @@ msgid "Organise your projects by hand, at no cost."
 msgstr "Organiza tus proyectos, sin costo."
 
 msgid "Overall progress"
-msgstr "Avance general"
+msgstr "Progreso General"
 
 msgid "Owner"
 msgstr "Responsable"
@@ -1161,7 +1167,7 @@ msgid "Planned cost"
 msgstr "Costo planificado"
 
 msgid "Planned finish"
-msgstr "Fin planificado"
+msgstr "Planificado a Completar"
 
 msgid "Planned per day (average)"
 msgstr "Planificado por día (promedio)"
@@ -1443,9 +1449,6 @@ msgstr ""
 msgid "Skip intro"
 msgstr "Saltar intro"
 
-msgid "Slightly behind"
-msgstr "Un poco atrasado"
-
 msgid "Something went wrong. Please try again."
 msgstr "Algo salió mal. Intenta de nuevo."
 
@@ -1670,9 +1673,6 @@ msgstr ""
 "rápido de lo planificado. El ◆ muestra el valor del trabajo que falta. Si está "
 "<strong>encima</strong> de la línea dorada, te queda menos dinero que trabajo."
 
-msgid "Where it should be today"
-msgstr "Donde debería estar hoy"
-
 msgid "Work left (value)"
 msgstr "Trabajo restante (valor)"
 
@@ -1820,7 +1820,7 @@ msgid "logged expenses ÷ days so far"
 msgstr "gastos registrados ÷ días hasta ahora"
 
 msgid "milestone"
-msgstr "hito"
+msgstr "Logro Mayor"
 
 msgid "months"
 msgstr "meses"

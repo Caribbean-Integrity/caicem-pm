@@ -52,7 +52,7 @@ CACHE_READ = 0.05    # cache reads cost 1/20 of the input price ($0.20 on Opus 5
 # Added to the instructions so Claude answers in the language the customer uses the site in.
 LANGUAGE_NOTE = {
     "es": "Write your whole answer in Spanish as spoken in Puerto Rico, using standard project "
-          "management terms in Spanish (e.g. hito, tarea, línea base, valor ganado).",
+          "management terms in Spanish (e.g. 'logro mayor' for a milestone, tarea, línea base, valor ganado).",
 }
 PLAN_LANGUAGE_NOTE = {
     "es": "Write every name and every owner role in Spanish as used in Puerto Rico "

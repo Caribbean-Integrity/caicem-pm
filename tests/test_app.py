@@ -1468,3 +1468,25 @@ def test_install_the_app_offer(client):
     assert 'id="install-help"' in html and "Add to Home Screen" in html  # iPhone steps
     es = client.get("/plans?lang=es").get_data(as_text=True)
     assert "Instalar la app" in es and "Agregar a pantalla de inicio" in es
+
+
+def test_new_plan_rows_are_named_in_the_visitors_language(client):
+    client.post("/plans/add")
+    client.get("/language/es")
+    client.post("/plans/add")
+    client.post("/plans/add", data={"parent_id": "2"})
+    client.post("/plans/add", data={"parent_id": "3"})
+    html = client.get("/plans").get_data(as_text=True)
+    assert 'value="New milestone"' in html
+    assert 'value="Nuevo Logro Mayor"' in html and 'value="Nueva Tarea"' in html
+    assert 'value="Nueva Subtarea"' in html
+    assert "Progreso General" in html and "En Riesgo" in html and "En Planes" in html
+
+
+def test_plan_rows_delete_without_asking(client):
+    client.post("/plans/add")
+    html = client.get("/plans").get_data(as_text=True)
+    assert "confirm(" not in html and "Where it should be today" not in html
+    assert "At Risk" in html and "In Plans" in html and "On track or Completed" in html
+    assert client.post("/plans/1/delete").status_code == 302
+    assert 'data-id="' not in client.get("/plans").get_data(as_text=True)

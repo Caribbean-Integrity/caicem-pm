@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-12 12:19+0000\n"
+"POT-Creation-Date: 2026-12-12 13:02+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -234,6 +234,9 @@ msgid "Ask the People Coach"
 msgstr ""
 
 msgid "Ask the people coach"
+msgstr ""
+
+msgid "At Risk"
 msgstr ""
 
 msgid "At least 8 characters."
@@ -567,12 +570,6 @@ msgstr ""
 msgid "Delete this risk?"
 msgstr ""
 
-msgid "Delete this row and everything under it?"
-msgstr ""
-
-msgid "Delete this row?"
-msgstr ""
-
 msgid "Delete this stakeholder?"
 msgstr ""
 
@@ -793,6 +790,9 @@ msgstr ""
 msgid "Impact 1-5"
 msgstr ""
 
+msgid "In Plans"
+msgstr ""
+
 msgid "In Progress"
 msgstr ""
 
@@ -952,10 +952,19 @@ msgstr ""
 msgid "New here?"
 msgstr ""
 
+msgid "New milestone"
+msgstr ""
+
 msgid "New password"
 msgstr ""
 
 msgid "New project"
+msgstr ""
+
+msgid "New subtask"
+msgstr ""
+
+msgid "New task"
 msgstr ""
 
 msgid "No Claude answers this month yet."
@@ -999,9 +1008,6 @@ msgstr ""
 msgid "None open."
 msgstr ""
 
-msgid "Not due yet"
-msgstr ""
-
 #, python-format
 msgid "Not in %(baseline)s"
 msgstr ""
@@ -1024,7 +1030,7 @@ msgstr ""
 msgid "On track"
 msgstr ""
 
-msgid "On track or done"
+msgid "On track or Completed"
 msgstr ""
 
 msgid "Open"
@@ -1413,9 +1419,6 @@ msgstr ""
 msgid "Skip intro"
 msgstr ""
 
-msgid "Slightly behind"
-msgstr ""
-
 msgid "Something went wrong. Please try again."
 msgstr ""
 
@@ -1634,9 +1637,6 @@ msgid ""
 "going out faster than planned. The ◆ shows the value of work still to do."
 " If it sits <strong>above</strong> the gold line, you have less money "
 "left than work left."
-msgstr ""
-
-msgid "Where it should be today"
 msgstr ""
 
 msgid "Work left (value)"

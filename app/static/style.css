@@ -149,6 +149,7 @@ button.secondary, a.button.secondary { color: #26202f; border-color: #26202f; }
 .block table:not(.sheet) th { font-family: var(--font-head); font-weight: 700; color: var(--brand);
                               border-bottom: 2px solid #e0b307; }
 select { background: var(--card); }
+.sheet-footer .legend { margin-left: auto; justify-content: flex-end; }
 .legend-item { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
 .legend-item .key, .legend-item .key-marker { margin-right: 0; }
 
