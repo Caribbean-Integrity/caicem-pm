@@ -968,7 +968,7 @@ def test_footer_shows_contact_on_every_page(anon):
         html = anon.get(path).get_data(as_text=True)
         assert 'href="mailto:support@caicem.com"' in html and 'href="https://caicem.com"' in html, path
     anon.get("/language/es")
-    assert "Contacto de soporte:" in anon.get("/").get_data(as_text=True)
+    assert "Contacto:" in anon.get("/").get_data(as_text=True)
 
 
 # ---- Wrong-password limit ----
@@ -1421,7 +1421,7 @@ def test_app_manifest_in_both_languages(anon):
     purposes = {i["purpose"] for i in m["icons"]}
     assert purposes == {"any", "maskable"} and {"192x192", "512x512"} <= {i["sizes"] for i in m["icons"]}
     es = json.loads(anon.get("/manifest.webmanifest?lang=es").get_data(as_text=True))
-    assert es["lang"] == "es-PR" and "integridad" in es["description"]
+    assert es["lang"] == "es-PR" and "Integridad" in es["description"]
     assert [s["name"] for s in es["shortcuts"]] == ["Planes de proyecto", "Problemas", "Riesgos"]
 
 

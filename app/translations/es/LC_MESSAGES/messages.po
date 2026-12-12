@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Caicem PM\n"
-"POT-Creation-Date: 2026-12-11 01:55+0000\n"
+"POT-Creation-Date: 2026-12-12 12:19+0000\n"
 "Language: es_PR\n"
 "Language-Team: Español (Puerto Rico)\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -362,10 +362,10 @@ msgid "Claude coach questions"
 msgstr "preguntas al coach Claude"
 
 msgid "Claude coaches: 200 questions a month"
-msgstr "Claude te asesora: 200 preguntas al mes"
+msgstr "Asesoramiento: 200 preguntas al mes"
 
 msgid "Claude coaches: 300 questions a month"
-msgstr "Claude te asesora: 300 preguntas al mes"
+msgstr "Asesoramiento: 300 preguntas al mes"
 
 msgid "Claude coaching is part of the Pro and Premium plans."
 msgstr "La asesoría de Claude es parte de los planes Pro y Premium."
@@ -456,7 +456,7 @@ msgid "Consulting:"
 msgstr "Consultoría:"
 
 msgid "Contact Support:"
-msgstr "Contacto de soporte:"
+msgstr "Contacto:"
 
 msgid "Continue to secure payment"
 msgstr "Continuar al pago seguro"
@@ -872,7 +872,9 @@ msgid "Last updated: %(date)s"
 msgstr "Última actualización: %(date)s"
 
 msgid "Let Claude draft plans and coach you through people, issues and risks."
-msgstr "Deja que Claude prepare planes y te asesore con personas, problemas y riesgos."
+msgstr ""
+"Maneja tus proyectos con ayuda específica de IA. Asistencia en planes y asuntos con personas, "
+"problemas y riesgos."
 
 msgid "Log a risk"
 msgstr "Registrar un riesgo"
@@ -1072,7 +1074,7 @@ msgid "Open project"
 msgstr "Abrir proyecto"
 
 msgid "Organise your projects by hand, at no cost."
-msgstr "Organiza tus proyectos a mano, sin costo."
+msgstr "Organiza tus proyectos, sin costo."
 
 msgid "Overall progress"
 msgstr "Avance general"
@@ -1146,8 +1148,8 @@ msgstr "Resumen del plan"
 
 msgid "Plan your project, see its value, and keep risks, issues and people on track, AI powered."
 msgstr ""
-"Planifica tu proyecto, ve su valor y mantén al día los riesgos, los problemas y las personas, con"
-" IA."
+"Planifica tu proyecto, maneja las finanzas, mantén al día los riesgos, los problemas y las "
+"personas, empoderado con IA."
 
 msgid "Planned"
 msgstr "Planificado"
@@ -1244,10 +1246,10 @@ msgid "Project context (optional): team size, phase, the person's role..."
 msgstr "Contexto del proyecto (opcional): tamaño del equipo, fase, rol de la persona..."
 
 msgid "Project management, done with integrity."
-msgstr "Gestión de proyectos, hecha con integridad."
+msgstr "Gerencia de Proyectos, con Integridad."
 
 msgid "Project management, done with integrity: plans, finance, people, issues and risks."
-msgstr "Gestión de proyectos, hecha con integridad: planes, finanzas, personas, problemas y riesgos."
+msgstr "Gerencia de Proyectos, con Integridad: planes, finanzas, personas, problemas y riesgos."
 
 msgid "Project name"
 msgstr "Nombre del proyecto"
@@ -1406,7 +1408,7 @@ msgid "See your plan and usage"
 msgstr "Ver tu plan y tu uso"
 
 msgid "See your project's value, keep every dollar in check and track the baseline."
-msgstr "Ve el valor de tu proyecto, controla cada dólar y sigue la línea base."
+msgstr "Ve el valor de tu proyecto, controla cada dólar y establece bases de tiempo y finanzas."
 
 msgid "Send again"
 msgstr "Enviar de nuevo"
@@ -1515,7 +1517,7 @@ msgid "Thanks! Your payment is being confirmed. This page will show your new pla
 msgstr "¡Gracias! Estamos confirmando tu pago. Esta página mostrará tu plan nuevo en un momento."
 
 msgid "The Caicem PM methodology"
-msgstr "La metodología Caicem PM"
+msgstr "Metodología Caicem PM"
 
 msgid "The burndown appears once your plan has dated tasks and the budget is above zero."
 msgstr "La gráfica aparece cuando tu plan tiene tareas con fechas y el presupuesto es mayor que cero."
