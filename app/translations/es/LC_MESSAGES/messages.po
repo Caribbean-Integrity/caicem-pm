@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Caicem PM\n"
-"POT-Creation-Date: 2026-12-12 17:13+0000\n"
+"POT-Creation-Date: 2026-12-12 17:46+0000\n"
 "Language: es_PR\n"
 "Language-Team: Español (Puerto Rico)\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -82,12 +82,6 @@ msgid "%(num)d of %(limit)d project used"
 msgid_plural "%(num)d of %(limit)d projects used"
 msgstr[0] "%(num)d de %(limit)d proyecto en uso"
 msgstr[1] "%(num)d de %(limit)d proyectos en uso"
-
-#, python-format
-msgid "%(num)d question left this month"
-msgid_plural "%(num)d questions left this month"
-msgstr[0] "Te queda %(num)d pregunta este mes"
-msgstr[1] "Te quedan %(num)d preguntas este mes"
 
 #, python-format
 msgid "%(num)s generated plan left this month."
@@ -175,7 +169,7 @@ msgid "Add"
 msgstr "Añadir"
 
 msgid "Add a stakeholder"
-msgstr "Agregar un interesado"
+msgstr "Agregar Recurso"
 
 msgid "Add cost line"
 msgstr "Añadir línea de costo"
@@ -194,7 +188,7 @@ msgid "Add some rows to your plan before saving a baseline."
 msgstr "Añade algunas filas a tu plan antes de guardar una línea base."
 
 msgid "Add stakeholder"
-msgstr "Añadir interesado"
+msgstr "Añadir Recurso"
 
 msgid "Add start and finish dates"
 msgstr "Añade fechas de inicio y fin"
@@ -916,7 +910,7 @@ msgstr ""
 "plan y descarga facturas."
 
 msgid "Manage closely"
-msgstr "Gestionar de cerca"
+msgstr "Manejar de cerca"
 
 msgid "Manage projects…"
 msgstr "Administrar proyectos…"
@@ -1251,10 +1245,10 @@ msgstr "Planes de proyecto con barras de avance en vivo"
 msgid "Project context (optional): team size, phase, the person's role..."
 msgstr "Contexto del proyecto (opcional): tamaño del equipo, fase, rol de la persona..."
 
-msgid "Project management, done with integrity."
+msgid "Project management, with Integrity."
 msgstr "Gerencia de Proyectos, con Integridad."
 
-msgid "Project management, done with integrity: plans, finance, people, issues and risks."
+msgid "Project management, with Integrity: plans, finance, people, issues and risks."
 msgstr "Gerencia de Proyectos, con Integridad: planes, finanzas, personas, problemas y riesgos."
 
 msgid "Project name"
@@ -1340,7 +1334,7 @@ msgid "Resources"
 msgstr "Recursos"
 
 msgid "Resources & Stakeholders"
-msgstr "Recursos e interesados"
+msgstr "Recursos & Grupos de Interés"
 
 msgid "Response"
 msgstr "Respuesta"
@@ -1588,9 +1582,6 @@ msgstr ""
 
 msgid "Top risks"
 msgstr "Riesgos principales"
-
-msgid "Top row = high power. Right column = high interest."
-msgstr "Fila de arriba = mucho poder. Columna derecha = mucho interés."
 
 msgid "Total budget (BAC)"
 msgstr "Presupuesto total (BAC)"
@@ -1885,6 +1876,9 @@ msgstr "el trabajo va atrasado respecto al plan"
 
 msgid "you@company.com"
 msgstr "tu@empresa.com"
+
+msgid "↑ high power. → high interest."
+msgstr "↑ alto poder. → mucho interés."
 
 #, python-format
 msgid "−%(num)d day"

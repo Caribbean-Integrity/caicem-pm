@@ -59,7 +59,7 @@ def manifest():
         "id": "/",
         "name": "Caicem PM",
         "short_name": "Caicem PM",
-        "description": _("Project management, done with integrity: plans, finance, people, issues and risks."),
+        "description": _("Project management, with Integrity: plans, finance, people, issues and risks."),
         "lang": LANGUAGES[lang][1].replace("_", "-"),
         "dir": "ltr",
         "start_url": url_for("main.plans"),

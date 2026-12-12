@@ -67,7 +67,6 @@
     </select>
     <textarea name="question" rows="3" required placeholder="{{ _('What do you need help with?') }}">{{ question or "" }}</textarea>
     <button>{{ _("Brainstorm") }}</button>
-    <span class="uses-left">{{ ngettext("%(num)d question left this month", "%(num)d questions left this month", uses_left('questions')) }}</span>
   </form>
   {% if answer %}<div class="answer">{{ answer }}</div>{% endif %}
   {% else %}

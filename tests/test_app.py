@@ -678,9 +678,8 @@ def test_pro_monthly_limits(free, monkeypatch):
     r = free.post("/plans/generate", json=body)
     assert r.status_code == 402 and "all 10 Generate Plan uses" in r.get_json()["error"].replace("&#39;", "'")
     assert "Premium gives you 30" in r.get_json()["error"]
-    assert "200 questions left" in free.get("/resources").get_data(as_text=True)
+    assert "questions left" not in free.get("/resources").get_data(as_text=True)  # no counter shown
     assert "Talk to them early." in free.post("/resources", data={"form": "ask", "question": "Hi?"}).get_data(as_text=True)
-    assert "199 questions left" in free.get("/resources").get_data(as_text=True)
     assert free.get("/finance").status_code == 302                  # Finance stays Premium
     html = free.get("/account/plan").get_data(as_text=True)
     assert "10 of 10" in html and "1 of 200" in html
@@ -694,7 +693,7 @@ def test_failed_claude_calls_are_not_counted(free, monkeypatch):
         raise ClaudeError("Claude is busy right now.")
     monkeypatch.setattr("app.routes.ask_claude", boom)
     assert "Claude is busy" in free.post("/issues", data={"form": "ask", "question": "?"}).get_data(as_text=True)
-    assert "200 questions left" in free.get("/issues").get_data(as_text=True)
+    assert "0 of 200" in free.get("/account/plan").get_data(as_text=True)
 
 
 def test_free_premium_emails(tmp_path):
@@ -1416,7 +1415,7 @@ def test_app_manifest_in_both_languages(anon):
     assert r.status_code == 200 and r.mimetype == "application/manifest+json"
     m = json.loads(r.get_data(as_text=True))
     assert m["name"] == "Caicem PM" and m["display"] == "standalone" and m["start_url"] == "/plans"
-    assert m["lang"] == "en-US" and "integrity" in m["description"]
+    assert m["lang"] == "en-US" and "Integrity" in m["description"]
     assert m["background_color"] == m["theme_color"] == "#26202f"
     purposes = {i["purpose"] for i in m["icons"]}
     assert purposes == {"any", "maskable"} and {"192x192", "512x512"} <= {i["sizes"] for i in m["icons"]}
@@ -1515,3 +1514,13 @@ def test_finance_efficiency_scale_shows_with_numbers(client):
     assert "spent earns" in html and "work is" in html
     assert "over budget &lt; 1 &gt; under budget" in html
     assert "behind schedule &lt; 1 &gt; ahead of schedule" in html
+
+
+def test_resources_wording_and_no_question_counter(client):
+    html = client.get("/resources").get_data(as_text=True)
+    assert "↑ high power. → high interest." in html and "questions left" not in html
+    assert "questions left" not in client.get("/issues").get_data(as_text=True)
+    client.get("/language/es")
+    html = client.get("/resources").get_data(as_text=True)
+    assert "↑ alto poder. → mucho interés." in html and "Añadir Recurso" in html
+    assert "Manejar de cerca" in html and "preguntas este mes" not in html

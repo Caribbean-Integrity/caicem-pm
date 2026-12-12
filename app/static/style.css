@@ -340,7 +340,6 @@ main:has(.sheet.with-baseline) { max-width: 1400px; }
   color: #26202f; padding: 0.1rem 0.4rem; border-radius: 3px; vertical-align: 2px; }
 .locked-note { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; color: var(--muted); margin: 0; }
 .locked-note .button.small { margin-top: 0; }
-.uses-left { font-size: 0.85rem; color: var(--muted); margin-left: 0.6rem; }
 .upgrade-pay .secure { margin-top: 0.6rem; }
 .account-plan { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2.5rem; }
 .account-plan h2 { margin-top: 0; }
@@ -487,7 +486,6 @@ main:has(.sheet.with-baseline) { max-width: 1400px; }
   .inline-form > label:has(input[type=number]), .inline-form > label:has(input[type=date]) { flex: 1 1 40%; }
   .inline-form label input, .inline-form label select { width: 100%; }
   .block form > select { width: 100%; margin-bottom: 0.5rem; }
-  .uses-left { display: block; margin: 0.5rem 0 0; }
   .account .account-name { gap: 0.5rem; }
 
   /* Projects: each project is a card (name, then its details and buttons) instead of a wide table row. */

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-12 17:13+0000\n"
+"POT-Creation-Date: 2026-12-12 17:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -83,12 +83,6 @@ msgstr[1] ""
 #, python-format
 msgid "%(num)d of %(limit)d project used"
 msgid_plural "%(num)d of %(limit)d projects used"
-msgstr[0] ""
-msgstr[1] ""
-
-#, python-format
-msgid "%(num)d question left this month"
-msgid_plural "%(num)d questions left this month"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -1220,12 +1214,12 @@ msgstr ""
 msgid "Project context (optional): team size, phase, the person's role..."
 msgstr ""
 
-msgid "Project management, done with integrity."
+msgid "Project management, with Integrity."
 msgstr ""
 
 msgid ""
-"Project management, done with integrity: plans, finance, people, issues "
-"and risks."
+"Project management, with Integrity: plans, finance, people, issues and "
+"risks."
 msgstr ""
 
 msgid "Project name"
@@ -1557,9 +1551,6 @@ msgstr ""
 msgid "Top risks"
 msgstr ""
 
-msgid "Top row = high power. Right column = high interest."
-msgstr ""
-
 msgid "Total budget (BAC)"
 msgstr ""
 
@@ -1843,6 +1834,9 @@ msgid "work is behind plan"
 msgstr ""
 
 msgid "you@company.com"
+msgstr ""
+
+msgid "↑ high power. → high interest."
 msgstr ""
 
 #, python-format

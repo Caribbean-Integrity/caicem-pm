@@ -11,7 +11,6 @@
     <textarea name="context" rows="2" placeholder="{{ _("Project context (optional): team size, phase, the person's role...") }}"></textarea>
     <textarea name="question" rows="3" placeholder="{{ _('e.g. My lead engineer keeps missing stand-ups and dismisses feedback. How do I handle it?') }}" required>{{ question or "" }}</textarea>
     <button>{{ _("Ask the People Coach") }}</button>
-    <span class="uses-left">{{ ngettext("%(num)d question left this month", "%(num)d questions left this month", uses_left('questions')) }}</span>
   </form>
   {% if answer %}<div class="answer">{{ answer }}</div>{% endif %}
   {% else %}
@@ -34,7 +33,7 @@
     </div>
     {% endfor %}
   </div>
-  <p class="hint">{{ _("Top row = high power. Right column = high interest.") }}</p>
+  <p class="hint">{{ _("↑ high power. → high interest.") }}</p>
 
   {% if stakeholders %}
   <h3>{{ _("Stakeholder list") }}</h3>
