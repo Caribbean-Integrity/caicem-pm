@@ -1490,3 +1490,14 @@ def test_plan_rows_delete_without_asking(client):
     assert "At Risk" in html and "In Plans" in html and "On track or Completed" in html
     assert client.post("/plans/1/delete").status_code == 302
     assert 'data-id="' not in client.get("/plans").get_data(as_text=True)
+
+
+def test_finance_efficiency_scale_shows_before_numbers(client):
+    html = client.get("/finance").get_data(as_text=True)
+    assert "over budget &lt; 1 &gt; under budget" in html
+    assert "behind schedule &lt; 1 &gt; ahead of schedule" in html
+    client.get("/language/es")
+    html = client.get("/finance").get_data(as_text=True)
+    assert "sobre el presupuesto &lt; 1 &gt; debajo de presupuesto" in html
+    assert "atrasado en el itinerario &lt; 1 &gt; adelantado en el itinerario" in html
+    assert "Eficiencia del itinerario (SPI)" in html and "3 · Datos del ritmo de gastos" in html

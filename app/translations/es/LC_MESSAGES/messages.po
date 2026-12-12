@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Caicem PM\n"
-"POT-Creation-Date: 2026-12-12 13:02+0000\n"
+"POT-Creation-Date: 2026-12-12 17:03+0000\n"
 "Language: es_PR\n"
 "Language-Team: Español (Puerto Rico)\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -125,10 +125,10 @@ msgid "2 · ROI calculations"
 msgstr "2 · Cálculos del ROI"
 
 msgid "3 · Project progress inputs"
-msgstr "3 · Datos del avance del proyecto"
+msgstr "3 · Datos del ritmo de gastos"
 
 msgid "4 · Project progress calculations"
-msgstr "4 · Cálculos del avance del proyecto"
+msgstr "4 · Cálculos del ritmo de gastos"
 
 msgid "A finance report to save as PDF or print"
 msgstr "Un informe financiero para guardar como PDF o imprimir"
@@ -188,7 +188,7 @@ msgstr "Añadir Logro Mayor"
 
 #, python-format
 msgid "Add owners to tasks in %(link)s to give them daily rates."
-msgstr "Asigna responsables a las tareas en %(link)s para darles tarifas diarias."
+msgstr "Asigna responsables a las tareas en %(link)s para darles un costo diario."
 
 msgid "Add some rows to your plan before saving a baseline."
 msgstr "Añade algunas filas a tu plan antes de guardar una línea base."
@@ -797,7 +797,7 @@ msgid "If this translation and the English version ever differ, the English vers
 msgstr "Si esta traducción y la versión en inglés llegaran a diferir, se aplica la versión en inglés."
 
 msgid "If you leave \"Initial incurred costs\" empty, the breakdown total is used."
-msgstr "Si dejas vacío \"Costos iniciales incurridos\", se usa el total del desglose."
+msgstr "Si dejas vacío \"Costos iniciales\", se usa el total del desglose."
 
 msgid "Impact"
 msgstr "Impacto"
@@ -818,7 +818,7 @@ msgid "In the print window, choose <strong>Save as PDF</strong> as the printer."
 msgstr "En la ventana de impresión, escoge <strong>Guardar como PDF</strong> como impresora."
 
 msgid "Initial incurred costs"
-msgstr "Costos iniciales incurridos"
+msgstr "Costos iniciales"
 
 msgid "Install Caicem PM"
 msgstr "Instala Caicem PM"
@@ -1009,7 +1009,7 @@ msgstr "Aún no hay tareas con costo. Añade tareas con fechas y responsables en
 
 #, python-format
 msgid "No daily rate yet for: %(owners)s."
-msgstr "Aún no hay tarifa diaria para: %(owners)s."
+msgstr "Aún no hay costo diario para: %(owners)s."
 
 msgid "No expenses logged yet."
 msgstr "Aún no hay gastos registrados."
@@ -1093,7 +1093,7 @@ msgstr "Solo para el dueño"
 
 msgid "Owners come from your Project Plan. Each task costs its owner's daily rate × the task's days."
 msgstr ""
-"Los responsables vienen de tu Plan de proyecto. Cada tarea cuesta la tarifa diaria de su "
+"Los responsables vienen de tu Plan de proyecto. Cada tarea cuesta el costo diario de su "
 "responsable × los días de la tarea."
 
 msgid "PDF reports"
@@ -1389,10 +1389,10 @@ msgid "Saving…"
 msgstr "Guardando…"
 
 msgid "Schedule efficiency (SPI)"
-msgstr "Eficiencia del cronograma (SPI)"
+msgstr "Eficiencia del itinerario (SPI)"
 
 msgid "Schedule variance (EV − PV)"
-msgstr "Variación del cronograma (EV − PV)"
+msgstr "Variación del itinerario (EV − PV)"
 
 msgid "Score"
 msgstr "Puntuación"
@@ -1511,7 +1511,7 @@ msgid "Tasks slipped"
 msgstr "Tareas atrasadas"
 
 msgid "Team daily rates"
-msgstr "Tarifas diarias del equipo"
+msgstr "Costo diario del equipo"
 
 msgid "Terms of Service"
 msgstr "Términos del servicio"
@@ -1555,8 +1555,8 @@ msgid ""
 "This freezes today's plan dates, budget, owner daily rates and expected benefits. From then on, "
 "Project Plans and Finance show how far things have moved from the baseline."
 msgstr ""
-"Esto congela las fechas del plan, el presupuesto, las tarifas diarias y los beneficios esperados "
-"de hoy. Desde entonces, Planes de proyecto y Finanzas muestran cuánto ha cambiado todo desde la "
+"Esto congela las fechas del plan, el presupuesto, el costo diario y los beneficios esperados de "
+"hoy. Desde entonces, Planes de proyecto y Finanzas muestran cuánto ha cambiado todo desde la "
 "línea base."
 
 msgid "This link doesn't work"
@@ -1763,9 +1763,15 @@ msgstr "añade una tasa de descuento"
 msgid "after the project finishes"
 msgstr "después de que termine el proyecto"
 
+msgid "ahead of schedule"
+msgstr "adelantado en el itinerario"
+
 #, python-format
 msgid "at %(rate)s%% per year"
 msgstr "al %(rate)s%% anual"
+
+msgid "behind schedule"
+msgstr "atrasado en el itinerario"
 
 msgid "benefit-cost ratio"
 msgstr "relación beneficio-costo"
@@ -1813,9 +1819,6 @@ msgstr "para siempre"
 msgid "free"
 msgstr "gratis"
 
-msgid "log expenses to see this"
-msgstr "registra gastos para ver esto"
-
 msgid "logged expenses ÷ days so far"
 msgstr "gastos registrados ÷ días hasta ahora"
 
@@ -1846,6 +1849,9 @@ msgstr "de %(total)d"
 msgid "or"
 msgstr "o"
 
+msgid "over budget"
+msgstr "sobre el presupuesto"
+
 msgid "owners working today"
 msgstr "responsables trabajando hoy"
 
@@ -1864,6 +1870,9 @@ msgstr "tarea"
 
 msgid "task costs ÷ project days"
 msgstr "costo de tareas ÷ días del proyecto"
+
+msgid "under budget"
+msgstr "debajo de presupuesto"
 
 msgid "work completed ÷ days so far"
 msgstr "trabajo completado ÷ días hasta ahora"

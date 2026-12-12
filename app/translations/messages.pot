@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-12 13:02+0000\n"
+"POT-Creation-Date: 2026-12-12 17:03+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1723,8 +1723,14 @@ msgstr ""
 msgid "after the project finishes"
 msgstr ""
 
+msgid "ahead of schedule"
+msgstr ""
+
 #, python-format
 msgid "at %(rate)s%% per year"
+msgstr ""
+
+msgid "behind schedule"
 msgstr ""
 
 msgid "benefit-cost ratio"
@@ -1772,9 +1778,6 @@ msgstr ""
 msgid "free"
 msgstr ""
 
-msgid "log expenses to see this"
-msgstr ""
-
 msgid "logged expenses ÷ days so far"
 msgstr ""
 
@@ -1805,6 +1808,9 @@ msgstr ""
 msgid "or"
 msgstr ""
 
+msgid "over budget"
+msgstr ""
+
 msgid "owners working today"
 msgstr ""
 
@@ -1822,6 +1828,9 @@ msgid "task"
 msgstr ""
 
 msgid "task costs ÷ project days"
+msgstr ""
+
+msgid "under budget"
 msgstr ""
 
 msgid "work completed ÷ days so far"
