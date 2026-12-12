@@ -212,10 +212,12 @@
       <div class="sub">{{ _("%(amount)s of work earned", amount=e.ev|money(cur)) }}</div></div>
     <div class="tile"><div class="label"><span class="dot {{ 'good' if e.cpi and e.cpi >= 1 else ('warn' if e.cpi and e.cpi >= 0.9 else 'bad') }}"></span>{{ _("Cost efficiency (CPI)") }}</div>
       <div class="value">{{ e.cpi if e.cpi is not none else "—" }}</div>
-      <div class="sub">{{ _("each %(one)s spent earns %(amount)s", one=cur ~ "1", amount=e.cpi|money(cur, 2)) if e.cpi is not none else _("over budget") ~ " < 1 > " ~ _("under budget") }}</div></div>
+      {% if e.cpi is not none %}<div class="sub">{{ _("each %(one)s spent earns %(amount)s", one=cur ~ "1", amount=e.cpi|money(cur, 2)) }}</div>{% endif %}
+      <div class="sub scale">{{ _("over budget") ~ " < 1 > " ~ _("under budget") }}</div></div>
     <div class="tile"><div class="label"><span class="dot {{ 'good' if e.spi and e.spi >= 1 else ('warn' if e.spi and e.spi >= 0.9 else 'bad') }}"></span>{{ _("Schedule efficiency (SPI)") }}</div>
       <div class="value">{{ e.spi if e.spi is not none else "—" }}</div>
-      <div class="sub">{{ (_("work is ahead of plan") if e.spi >= 1 else _("work is behind plan")) if e.spi is not none else _("behind schedule") ~ " < 1 > " ~ _("ahead of schedule") }}</div></div>
+      {% if e.spi is not none %}<div class="sub">{{ _("work is ahead of plan") if e.spi >= 1 else _("work is behind plan") }}</div>{% endif %}
+      <div class="sub scale">{{ _("behind schedule") ~ " < 1 > " ~ _("ahead of schedule") }}</div></div>
     <div class="tile"><div class="label">{{ _("Forecast final cost (EAC)") }}</div><div class="value">{{ e.eac|money(cur) }}</div>
       <div class="sub {{ 'neg' if e.vac is not none and e.vac < 0 }}">{{ (_("%(amount)s over budget", amount=(e.vac|abs)|money(cur)) if e.vac < 0 else _("%(amount)s under budget", amount=(e.vac|abs)|money(cur))) if e.vac is not none else "—" }}</div></div>
   </div>

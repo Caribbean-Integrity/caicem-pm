@@ -1,5 +1,5 @@
 import os
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
@@ -1498,6 +1498,20 @@ def test_finance_efficiency_scale_shows_before_numbers(client):
     assert "behind schedule &lt; 1 &gt; ahead of schedule" in html
     client.get("/language/es")
     html = client.get("/finance").get_data(as_text=True)
-    assert "sobre el presupuesto &lt; 1 &gt; debajo de presupuesto" in html
+    assert "sobre el presupuesto &lt; 1 &gt; debajo del presupuesto" in html
     assert "atrasado en el itinerario &lt; 1 &gt; adelantado en el itinerario" in html
     assert "Eficiencia del itinerario (SPI)" in html and "3 · Datos del ritmo de gastos" in html
+
+
+def test_finance_efficiency_scale_shows_with_numbers(client):
+    client.post("/plans/add")
+    for field, value in [("owner", "Ana"), ("start", (date.today() - timedelta(days=10)).isoformat()),
+                         ("finish", (date.today() + timedelta(days=10)).isoformat()), ("percent_complete", 50)]:
+        client.patch("/plans/1", json={"field": field, "value": value})
+    client.post("/finance/roi", data={"rate_owner": "Ana", "rate_value": "100"})
+    client.post("/finance/expenses", data={"description": "Invoice", "amount": "500",
+                                           "spent_on": date.today().isoformat()})
+    html = client.get("/finance").get_data(as_text=True)
+    assert "spent earns" in html and "work is" in html
+    assert "over budget &lt; 1 &gt; under budget" in html
+    assert "behind schedule &lt; 1 &gt; ahead of schedule" in html
