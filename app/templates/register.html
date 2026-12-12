@@ -66,7 +66,7 @@
       {% for i in items %}<option value="{{ i.id }}">#{{ i.id }} {{ i.title }}</option>{% endfor %}
     </select>
     <textarea name="question" rows="3" required placeholder="{{ _('What do you need help with?') }}">{{ question or "" }}</textarea>
-    <button>{{ _("Brainstorm") }}</button>
+    <button>{{ _("Analyze") }}</button>
   </form>
   {% if answer %}<div class="answer">{{ answer }}</div>{% endif %}
   {% else %}
@@ -97,7 +97,7 @@ editableSheet(document.querySelector(".register-sheet"), {
     const score = row.querySelector(".score");
     score.textContent = data.score || "—";
     score.className = `score ${scoreClass(data.score)}`;
-    // Keep the Brainstorm list in step with renamed rows.
+    // Keep the Analyze list in step with renamed rows.
     const option = document.querySelector(`select[name=item_id] option[value="${row.dataset.id}"]`);
     if (option) option.textContent = `#${row.dataset.id} ${data.title}`;
   },

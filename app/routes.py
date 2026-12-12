@@ -77,7 +77,7 @@ def seo_helpers():
 
 # Privacy Policy and Terms of Service. The text is in app/templates/legal/, one file per
 # language. Change LEGAL_UPDATED whenever the text changes.
-LEGAL_UPDATED = date(2026, 12, 10)
+LEGAL_UPDATED = date(2026, 12, 12)
 
 
 @bp.get("/privacy")

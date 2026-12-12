@@ -1304,8 +1304,8 @@ def test_robots_and_sitemap(anon):
 def test_new_button_labels(client):
     assert "Ask the People Coach" in client.get("/resources").get_data(as_text=True)
     issues, risks = client.get("/issues").get_data(as_text=True), client.get("/risks").get_data(as_text=True)
-    assert "Issue Management" in issues and "Brainstorm" in issues and "Claude guided" not in issues
-    assert "Risk Management" in risks and "Brainstorm" in risks
+    assert "Issue Management" in issues and "Analyze" in issues and "Claude guided" not in issues
+    assert "Risk Management" in risks and "Analyze" in risks
 
 
 # ---- Live site settings -------------------------------------------------------------------
@@ -1527,3 +1527,14 @@ def test_resources_wording_and_no_question_counter(client):
     assert "↑ alto poder. → mucho interés." in html and "Añadir Recurso" in html
     assert "Manejar de cerca" in html and "preguntas este mes" not in html
     assert "Lista de Recursos" in html and "Matriz de interesados" in html
+
+
+def test_issues_and_risks_wording(client):
+    for path in ["/issues", "/risks"]:
+        assert ">Analyze</button>" in client.get(path).get_data(as_text=True)
+    client.get("/language/es")
+    issues = client.get("/issues").get_data(as_text=True)
+    risks = client.get("/risks").get_data(as_text=True)
+    assert "Manejo de Problemas" in issues and ">Analizar</button>" in issues
+    assert "Manejo de Riesgos" in risks and "con el Manejo de Riesgos" in risks
+    assert "Lluvia de ideas" not in issues + risks and "Gestión" not in issues + risks

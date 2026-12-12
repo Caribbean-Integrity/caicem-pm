@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-12 18:48+0000\n"
+"POT-Creation-Date: 2026-12-12 19:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -214,6 +214,9 @@ msgstr ""
 msgid "Amount"
 msgstr ""
 
+msgid "Analyze"
+msgstr ""
+
 #, python-format
 msgid "And %(n)d more in Caicem PM."
 msgstr ""
@@ -281,9 +284,6 @@ msgid "Benefit for every %(one)s"
 msgstr ""
 
 msgid "Benefits arrive over (months)"
-msgstr ""
-
-msgid "Brainstorm"
 msgstr ""
 
 msgid "Budget and earned value"

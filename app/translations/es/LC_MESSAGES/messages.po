@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Caicem PM\n"
-"POT-Creation-Date: 2026-12-12 18:48+0000\n"
+"POT-Creation-Date: 2026-12-12 19:01+0000\n"
 "Language: es_PR\n"
 "Language-Team: Español (Puerto Rico)\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -215,6 +215,9 @@ msgstr "¿Ya tienes una?"
 msgid "Amount"
 msgstr "Cantidad"
 
+msgid "Analyze"
+msgstr "Analizar"
+
 #, python-format
 msgid "And %(n)d more in Caicem PM."
 msgstr "Y %(n)d más en Caicem PM."
@@ -283,9 +286,6 @@ msgstr "Beneficio por cada %(one)s"
 
 msgid "Benefits arrive over (months)"
 msgstr "Los beneficios llegan en (meses)"
-
-msgid "Brainstorm"
-msgstr "Lluvia de ideas"
 
 msgid "Budget and earned value"
 msgstr "Presupuesto y valor ganado"
@@ -824,7 +824,7 @@ msgid "Invalid start date."
 msgstr "Fecha de inicio no válida."
 
 msgid "Issue Management"
-msgstr "Gestión de problemas"
+msgstr "Manejo de Problemas"
 
 msgid "Issue Register"
 msgstr "Registro de problemas"
@@ -1340,7 +1340,7 @@ msgid "Return on investment"
 msgstr "Retorno de la inversión"
 
 msgid "Risk Management"
-msgstr "Gestión de riesgos"
+msgstr "Manejo de Riesgos"
 
 msgid "Risk Register"
 msgstr "Registro de riesgos"
@@ -1614,7 +1614,7 @@ msgid "Used for payback and valuation."
 msgstr "Se usa para la recuperación y la valoración."
 
 msgid "Validate fears and pessimism with Risk Management"
-msgstr "Valida los miedos y el pesimismo con la Gestión de Riesgos"
+msgstr "Valida los miedos y el pesimismo con el Manejo de Riesgos"
 
 msgid "Value today (NPV)"
 msgstr "Valor hoy (VPN)"
