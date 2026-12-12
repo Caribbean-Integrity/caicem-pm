@@ -165,8 +165,7 @@
       placeholder="{{ _('e.g. Open a second coffee shop in San Juan by June. Budget $150k. We need to find a location, renovate, hire 6 staff, get permits and run a launch campaign.') }}"></textarea>
     <label for="gen-start">{{ _("Project start date") }}</label>
     <input type="date" id="gen-start" value="{{ today }}">
-    <p class="hint">{{ _("Claude adds the plan below your current rows. You can edit everything afterwards.") }}
-      {{ ngettext("%(num)s generated plan left this month.", "%(num)s generated plans left this month.", uses_left('plans'), num=("<strong>%d</strong>"|format(uses_left('plans')))|safe) }}</p>
+    <p class="hint">{{ _("Claude adds the plan below your current rows. You can edit everything afterwards.") }}</p>
     <p class="dialog-error" id="gen-error" role="alert"></p>
     <div class="dialog-actions">
       <button type="button" class="secondary" id="gen-cancel">{{ _("Cancel") }}</button>

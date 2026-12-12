@@ -1520,7 +1520,10 @@ def test_resources_wording_and_no_question_counter(client):
     html = client.get("/resources").get_data(as_text=True)
     assert "↑ high power. → high interest." in html and "questions left" not in html
     assert "questions left" not in client.get("/issues").get_data(as_text=True)
+    assert "plans left this month" not in client.get("/plans").get_data(as_text=True)
+    client.post("/resources", data={"form": "stakeholder", "name": "CFO", "power": 9, "interest": 8})
     client.get("/language/es")
     html = client.get("/resources").get_data(as_text=True)
     assert "↑ alto poder. → mucho interés." in html and "Añadir Recurso" in html
     assert "Manejar de cerca" in html and "preguntas este mes" not in html
+    assert "Lista de Recursos" in html and "Matriz de interesados" in html
