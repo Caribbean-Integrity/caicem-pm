@@ -40,7 +40,8 @@ caicem-pm/
 │   ├── pwa.py              installable app: app details (manifest), offline page, service worker
 │   ├── translations/es/    the Spanish text (messages.po)
 │   ├── templates/          the HTML for each page; legal/ holds the Privacy Policy and Terms
-│   └── static/             style.css, sheet.js (save-as-you-type tables), charts, favicon
+│   └── static/             style.css, sheet.js (save-as-you-type tables), charts, favicon,
+│                           caicem-meditations-privacy.html (the phone app's privacy policy, linked in the footer)
 ├── tools/translations.py   refresh the Spanish file after changing text
 ├── tools/make_app_images.py  make the app icons and iPhone splash screens from the logo
 ├── babel.cfg               tells the translation tool where to find text

@@ -366,6 +366,8 @@ main:has(.sheet.with-baseline) { max-width: 1400px; }
 .site-footer-name { font-weight: 600; color: var(--text); }
 .site-footer a { color: #b8860b; text-decoration: none; }
 .site-footer a:hover { text-decoration: underline; }
+/* Phone app line: top-left corner of the footer. */
+.site-footer-app { text-align: left; margin-bottom: 0.5rem !important; }
 .site-footer-copy { margin-top: 0.35rem !important; font-size: 0.72rem; }
 
 /* Owner pages */

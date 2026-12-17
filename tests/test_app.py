@@ -970,6 +970,15 @@ def test_footer_shows_contact_on_every_page(anon):
     assert "Contacto:" in anon.get("/").get_data(as_text=True)
 
 
+
+def test_footer_links_meditation_app_privacy_policy(anon):
+    html = anon.get("/").get_data(as_text=True)
+    assert 'Caicem Meditation App | <a href="/static/caicem-meditations-privacy.html">Privacy Policy</a>' in html
+    assert anon.get("/static/caicem-meditations-privacy.html").status_code == 200
+    anon.get("/language/es")
+    es = anon.get("/").get_data(as_text=True)
+    assert 'App de Meditación Caicem | <a href="/static/caicem-meditations-privacy.html#espanol">Política de privacidad</a>' in es
+
 # ---- Wrong-password limit ----
 
 def _wrong(c, email="pm@example.com", ip="1.1.1.1"):
